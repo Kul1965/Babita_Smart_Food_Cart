@@ -96,3 +96,55 @@ end $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
 for each row execute procedure public.handle_new_user();
+
+
+-- Ration Store and recipe costing
+create table if not exists public.ingredients (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique,
+  unit text not null default 'kg',
+  stock_quantity numeric(12,3) not null default 0 check (stock_quantity >= 0),
+  purchase_rate numeric(12,2) not null default 0 check (purchase_rate >= 0),
+  low_stock_level numeric(12,3) not null default 0 check (low_stock_level >= 0),
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.recipes (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  description text not null default '',
+  base_servings integer not null default 1 check (base_servings > 0),
+  selling_price numeric(10,2) not null default 0 check (selling_price >= 0),
+  is_available boolean not null default true,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.recipe_ingredients (
+  id uuid primary key default gen_random_uuid(),
+  recipe_id uuid not null references public.recipes(id) on delete cascade,
+  ingredient_id uuid not null references public.ingredients(id) on delete restrict,
+  quantity numeric(12,3) not null check (quantity > 0),
+  unique(recipe_id, ingredient_id)
+);
+create or replace view public.recipe_costs as
+select r.id as recipe_id, r.name, r.base_servings, r.selling_price,
+       coalesce(sum(ri.quantity * i.purchase_rate),0)::numeric(12,2) as ingredient_cost,
+       (coalesce(sum(ri.quantity * i.purchase_rate),0) / r.base_servings)::numeric(12,2) as cost_per_serving
+from public.recipes r
+left join public.recipe_ingredients ri on ri.recipe_id=r.id
+left join public.ingredients i on i.id=ri.ingredient_id
+group by r.id, r.name, r.base_servings, r.selling_price;
+
+alter table public.ingredients enable row level security;
+alter table public.recipes enable row level security;
+alter table public.recipe_ingredients enable row level security;
+drop policy if exists "Staff read ingredients" on public.ingredients;
+create policy "Staff read ingredients" on public.ingredients for select to authenticated using (public.is_staff());
+drop policy if exists "Admin manage ingredients" on public.ingredients;
+create policy "Admin manage ingredients" on public.ingredients for all to authenticated using (public.current_role()='admin') with check (public.current_role()='admin');
+drop policy if exists "Staff read recipes" on public.recipes;
+create policy "Staff read recipes" on public.recipes for select to authenticated using (public.is_staff());
+drop policy if exists "Admin manage recipes" on public.recipes;
+create policy "Admin manage recipes" on public.recipes for all to authenticated using (public.current_role()='admin') with check (public.current_role()='admin');
+drop policy if exists "Staff read recipe ingredients" on public.recipe_ingredients;
+create policy "Staff read recipe ingredients" on public.recipe_ingredients for select to authenticated using (public.is_staff());
+drop policy if exists "Admin manage recipe ingredients" on public.recipe_ingredients;
+create policy "Admin manage recipe ingredients" on public.recipe_ingredients for all to authenticated using (public.current_role()='admin') with check (public.current_role()='admin');
