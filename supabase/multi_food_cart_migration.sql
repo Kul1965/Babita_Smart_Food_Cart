@@ -136,3 +136,36 @@ create policy "Read messages in own cart" on public.messages for select to authe
 using (public.has_cart_role(cart_id) and (recipient_role='all' or recipient_role=public.current_role() or sender_id=auth.uid()));
 create policy "Send messages in own cart" on public.messages for insert to authenticated
 with check (sender_id=auth.uid() and public.has_cart_role(cart_id));
+
+
+-- Cloud admin profile/settings (display name and compressed avatar URL).
+create table if not exists public.platform_settings (
+  id boolean primary key default true check (id),
+  admin_name text not null default '',
+  admin_avatar_url text,
+  updated_at timestamptz not null default now()
+);
+alter table public.platform_settings enable row level security;
+drop policy if exists "Anyone can read platform display settings" on public.platform_settings;
+create policy "Anyone can read platform display settings" on public.platform_settings
+for select to anon, authenticated using (true);
+drop policy if exists "Platform admins update platform settings" on public.platform_settings;
+create policy "Platform admins update platform settings" on public.platform_settings
+for update to authenticated using (public.is_platform_admin())
+with check (public.is_platform_admin());
+drop policy if exists "Platform admins create platform settings" on public.platform_settings;
+create policy "Platform admins create platform settings" on public.platform_settings
+for insert to authenticated with check (public.is_platform_admin());
+
+-- Create a public Storage bucket named "food-cart-avatars" in Supabase Storage.
+-- Restrict writes to platform admins; public read is needed for the header avatar.
+-- Apply these policies after creating the bucket in Storage:
+-- create policy "Public read food cart avatars" on storage.objects for select to public
+--   using (bucket_id = 'food-cart-avatars');
+-- create policy "Platform admin upload food cart avatars" on storage.objects for insert to authenticated
+--   with check (bucket_id = 'food-cart-avatars' and public.is_platform_admin());
+-- create policy "Platform admin update food cart avatars" on storage.objects for update to authenticated
+--   using (bucket_id = 'food-cart-avatars' and public.is_platform_admin())
+--   with check (bucket_id = 'food-cart-avatars' and public.is_platform_admin());
+-- create policy "Platform admin delete food cart avatars" on storage.objects for delete to authenticated
+--   using (bucket_id = 'food-cart-avatars' and public.is_platform_admin());
