@@ -81,3 +81,58 @@ create index if not exists cart_memberships_user_cart_idx on public.cart_members
 -- insert into public.platform_admins(user_id)
 -- select id from auth.users where lower(email)=lower('YOUR_ADMIN_EMAIL');
 -- Do not enable public writes or place service-role credentials in frontend code.
+
+-- Replace legacy global staff policies with cart-scoped access.
+drop policy if exists "Anyone read available menu" on public.menu_items;
+drop policy if exists "Admin manage menu" on public.menu_items;
+create policy "Read menu for active cart" on public.menu_items for select to anon,authenticated
+using (is_available and cart_id is not null or public.has_cart_role(cart_id));
+create policy "Cart admins manage menu" on public.menu_items for all to authenticated
+using (public.has_cart_role(cart_id,array['cart_admin'])) with check (public.has_cart_role(cart_id,array['cart_admin']));
+
+drop policy if exists "Customer create own orders" on public.orders;
+drop policy if exists "Customer or staff read orders" on public.orders;
+drop policy if exists "Staff update orders" on public.orders;
+create policy "Cart members read orders" on public.orders for select to authenticated
+using (customer_id=auth.uid() or public.has_cart_role(cart_id,array['cart_admin','cook']));
+create policy "Customers create own cart orders" on public.orders for insert to authenticated
+with check (customer_id=auth.uid() and status='new' and public.has_cart_role(cart_id,array['customer','cart_admin']));
+create policy "Cart staff update orders" on public.orders for update to authenticated
+using (public.has_cart_role(cart_id,array['cart_admin','cook']))
+with check (public.has_cart_role(cart_id,array['cart_admin','cook']));
+
+drop policy if exists "Order items read by order owner or staff" on public.order_items;
+drop policy if exists "Customer insert items for own new order" on public.order_items;
+create policy "Read items for authorized cart order" on public.order_items for select to authenticated
+using (exists(select 1 from public.orders o where o.id=order_id and (o.customer_id=auth.uid() or public.has_cart_role(o.cart_id,array['cart_admin','cook']))));
+create policy "Insert items for own new cart order" on public.order_items for insert to authenticated
+with check (exists(select 1 from public.orders o where o.id=order_id and o.customer_id=auth.uid() and o.status='new' and public.has_cart_role(o.cart_id,array['customer','cart_admin'])));
+
+drop policy if exists "Staff read ingredients" on public.ingredients;
+drop policy if exists "Admin manage ingredients" on public.ingredients;
+create policy "Cart staff read ingredients" on public.ingredients for select to authenticated
+using (public.has_cart_role(cart_id,array['cart_admin','cook']));
+create policy "Cart admins manage ingredients" on public.ingredients for all to authenticated
+using (public.has_cart_role(cart_id,array['cart_admin'])) with check (public.has_cart_role(cart_id,array['cart_admin']));
+
+drop policy if exists "Staff read recipes" on public.recipes;
+drop policy if exists "Admin manage recipes" on public.recipes;
+create policy "Cart staff read recipes" on public.recipes for select to authenticated
+using (public.has_cart_role(cart_id,array['cart_admin','cook']));
+create policy "Cart admins manage recipes" on public.recipes for all to authenticated
+using (public.has_cart_role(cart_id,array['cart_admin'])) with check (public.has_cart_role(cart_id,array['cart_admin']));
+
+drop policy if exists "Staff read recipe ingredients" on public.recipe_ingredients;
+drop policy if exists "Admin manage recipe ingredients" on public.recipe_ingredients;
+create policy "Cart staff read recipe ingredients" on public.recipe_ingredients for select to authenticated
+using (exists(select 1 from public.recipes r where r.id=recipe_id and public.has_cart_role(r.cart_id,array['cart_admin','cook'])));
+create policy "Cart admins manage recipe ingredients" on public.recipe_ingredients for all to authenticated
+using (exists(select 1 from public.recipes r where r.id=recipe_id and public.has_cart_role(r.cart_id,array['cart_admin'])))
+with check (exists(select 1 from public.recipes r where r.id=recipe_id and public.has_cart_role(r.cart_id,array['cart_admin'])));
+
+drop policy if exists "Read relevant messages" on public.messages;
+drop policy if exists "Send messages as self" on public.messages;
+create policy "Read messages in own cart" on public.messages for select to authenticated
+using (public.has_cart_role(cart_id) and (recipient_role='all' or recipient_role=public.current_role() or sender_id=auth.uid()));
+create policy "Send messages in own cart" on public.messages for insert to authenticated
+with check (sender_id=auth.uid() and public.has_cart_role(cart_id));
