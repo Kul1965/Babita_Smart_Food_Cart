@@ -737,6 +737,7 @@
           const member=Store.get('members',getDefaultMembers()).find(m=>String(m.name||'').trim().toLowerCase()===String(name||'').trim().toLowerCase());
           headerImg.src=(member&&(member.photo||member.image))||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';
           headerImg.alt='Customer';
+          headerImg.onerror=()=>{headerImg.onerror=null;headerImg.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';};
         }else if(role==='admin'){
           headerImg.src=Store.get('admin_photo',localStorage.getItem('babita_admin_photo')||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150');
           headerImg.alt='Admin';
@@ -1121,7 +1122,7 @@
     function renderCustomerMenu() {
       const container=document.getElementById('customerMenuContainer'), recipes=Store.get('recipes',[{id:'rec1',name:'Special Veg Thali',sellPrice:90,ingredients:[]}]);
       const name=localStorage.getItem('babita_logged_user')||'', members=Store.get('members',getDefaultMembers()), member=members.find(m=>String(m.name).toLowerCase()===name.toLowerCase());
-      const profile=document.getElementById('customerProfileCard'); if(profile) profile.innerHTML='<div class="list-item" style="justify-content:flex-start;"><img src="'+(member?.photo||member?.image||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120')+'" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-gold)"><strong>'+name+'</strong></div>';
+      const profile=document.getElementById('customerProfileCard'); if(profile) { profile.innerHTML='<div class="list-item" style="justify-content:flex-start;"><img src="'+(member?.photo||member?.image||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120')+'" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-gold)"><strong>'+name+'</strong></div>'; const customerImg=profile.querySelector('img'),headerImg=document.getElementById('adminProfileImg'); if(headerImg&&customerImg){headerImg.src=customerImg.currentSrc||customerImg.src;headerImg.alt='Customer';headerImg.onerror=()=>{headerImg.onerror=null;headerImg.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';};} }
       container.innerHTML='';
       recipes.forEach(r=>{
         const card=document.createElement('div');card.className='menu-card';card.style.cssText='gap:10px;height:100%;';
