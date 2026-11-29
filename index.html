@@ -6,6 +6,7 @@
   <title>Babita Smart Food Cart - Enterprise ERP System</title>
   <!-- Supabase JS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
@@ -301,7 +302,7 @@
         <span style="font-size: 1.3rem; color: var(--accent-gold);">➔</span>
       </div>
 
-      <div class="ops-grid">
+<div class="card-3d" id="shareLinksPanel" style="margin:14px 0;padding:16px"><h3>🔗 Customer / Cook Link QR</h3><p style="font-size:.82rem;color:var(--text-muted);margin:6px 0 12px">QR scan karne par app login khulega. Username/password alag se dena hoga.</p><div class="row-2 form-group"><div><label>Link type</label><select id="shareQrType" onchange="renderShareQR()"><option value="customer">Customer link</option><option value="cook">Cook login link</option></select></div><div><label>Cook account</label><select id="shareQrCook" onchange="renderShareQR()"></select></div></div><div id="shareQrCode" style="background:#fff;padding:12px;display:inline-block;border-radius:10px"></div><p id="shareQrUrl" style="font-size:.75rem;word-break:break-all;margin:8px 0"></p><button class="mini-btn" onclick="copyShareQRLink()">📋 Copy link</button> <button class="mini-btn" onclick="printShareQR()">🖨️ Print QR</button></div>      <div class="ops-grid">
         <div class="op-card" onclick="switchTab('membersTab')">
           <div class="op-card-left"><span class="label">Active Members</span><strong class="val" id="dashMembers">0</strong></div>
           <div class="op-card-icon">👥</div>
@@ -407,7 +408,7 @@
 
     <!-- 5. CUSTOMER DASHBOARD -->
     <section id="customerTab" class="card-3d hidden">
-      <div id="customerProfileCard" style="margin-bottom:14px;"></div><h2>🛒 Fresh Menu & Order</h2>
+      <div id="customerProfileCard" style="margin-bottom:14px;"></div><div class="card-3d" style="padding:12px;margin-bottom:14px"><h3>📦 My Recent Orders</h3><div id="customerRecentOrders"></div></div><h2>🛒 Fresh Menu & Order</h2>
       <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">Apne manpasand khane ka order yahan se place karein (Automatic stock deduction):</p>
       <div id="customerCartPanel" class="order-address-form"><h3>🛒 Your Cart</h3><div id="customerCartItems">Abhi cart khali hai.</div><p id="customerCartTotal" class="cart-total">Total: Rs 0</p><button class="btn-3d gold" onclick="openCustomerCheckout()">Checkout & Delivery Details →</button></div><div id="customerCheckoutPanel" class="order-address-form hidden"><h3>📍 Delivery Details & Confirm</h3><div id="checkoutOrderSummary" class="pending-order-summary"></div><div class="row-2 form-group"><div><label>Naam</label><input type="text" id="custOrderName" placeholder="Aapka naam" /></div><div><label>Phone</label><input type="tel" id="custOrderPhone" placeholder="Contact number" /></div></div><div class="form-group"><label>Poora delivery address</label><textarea id="custOrderAddress" rows="2" placeholder="House/Flat, street, area, city, postcode"></textarea></div><div class="form-group"><label>Landmark / delivery note (optional)</label><input id="custOrderLandmark" placeholder="Near school, gate instructions..." /></div><button class="mini-btn" type="button" onclick="captureCustomerLocation()">📍 Use my current location</button><p id="customerLocationStatus" class="location-status">Location optional — address manually bhi likh sakte hain.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="mini-btn" onclick="closeCustomerCheckout()">Back to cart</button><button class="mini-btn" style="border-color:#ef4444;color:#fecaca" onclick="cancelCustomerOrder()">Cancel Order</button><button class="btn-3d gold" onclick="confirmCustomerOrder()">Confirm Order ✓</button></div></div>
       <div id="customerMenuContainer" class="menu-grid"></div>
@@ -859,7 +860,7 @@
       const botBtn = document.getElementById('b-' + tabId);
       if (botBtn) botBtn.classList.add('active');
 
-      if (tabId === 'dashboardTab') refreshDashboard();
+      if (tabId === 'dashboardTab') { refreshDashboard(); renderShareQR(); }
       if (tabId === 'userMgmtTab') renderAccountsList();
       if (tabId === 'membersTab') renderMembers();
       if (tabId === 'rationTab') renderRation();
@@ -1137,6 +1138,7 @@
         card.innerHTML='<img src="'+(r.photo||'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700')+'" style="width:100%;height:190px;object-fit:cover;border-radius:12px"><h3 style="color:var(--accent-gold)">'+r.name+'</h3><span class="badge">Rs '+r.sellPrice+'</span><p>'+(r.description||'Freshly prepared with care.')+'</p>'+(r.praise?'<p style="color:var(--mint-glow)">⭐ '+r.praise+'</p>':'')+(r.prepTime?'<p>⏱ '+r.prepTime+'</p>':'');
         const button=document.createElement('button');button.type='button';button.className='btn-3d gold';button.textContent='Add to Cart +';button.addEventListener('click',()=>addToCustomerCart(r.id));card.appendChild(button);container.appendChild(card);
       });
+      renderCustomerRecentOrders();
     }
 
     let customerGeo = null;
@@ -1371,6 +1373,10 @@
     function printRecordsReport(){const orders=getSelectedRecordOrders();if(!orders.length){alert('Is date range mein koi order record nahi mila. Date check karein.');return;}const recipes=Store.get('recipes',[]);let sales=0,cost=0;const lines=orders.map(o=>{const items=(o.items||[]).map(it=>{const q=Number(it.qty)||1;const r=recipes.find(x=>String(x.id)===String(it.id)||String(x.name)===String(it.name));const amount=Number(it.price||0)*q;const c=Number(it.estimatedCost??((Number(r?.costPerServe)||0)*q));sales+=amount;cost+=c;return (it.name||'Item')+' × '+q+' | Sales Rs '+amount.toFixed(2)+' | Ration cost Rs '+c.toFixed(2);}).join('\\n');return 'Order: '+(o.id||'—')+' | Date: '+(getRecordsDate(o)||o.time||'—')+' | Customer: '+(o.customer||'—')+' | Status: '+(o.status||'—')+'\\n'+items+'\\nOrder total: Rs '+Number(o.price||0).toFixed(2);});const w=window.open('','_blank');if(!w){alert('Print window blocked. Browser mein pop-ups allow karein.');return;}w.document.write('<!doctype html><html><head><title>Babita Food Cart Register Report</title><style>body{font:14px Arial;color:#111;padding:20px}h1,h2{margin:0 0 10px}p{margin:5px 0}.order{white-space:pre-wrap;border-bottom:1px solid #bbb;padding:10px 0;page-break-inside:avoid}.summary{border:1px solid #555;padding:12px;margin:14px 0}@media print{button{display:none}}</style></head><body><h1>Babita Smart Food Cart</h1><h2>Daily Register Report</h2><p>Period: '+(document.getElementById('recordsStartDate')?.value||'All')+' to '+(document.getElementById('recordsEndDate')?.value||'Today')+'</p><div class="summary">Orders: '+orders.length+'<br>Sales: Rs '+sales.toFixed(2)+'<br>Estimated ration cost: Rs '+cost.toFixed(2)+'<br>Estimated gross profit: Rs '+(sales-cost).toFixed(2)+'</div>'+lines.map(x=>'<div class="order">'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</div>').join('')+'<script>window.onload=()=>window.print()<\\/script></body></html>');w.document.close();}
     async function formatOldRecords(){const start=document.getElementById('recordsStartDate')?.value||'',end=document.getElementById('recordsEndDate')?.value||'';if(!start||!end){alert('Format karne se pehle start aur end date select karein.');return;}const active=Store.get('orders',[]),selected=active.filter(o=>{const day=getRecordsDate(o);return day&&day>=start&&day<=end;});if(!selected.length){alert('Selected date range mein active orders nahi mile.');return;}if(!confirm(start+' se '+end+' tak ke '+selected.length+' order(s) ko permanently delete/format karein? Pehle PDF save aur register verify kar liya hai?'))return;const keep=active.filter(o=>!selected.includes(o));const result=await Store.set('orders',keep);if(result!==true){alert('❌ Records cloud par format nahi hue: '+(typeof result==='string'?result:'Cloud connection unavailable'));return;}renderAdminOrders();renderCookOrders();refreshDashboard();alert('✅ Selected purane orders format ho gaye.');}
 
+    function renderCustomerRecentOrders(){const box=document.getElementById('customerRecentOrders');if(!box)return;const name=(localStorage.getItem('babita_logged_user')||'').toLowerCase();const all=[...Store.get('orders',[]),...Store.get('order_records',[])].filter(o=>String(o.customer||'').toLowerCase()===name).slice(-5).reverse();box.innerHTML='';if(!all.length){box.textContent='Abhi koi order nahi.';return;}all.forEach(o=>{const row=document.createElement('div');row.className='list-item';row.textContent=(o.id||'Order')+' · '+(o.status||'Pending')+' · Rs '+Number(o.price||0).toFixed(2);box.appendChild(row);});}
+    function renderShareQR(){const type=document.getElementById('shareQrType')?.value||'customer',select=document.getElementById('shareQrCook'),accounts=Store.get('accounts',getDefaultAccounts()).filter(a=>a.role==='cook');if(select){const prev=select.value;select.innerHTML='';accounts.forEach(a=>{const op=document.createElement('option');op.value=a.user;op.textContent=a.name+' ('+a.user+')';select.appendChild(op);});if(accounts.some(a=>a.user===prev))select.value=prev;}const url=location.href.split(/[?#]/)[0]+'?login='+encodeURIComponent(type==='cook'?(select?.value||accounts[0]?.user||'cook'):'customer'),host=document.getElementById('shareQrCode');if(host){host.innerHTML='';if(window.QRCode)new QRCode(host,{text:url,width:180,height:180});else host.textContent='QR library load nahi hui.';}const u=document.getElementById('shareQrUrl');if(u)u.textContent=url;}
+    function copyShareQRLink(){const t=document.getElementById('shareQrUrl')?.textContent||'';if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>alert('Link copy ho gaya.')).catch(()=>prompt('Link copy karein:',t));else prompt('Link copy karein:',t);}
+    function printShareQR(){const host=document.getElementById('shareQrCode'),img=host?.querySelector('img')?.src||host?.querySelector('canvas')?.toDataURL();if(!img){alert('QR abhi ready nahi hai.');return;}const w=window.open('','_blank');if(!w){alert('Pop-up allow karein.');return;}w.document.write('<html><body style="font:18px Arial;text-align:center;padding:25px"><h2>Babita Smart Food Cart</h2><img width="240" height="240" src="'+img+'"><p>'+document.getElementById('shareQrUrl').textContent+'</p></body></html>');w.document.close();w.print();}
     function refreshDashboard() {
       const members = Store.get('members', getDefaultMembers());
       const ration = Store.get('ration', getDefaultRation());
