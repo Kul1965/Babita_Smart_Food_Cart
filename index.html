@@ -760,9 +760,14 @@
         }else if(role==='admin'){
           headerImg.src=Store.get('admin_photo',localStorage.getItem('babita_admin_photo')||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150');
           headerImg.alt='Admin';
+        }else if(role==='cook'){
+          const cook=Store.get('members',getDefaultMembers()).find(m=>String(m.role||'').trim().toLowerCase()==='cook'&&String(m.name||'').trim().toLowerCase()===String(name||'').trim().toLowerCase());
+          headerImg.src=(cook&&(cook.photo||cook.image))||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';
+          headerImg.alt='Cook';
+          headerImg.onerror=()=>{headerImg.onerror=null;headerImg.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';};
         }else{
           headerImg.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';
-          headerImg.alt='Cook';
+          headerImg.alt='User';
         }
       }
       const topNav = document.getElementById('topNavStrip');
