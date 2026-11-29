@@ -185,6 +185,12 @@
     .b-item span { font-size: 1.15rem; }
     .b-item.active { color: var(--accent-gold); font-weight: 700; }
 
+    .cancel-message-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,15,10,.78);backdrop-filter:blur(4px)}
+    .cancel-message-card{width:100%;max-width:390px;text-align:center;padding:26px 22px;border-radius:22px;background:linear-gradient(145deg,#0d473b,#041f1a);border:2px solid #f4b41a;box-shadow:0 14px 36px rgba(0,0,0,.65),0 0 22px rgba(16,185,129,.2);color:#ecfdf5}
+    .cancel-message-icon{width:54px;height:54px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f4b41a,#d99311);color:#062620;font-size:28px;font-weight:900;box-shadow:0 4px 0 #9a6508}
+    .cancel-message-card h3{color:#f4b41a;font-size:1.25rem;margin-bottom:10px}
+    .cancel-message-card p{color:#d1fae5;line-height:1.65;font-size:.94rem}
+    .cancel-message-close{margin-top:18px;padding:10px 28px;border:1px solid #f4b41a;border-radius:12px;background:linear-gradient(180deg,#ffc843,#d99311);color:#062620;font-weight:800;font-size:.92rem;cursor:pointer;box-shadow:0 4px 0 #9a6508}
     .hidden { display: none !important; }
 
     @media print {
@@ -1139,8 +1145,14 @@
       if(!customerCart.length){closeCustomerCheckout();return;}
       if(!confirm('Kya aap cart ka order cancel karna chahte hain?'))return;
       customerCart=[];customerGeo=null;renderCustomerCart();closeCustomerCheckout();
-      alert('आपका ऑर्डर रद्द कर दिया गया है। कोई बात नहीं—हमें उम्मीद है कि फिर कभी आपको स्वादिष्ट भोजन परोसने का अवसर मिलेगा। आपका दिन शुभ हो!');
+      showOrderCancelledMessage();
     }
+    function showOrderCancelledMessage(){
+      const overlay=document.createElement('div');overlay.className='cancel-message-overlay';
+      overlay.innerHTML='<div class="cancel-message-card" role="dialog" aria-modal="true" aria-labelledby="cancelMessageTitle"><div class="cancel-message-icon">✓</div><h3 id="cancelMessageTitle">ऑर्डर रद्द हो गया</h3><p>आपका ऑर्डर रद्द कर दिया गया है। कोई बात नहीं—हमें उम्मीद है कि फिर कभी आपको स्वादिष्ट भोजन परोसने का अवसर मिलेगा। आपका दिन शुभ हो!</p><button type="button" class="cancel-message-close">ठीक है</button></div>';
+      document.body.appendChild(overlay);overlay.querySelector('.cancel-message-close').addEventListener('click',()=>overlay.remove());overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
+    }
+
     function confirmCustomerOrder(){if(!customerCart.length)return;const cust=document.getElementById('custOrderName').value.trim()||localStorage.getItem('babita_logged_user')||'Customer',phone=document.getElementById('custOrderPhone').value.trim(),address=document.getElementById('custOrderAddress').value.trim(),landmark=document.getElementById('custOrderLandmark').value.trim();if(!address){alert('Delivery address zaroor likhein.');document.getElementById('custOrderAddress').focus();return;}const recipes=Store.get('recipes',[]),rationList=Store.get('ration',getDefaultRation());customerCart.forEach(item=>{const r=recipes.find(x=>String(x.id)===String(item.id));if(r?.ingredients?.length)r.ingredients.forEach(ing=>{const stock=rationList.find(x=>x.id===ing.rationId);if(stock)stock.stock=Math.max(0,parseFloat((stock.stock-ing.qty*item.qty).toFixed(2)));});});const orders=Store.get('orders',[]),items=customerCart.map(x=>({...x})),total=items.reduce((s,x)=>s+x.price*x.qty,0);orders.push({id:'ORD-'+Date.now().toString().slice(-6),customer:cust,phone,address,landmark,location:customerGeo,items,dish:items.map(x=>x.name+' × '+x.qty).join(', '),price:total,status:'Preparing',time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});Store.set('ration',rationList);Store.set('orders',orders);customerCart=[];customerGeo=null;renderCustomerCart();closeCustomerCheckout();alert('✅ Order confirm ho gaya! Admin aur Cook ko poora cart aur delivery details dikhengi.');}
 
 
