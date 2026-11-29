@@ -138,6 +138,7 @@
     .menu-card img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; }
     .menu-card { background: linear-gradient(145deg, #0d3f36, #062620); border-radius: 15px; padding: 14px; border: 1px solid rgba(52,211,153,0.3); box-shadow: var(--shadow-3d); display: flex; flex-direction: column; justify-content: space-between; }
 
+    .cart-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.12);flex-wrap:wrap}.cart-total{font-weight:800;color:var(--accent-gold);margin:12px 0}
     .order-address-form { background:linear-gradient(145deg,#0d473b,#062620); border:1px solid rgba(52,211,153,.35); border-radius:18px; padding:16px; margin:14px 0 20px; box-shadow:var(--shadow-3d); }
     .order-address-form h3 { color:var(--accent-gold); margin-bottom:12px; }
     .location-status { color:var(--text-muted); font-size:.76rem; margin-top:8px; }
@@ -399,7 +400,7 @@
     <section id="customerTab" class="card-3d hidden">
       <div id="customerProfileCard" style="margin-bottom:14px;"></div><h2>🛒 Fresh Menu & Order</h2>
       <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">Apne manpasand khane ka order yahan se place karein (Automatic stock deduction):</p>
-      <div class="order-address-form"><h3>📍 Delivery Details</h3><div class="row-2 form-group"><div><label>Naam</label><input type="text" id="custOrderName" placeholder="Aapka naam" /></div><div><label>Phone</label><input type="tel" id="custOrderPhone" placeholder="Contact number" /></div></div><div class="form-group"><label>Poora delivery address</label><textarea id="custOrderAddress" rows="2" placeholder="House/Flat, street, area, city, postcode"></textarea></div><div class="form-group"><label>Landmark / delivery note (optional)</label><input id="custOrderLandmark" placeholder="Near school, gate instructions..." /></div><button class="mini-btn" type="button" onclick="captureCustomerLocation()">📍 Use my current location</button><p id="customerLocationStatus" class="location-status">Location optional — address manually bhi likh sakte hain.</p></div>
+      <div id="customerCartPanel" class="order-address-form"><h3>🛒 Your Cart</h3><div id="customerCartItems">Abhi cart khali hai.</div><p id="customerCartTotal" class="cart-total">Total: Rs 0</p><button class="btn-3d gold" onclick="openCustomerCheckout()">Checkout & Delivery Details →</button></div><div id="customerCheckoutPanel" class="order-address-form hidden"><h3>📍 Delivery Details & Confirm</h3><div id="checkoutOrderSummary" class="pending-order-summary"></div><div class="row-2 form-group"><div><label>Naam</label><input type="text" id="custOrderName" placeholder="Aapka naam" /></div><div><label>Phone</label><input type="tel" id="custOrderPhone" placeholder="Contact number" /></div></div><div class="form-group"><label>Poora delivery address</label><textarea id="custOrderAddress" rows="2" placeholder="House/Flat, street, area, city, postcode"></textarea></div><div class="form-group"><label>Landmark / delivery note (optional)</label><input id="custOrderLandmark" placeholder="Near school, gate instructions..." /></div><button class="mini-btn" type="button" onclick="captureCustomerLocation()">📍 Use my current location</button><p id="customerLocationStatus" class="location-status">Location optional — address manually bhi likh sakte hain.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="mini-btn" onclick="closeCustomerCheckout()">Back to cart</button><button class="btn-3d gold" onclick="confirmCustomerOrder()">Confirm Order ✓</button></div></div>
       <div id="customerMenuContainer" class="menu-grid"></div>
     </section>
 
@@ -1098,7 +1099,7 @@
       const c=document.getElementById('customerMenuContainer'), recipes=Store.get('recipes',[{id:'rec1',name:'Special Veg Thali',sellPrice:90,ingredients:[]}]);
       const name=localStorage.getItem('babita_logged_user')||'', members=Store.get('members',getDefaultMembers()), member=members.find(m=>String(m.name).toLowerCase()===name.toLowerCase());
       const p=document.getElementById('customerProfileCard'); if(p) p.innerHTML='<div class="list-item" style="justify-content:flex-start;"><img src="'+(member?.photo||member?.image||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120')+'" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-gold)"><strong>'+name+'</strong></div>';
-      c.innerHTML=''; recipes.forEach(r=>{const card=document.createElement('div');card.className='menu-card';card.style.cssText='gap:10px;height:100%;';card.innerHTML='<img src="'+(r.photo||'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700')+'" style="width:100%;height:190px;object-fit:cover;border-radius:12px"><h3 style="color:var(--accent-gold)">'+r.name+'</h3><span class="badge">Rs '+r.sellPrice+'</span><p>'+ (r.description||'Freshly prepared with care.')+'</p>'+(r.praise?'<p style="color:var(--mint-glow)">⭐ '+r.praise+'</p>':'')+(r.prepTime?'<p>⏱ '+r.prepTime+'</p>':'')+'<button class="btn-3d gold" onclick="placeOrder('+JSON.stringify(r.name)+','+(Number(r.sellPrice)||0)+','+JSON.stringify(r.id)+')">Order now →</button>';c.appendChild(card);});
+      c.innerHTML=''; recipes.forEach(r=>{const card=document.createElement('div');card.className='menu-card';card.style.cssText='gap:10px;height:100%;';card.innerHTML='<img src="'+(r.photo||'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700')+'" style="width:100%;height:190px;object-fit:cover;border-radius:12px"><h3 style="color:var(--accent-gold)">'+r.name+'</h3><span class="badge">Rs '+r.sellPrice+'</span><p>'+ (r.description||'Freshly prepared with care.')+'</p>'+(r.praise?'<p style="color:var(--mint-glow)">⭐ '+r.praise+'</p>':'')+(r.prepTime?'<p>⏱ '+r.prepTime+'</p>':'')+'<button class="btn-3d gold" onclick="addToCustomerCart('+JSON.stringify(r.name)+','+(Number(r.sellPrice)||0)+','+JSON.stringify(r.id)+')">Order now →</button>';c.appendChild(card);});
     }
 
     let customerGeo = null;
@@ -1109,40 +1110,14 @@
       navigator.geolocation.getCurrentPosition(pos=>{customerGeo={latitude:pos.coords.latitude,longitude:pos.coords.longitude};status.textContent="✅ Location attached: "+pos.coords.latitude.toFixed(5)+", "+pos.coords.longitude.toFixed(5);},()=>{status.textContent="Location nahi mil paayi. Address manually likh dein.";},{enableHighAccuracy:true,timeout:12000});
     }
 
-    function placeOrder(dish, price, recId) {
-      const cust = document.getElementById('custOrderName').value.trim() || localStorage.getItem('babita_logged_user') || 'Customer';
-      const phone = document.getElementById('custOrderPhone').value.trim();
-      const address = document.getElementById('custOrderAddress').value.trim();
-      const landmark = document.getElementById('custOrderLandmark').value.trim();
-      if (!address) { alert('Delivery address zaroor likhein.'); document.getElementById('custOrderAddress').focus(); return; }
-      
-      const recipes = Store.get('recipes', []);
-      const r = recipes.find(item => item.id === recId);
-      if (r && r.ingredients && r.ingredients.length > 0) {
-        const rationList = Store.get('ration', getDefaultRation());
-        r.ingredients.forEach(ing => {
-          const ratItem = rationList.find(x => x.id === ing.rationId);
-          if (ratItem) {
-            ratItem.stock = Math.max(0, parseFloat((ratItem.stock - ing.qty).toFixed(2)));
-          }
-        });
-        Store.set('ration', rationList);
-      }
+    let customerCart = [];
+    function addToCustomerCart(recId) { const recipes=Store.get('recipes',[]),r=recipes.find(x=>String(x.id)===String(recId));if(!r)return;const item=customerCart.find(x=>String(x.id)===String(recId));if(item)item.qty++;else customerCart.push({id:r.id,name:r.name,price:Number(r.sellPrice)||0,qty:1});renderCustomerCart(); }
+    function changeCustomerCartQty(recId,delta){const item=customerCart.find(x=>String(x.id)===String(recId));if(!item)return;item.qty+=delta;if(item.qty<1)customerCart=customerCart.filter(x=>String(x.id)!==String(recId));renderCustomerCart();}
+    function renderCustomerCart(){const box=document.getElementById('customerCartItems'),totalBox=document.getElementById('customerCartTotal');if(!box)return;if(!customerCart.length)box.textContent='Abhi cart khali hai.';else{box.innerHTML='';customerCart.forEach(item=>{const row=document.createElement('div');row.className='cart-line';row.innerHTML='<span>'+item.name+' · Rs '+item.price+'</span><div><button class="mini-btn" onclick="changeCustomerCartQty('+JSON.stringify(item.id)+',-1)">−</button> <strong>'+item.qty+'</strong> <button class="mini-btn" onclick="changeCustomerCartQty('+JSON.stringify(item.id)+',1)">+</button></div>';box.appendChild(row);});}totalBox.textContent='Total: Rs '+customerCart.reduce((s,x)=>s+x.price*x.qty,0);}
+    function openCustomerCheckout(){if(!customerCart.length){alert('Pehle recipe cart mein add karein.');return;}document.getElementById('checkoutOrderSummary').textContent=customerCart.map(x=>x.name+' × '+x.qty).join(', ')+' · Total Rs '+customerCart.reduce((s,x)=>s+x.price*x.qty,0);document.getElementById('customerCheckoutPanel').classList.remove('hidden');document.getElementById('customerCartPanel').classList.add('hidden');const n=document.getElementById('custOrderName');if(!n.value)n.value=localStorage.getItem('babita_logged_user')||'';}
+    function closeCustomerCheckout(){document.getElementById('customerCheckoutPanel').classList.add('hidden');document.getElementById('customerCartPanel').classList.remove('hidden');}
+    function confirmCustomerOrder(){if(!customerCart.length)return;const cust=document.getElementById('custOrderName').value.trim()||localStorage.getItem('babita_logged_user')||'Customer',phone=document.getElementById('custOrderPhone').value.trim(),address=document.getElementById('custOrderAddress').value.trim(),landmark=document.getElementById('custOrderLandmark').value.trim();if(!address){alert('Delivery address zaroor likhein.');document.getElementById('custOrderAddress').focus();return;}const recipes=Store.get('recipes',[]),rationList=Store.get('ration',getDefaultRation());customerCart.forEach(item=>{const r=recipes.find(x=>String(x.id)===String(item.id));if(r?.ingredients?.length)r.ingredients.forEach(ing=>{const stock=rationList.find(x=>x.id===ing.rationId);if(stock)stock.stock=Math.max(0,parseFloat((stock.stock-ing.qty*item.qty).toFixed(2)));});});const orders=Store.get('orders',[]),items=customerCart.map(x=>({...x})),total=items.reduce((s,x)=>s+x.price*x.qty,0);orders.push({id:'ORD-'+Date.now().toString().slice(-6),customer:cust,phone,address,landmark,location:customerGeo,items,dish:items.map(x=>x.name+' × '+x.qty).join(', '),price:total,status:'Preparing',time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});Store.set('ration',rationList);Store.set('orders',orders);customerCart=[];customerGeo=null;renderCustomerCart();closeCustomerCheckout();alert('✅ Order confirm ho gaya! Admin aur Cook ko poora cart aur delivery details dikhengi.');}
 
-      const orders = Store.get('orders', []);
-      orders.push({
-        id: 'ORD-' + Math.floor(100 + Math.random() * 900),
-        customer: cust,
-        phone, address, landmark, location: customerGeo,
-        dish: dish,
-        price: price,
-        status: 'Preparing',
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
-      Store.set('orders', orders);
-      customerGeo = null;
-      alert(`✅ Order placed for ${dish}! Admin ko delivery details ke saath order dikh jayega.`);
-    }
 
     function renderAdminOrders() {
       const box=document.getElementById('adminOrdersContainer'); if(!box)return;
