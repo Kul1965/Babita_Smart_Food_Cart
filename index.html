@@ -1549,6 +1549,42 @@
       initSupabase();
       refreshDashboard();
     };
+    function addMemberWithPhoto() {
+      const name = document.getElementById('memName').value.trim();
+      const role = document.getElementById('memRole').value;
+      const phone = document.getElementById('memPhone').value.trim();
+      const fileInput = document.getElementById('memPhotoFile');
+
+      if (!name) { alert('Member ka naam likhein!'); return; }
+
+      const saveMemberData = (photoData) => {
+        const list = Store.get('members', getDefaultMembers());
+        list.push({ id: 'm_' + Date.now(), name, role, phone, photo: photoData });
+        Store.set('members', list);
+        
+        // Clear inputs
+        document.getElementById('memName').value = '';
+        document.getElementById('memPhone').value = '';
+        fileInput.value = '';
+
+        // Turant list ko screen par render karein
+        renderMembers();
+        refreshDashboard();
+        alert('✅ Member successfully save aur list mein add ho gaya!');
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => saveMemberData(e.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        saveMemberData('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120');
+      }
+    }
+
+
+    
   </script>
+  
 </body>
 </html>
