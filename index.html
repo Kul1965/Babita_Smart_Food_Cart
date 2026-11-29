@@ -297,7 +297,7 @@
     <section id="userMgmtTab" class="card-3d hidden">
       <h2>🔑 Create User & Password</h2>
       <div class="form-group"><label>Full Name</label><input type="text" id="newLoginName" placeholder="Rahul Kumar" /></div>
-      <div class="form-group" id="customerMemberPicker" style="display:none"><label>Choose Member (Customer)</label><select id="newLoginMember" onchange="fillLoginNameFromMember()"><option value="">-- Member select karein --</option></select></div>
+      <div class="form-group" id="customerMemberPicker" style="display:none"><label id="loginNamePickerLabel">Choose Name</label><select id="newLoginMember" onchange="fillLoginNameFromMember()"><option value="">-- Member select karein --</option></select></div>
       <div class="row-2 form-group">
         <div><label>Role</label><select id="newLoginRole" onchange="handleNewLoginRoleChange()"><option value="admin">Admin</option><option value="cook">Cook</option><option value="customer">Customer</option></select></div>
         <div><label>Username</label><input type="text" id="newLoginUser" placeholder="rahul123" /></div>
@@ -542,37 +542,58 @@
       const role = document.getElementById('newLoginRole').value;
       const picker = document.getElementById('customerMemberPicker');
       const nameInput = document.getElementById('newLoginName');
+      const select = document.getElementById('newLoginMember');
+      const label = document.getElementById('loginNamePickerLabel');
+      picker.style.display = '';
+      nameInput.readOnly = true;
+      select.innerHTML = '<option value="">-- Naam select karein --</option>';
       if (role === 'customer') {
-        picker.style.display = '';
-        nameInput.readOnly = true;
-        const select = document.getElementById('newLoginMember');
-        const members = Store.get('members', getDefaultMembers());
-        const previous = select.value;
-        select.innerHTML = '<option value="">-- Member select karein --</option>';
-        members.forEach(m => {
+        label.textContent = 'Choose Member (Customer)';
+        Store.get('members', getDefaultMembers()).forEach(m => {
           const option = document.createElement('option');
-          option.value = m.id;
+          option.value = 'member:' + m.id;
           option.textContent = m.name;
           select.appendChild(option);
         });
-        if (members.some(m => m.id === previous)) select.value = previous;
-        fillLoginNameFromMember();
       } else {
-        picker.style.display = 'none';
-        nameInput.readOnly = false;
+        label.textContent = role === 'admin' ? 'Choose Admin Name' : 'Choose Cook Name';
+        Store.get('accounts', getDefaultAccounts()).filter(a => a.role === role).forEach(a => {
+          const option = document.createElement('option');
+          option.value = 'account:' + a.user;
+          option.textContent = a.name + ' (' + a.user + ')';
+          select.appendChild(option);
+        });
       }
+      fillLoginNameFromMember();
     }
 
     function fillLoginNameFromMember() {
-      const select = document.getElementById('newLoginMember');
-      const member = Store.get('members', getDefaultMembers()).find(m => m.id === select.value);
-      document.getElementById('newLoginName').value = member ? member.name : '';
+      const value = document.getElementById('newLoginMember').value;
+      let name = '';
+      if (value.startsWith('member:')) {
+        const id = value.slice(7);
+        const member = Store.get('members', getDefaultMembers()).find(m => String(m.id) === id);
+        name = member ? member.name : '';
+      } else if (value.startsWith('account:')) {
+        const user = value.slice(8);
+        const account = Store.get('accounts', getDefaultAccounts()).find(a => a.user === user);
+        name = account ? account.name : '';
+      }
+      document.getElementById('newLoginName').value = name;
     }
 
     async function createNewUserAccount() {
       const role = document.getElementById('newLoginRole').value;
-      const selectedMember = role === 'customer' ? Store.get('members', getDefaultMembers()).find(m => m.id === document.getElementById('newLoginMember').value) : null;
-      const name = (selectedMember ? selectedMember.name : document.getElementById('newLoginName').value).trim();
+      const selectedValue = document.getElementById('newLoginMember').value;
+      let selectedName = '';
+      if (selectedValue.startsWith('member:')) {
+        const member = Store.get('members', getDefaultMembers()).find(m => String(m.id) === selectedValue.slice(7));
+        selectedName = member ? member.name : '';
+      } else if (selectedValue.startsWith('account:')) {
+        const account = Store.get('accounts', getDefaultAccounts()).find(a => a.user === selectedValue.slice(8));
+        selectedName = account ? account.name : '';
+      }
+      const name = (selectedName || document.getElementById('newLoginName').value).trim();
       const user = document.getElementById('newLoginUser').value.trim().toLowerCase();
       const pass = document.getElementById('newLoginPass').value.trim();
 
