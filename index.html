@@ -493,15 +493,25 @@
       },
       set: async (k, val) => {
         localStorage.setItem('babita_' + k, JSON.stringify(val));
-        if (supabaseClient) {
-          try {
-            const { error } = await supabaseClient.from('app_state').upsert({ key: k, data: val });
-            if (error) console.error('Supabase upsert error:', error.message);
-          } catch (err) {
-            console.error('Cloud sync save error:', err);
-          }
+        if (!supabaseClient) {
+          console.error('Cloud save skipped: Supabase is not connected.');
+          refreshCurrentActiveTab();
+          return false;
         }
-        refreshCurrentActiveTab();
+        try {
+          const { error } = await supabaseClient.from('app_state').upsert({ key: k, data: val });
+          if (error) {
+            console.error('Supabase upsert error:', error.message);
+            refreshCurrentActiveTab();
+            return false;
+          }
+          refreshCurrentActiveTab();
+          return true;
+        } catch (err) {
+          console.error('Cloud sync save error:', err);
+          refreshCurrentActiveTab();
+          return false;
+        }
       }
     };
 
@@ -518,7 +528,7 @@
       ];
     }
 
-    function createNewUserAccount() {
+    async function createNewUserAccount() {
       const name = document.getElementById('newLoginName').value.trim();
       const role = document.getElementById('newLoginRole').value;
       const user = document.getElementById('newLoginUser').value.trim().toLowerCase();
@@ -533,13 +543,17 @@
       }
 
       accounts.push({ name, role, user, pass });
-      Store.set('accounts', accounts);
+      const savedToCloud = await Store.set('accounts', accounts);
+      if (!savedToCloud) {
+        alert('❌ Account Supabase mein save nahi hua. Cloud connection/RLS policy check karein. Form ka data abhi isi device par hai; refresh karne par hat sakta hai.');
+        return;
+      }
 
       document.getElementById('newLoginName').value = '';
       document.getElementById('newLoginUser').value = '';
       document.getElementById('newLoginPass').value = '';
       renderAccountsList();
-      alert(`✅ Account successfully created!`);
+      alert('✅ Account successfully saved to Supabase!');
     }
 
     function deleteAccount(user) {
