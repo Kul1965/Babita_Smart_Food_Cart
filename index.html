@@ -447,6 +447,7 @@
             .on('postgres_changes', { event: '*', schema: 'public', table: 'app_state' }, payload => {
               if (payload.new && payload.new.key && payload.new.data) {
                 localStorage.setItem('babita_' + payload.new.key, JSON.stringify(payload.new.data));
+                if (payload.new.key === 'admin_photo') applyAdminPhoto(payload.new.data);
                 refreshCurrentActiveTab();
               }
             })
@@ -473,6 +474,7 @@
           data.forEach(row => {
             if (row.key && row.data) {
               localStorage.setItem('babita_' + row.key, JSON.stringify(row.data));
+              if (row.key === 'admin_photo') applyAdminPhoto(row.data);
             }
           });
           refreshCurrentActiveTab();
@@ -637,14 +639,41 @@
       }
     }
 
+    function applyAdminPhoto(photoData) {
+      if (photoData) document.getElementById('adminProfileImg').src = photoData;
+    }
+
     function handleAdminPhotoUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        alert('❌ Please select an image file.');
+        event.target.value = '';
+        return;
+      }
       const reader = new FileReader();
       reader.onload = function(e) {
-        localStorage.setItem('babita_admin_photo', e.target.result);
-        document.getElementById('adminProfileImg').src = e.target.result;
-        alert('✅ Photo updated!');
+        const img = new Image();
+        img.onload = async function() {
+          const canvas = document.createElement('canvas');
+          const maxSide = 512;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const photoData = canvas.toDataURL('image/jpeg', 0.75);
+          applyAdminPhoto(photoData);
+          const saved = await Store.set('admin_photo', photoData);
+          if (saved === true) {
+            localStorage.setItem('babita_admin_photo', photoData);
+            alert('✅ Photo saved to Supabase!');
+          } else {
+            alert('❌ Photo cloud save failed: ' + (typeof saved === 'string' ? saved : 'Supabase not connected.'));
+          }
+        };
+        img.onerror = function() { alert('❌ Could not read selected image.'); };
+        img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
@@ -1113,6 +1142,8 @@
       document.getElementById('sbUrl').value = localStorage.getItem('babita_sb_url') || DEFAULT_SB_URL;
       document.getElementById('sbKey').value = localStorage.getItem('babita_sb_key') || DEFAULT_SB_KEY;
       initSupabase();
+      const savedAdminPhoto = localStorage.getItem('babita_admin_photo');
+      if (savedAdminPhoto) document.getElementById('adminProfileImg').src = savedAdminPhoto;
     };
   </script>
 </body>
