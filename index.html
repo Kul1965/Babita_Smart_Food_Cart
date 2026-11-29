@@ -611,8 +611,16 @@
           option.textContent = m.name;
           select.appendChild(option);
         });
+      } else if (role === 'cook') {
+        label.textContent = 'Choose Cook Name';
+        Store.get('members', getDefaultMembers()).filter(m => String(m.role || '').trim().toLowerCase() === 'cook').forEach(m => {
+          const option = document.createElement('option');
+          option.value = 'member:' + m.id;
+          option.textContent = m.name;
+          select.appendChild(option);
+        });
       } else {
-        label.textContent = role === 'admin' ? 'Choose Admin Name' : 'Choose Cook Name';
+        label.textContent = 'Choose Admin Name';
         Store.get('accounts', getDefaultAccounts()).filter(a => a.role === role).forEach(a => {
           const option = document.createElement('option');
           option.value = 'account:' + a.user;
