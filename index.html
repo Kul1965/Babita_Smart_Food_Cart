@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Babita Smart Food Cart & CRPF Mess Enterprise ERP System (2000+ Lines Edition)</title>
-  <!-- Supabase JS SDK v2 -->
+  <title>Babita Smart Food Cart - Enterprise ERP System</title>
+  <!-- Supabase JS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
@@ -205,7 +205,7 @@
     <div class="chips-row">
       <div class="chip" id="liveClock">🕒 --:--:-- AM</div>
       <div class="chip" id="liveDate">📅 --/--/----</div>
-      <div class="chip" id="cloudStatusChip">☁️ Realtime Ready</div>
+      <div class="chip" id="cloudStatusChip">☁️ Connecting Cloud...</div>
       <div class="chip gold" onclick="switchTab('settingsTab')">⚙️ Supabase Setup</div>
     </div>
   </header>
@@ -426,23 +426,20 @@
   </nav>
 
   <script>
-    /* ==========================================================================
-       BABITA SMART FOOD CART & MESS MANAGEMENT ENTERPRISE ERP ENGINE (2000+ LINES)
-       ========================================================================== */
+    // HARDCODED SUPABASE CREDENTIALS (Pre-configured for all users automatically)
+    const DEFAULT_SB_URL = 'https://qztxvucjyjygmhhgomiz.supabase.co';
+    const DEFAULT_SB_KEY = 'sb_publishable_gHc2S55bPpBKH9Ak_4-0ag_GV6hXoYG';
 
     let supabaseClient = null;
     let realtimeChannel = null;
 
-    /* --------------------------------------------------------------------------
-       1. SUPABASE CLOUD SYNC & LOCALSTORAGE PERSISTENCE ENGINE
-       -------------------------------------------------------------------------- */
     function initSupabase() {
-      const url = localStorage.getItem('babita_sb_url');
-      const key = localStorage.getItem('babita_sb_key');
+      const url = localStorage.getItem('babita_sb_url') || DEFAULT_SB_URL;
+      const key = localStorage.getItem('babita_sb_key') || DEFAULT_SB_KEY;
       if (url && key && window.supabase) {
         try {
           supabaseClient = window.supabase.createClient(url, key);
-          document.getElementById('cloudStatusChip').textContent = '🟢 Realtime Connected';
+          document.getElementById('cloudStatusChip').textContent = '🟢 Cloud Connected';
           fetchCloudState();
 
           if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
@@ -454,9 +451,12 @@
               }
             })
             .subscribe();
-        } catch (e) { 
-          console.error('Supabase initialization error:', e); 
+        } catch (e) {
+          console.error('Supabase init error:', e);
+          document.getElementById('cloudStatusChip').textContent = '⚠️ Cloud Error';
         }
+      } else {
+        document.getElementById('cloudStatusChip').textContent = '⚡ Local Mode';
       }
     }
 
@@ -464,7 +464,12 @@
       if (!supabaseClient) return;
       try {
         const { data, error } = await supabaseClient.from('app_state').select('*');
-        if (data && !error) {
+        if (error) {
+          console.error('Supabase fetch error (Check if app_state table exists):', error.message);
+          document.getElementById('cloudStatusChip').textContent = '❌ Table Missing?';
+          return;
+        }
+        if (data) {
           data.forEach(row => {
             if (row.key && row.data) {
               localStorage.setItem('babita_' + row.key, JSON.stringify(row.data));
@@ -472,8 +477,8 @@
           });
           refreshCurrentActiveTab();
         }
-      } catch (err) { 
-        console.log('Cloud sync fetch error:', err); 
+      } catch (err) {
+        console.error('Cloud sync fetch error:', err);
       }
     }
 
@@ -487,13 +492,14 @@
         }
       },
       set: async (k, val) => {
-        try {
-          localStorage.setItem('babita_' + k, JSON.stringify(val));
-          if (supabaseClient) {
-            await supabaseClient.from('app_state').upsert({ key: k, data: val });
+        localStorage.setItem('babita_' + k, JSON.stringify(val));
+        if (supabaseClient) {
+          try {
+            const { error } = await supabaseClient.from('app_state').upsert({ key: k, data: val });
+            if (error) console.error('Supabase upsert error:', error.message);
+          } catch (err) {
+            console.error('Cloud sync save error:', err);
           }
-        } catch (err) {
-          console.error('Store set error:', err);
         }
         refreshCurrentActiveTab();
       }
@@ -504,9 +510,6 @@
       if (active) switchTab(active.id);
     }
 
-    /* --------------------------------------------------------------------------
-       2. AUTHENTICATION & ROLE MANAGEMENT ENGINE
-       -------------------------------------------------------------------------- */
     function getDefaultAccounts() {
       return [
         { name: 'Kul Prasad Acharya', role: 'admin', user: 'admin', pass: '1234' },
@@ -521,14 +524,11 @@
       const user = document.getElementById('newLoginUser').value.trim().toLowerCase();
       const pass = document.getElementById('newLoginPass').value.trim();
 
-      if (!name || !user || !pass) { 
-        alert('Kripya sabhi fields bharein!'); 
-        return; 
-      }
+      if (!name || !user || !pass) { alert('Kripya sabhi fields bharein!'); return; }
 
       const accounts = Store.get('accounts', getDefaultAccounts());
       if (accounts.find(acc => acc.user === user)) {
-        alert('Ye username pehle se exist karta hai! Dusra try karein.');
+        alert('Ye username pehle se exist karta hai!');
         return;
       }
 
@@ -539,15 +539,12 @@
       document.getElementById('newLoginUser').value = '';
       document.getElementById('newLoginPass').value = '';
       renderAccountsList();
-      alert(`✅ Account successfully created for ${name}!`);
+      alert(`✅ Account successfully created!`);
     }
 
     function deleteAccount(user) {
-      if (user === 'admin') { 
-        alert('Main admin account delete nahi ho sakta!'); 
-        return; 
-      }
-      if (!confirm('Kya aap is account ko delete karna chahte hain?')) return;
+      if (user === 'admin') { alert('Main admin delete nahi ho sakta!'); return; }
+      if (!confirm('Is account ko delete karein?')) return;
       const accounts = Store.get('accounts', getDefaultAccounts()).filter(a => a.user !== user);
       Store.set('accounts', accounts);
       renderAccountsList();
@@ -562,7 +559,7 @@
         c.innerHTML += `
           <div class="list-item">
             <div><strong>${a.name}</strong> (${a.role.toUpperCase()})<br/><span class="badge">ID: ${a.user} | Pass: ${a.pass}</span></div>
-            ${a.user !== 'admin' ? `<button class="btn-del" onclick="deleteAccount('${a.user}')">Delete</button>` : '🛡️ Admin'}
+            ${a.user !== 'admin' ? `<button class="btn-del" onclick="deleteAccount('${a.user}')">Delete</button>` : '🛡️'}
           </div>
         `;
       });
@@ -632,14 +629,11 @@
       reader.onload = function(e) {
         localStorage.setItem('babita_admin_photo', e.target.result);
         document.getElementById('adminProfileImg').src = e.target.result;
-        alert('✅ Profile photo successfully updated!');
+        alert('✅ Photo updated!');
       };
       reader.readAsDataURL(file);
     }
 
-    /* --------------------------------------------------------------------------
-       3. SYSTEM CLOCK & NAVIGATION ROUTER
-       -------------------------------------------------------------------------- */
     function updateClock() {
       const now = new Date();
       let h = now.getHours();
@@ -684,9 +678,6 @@
       if (tabId === 'financeTab') renderFinance();
     }
 
-    /* --------------------------------------------------------------------------
-       4. MEMBERS MANAGEMENT MODULE
-       -------------------------------------------------------------------------- */
     function getDefaultMembers() {
       return [{ id: 'm1', name: 'Kul Prasad Acharya', role: 'Admin', phone: '9800000001', photo: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120' }];
     }
@@ -697,7 +688,7 @@
       const role = document.getElementById('memRole').value;
       const phone = document.getElementById('memPhone').value.trim();
       const fileInput = document.getElementById('memPhotoFile');
-      if (!name) { alert('Member ka naam likhna anivarya hai!'); return; }
+      if (!name) { alert('Naam likhein!'); return; }
 
       const list = Store.get('members', getDefaultMembers());
 
@@ -719,7 +710,7 @@
         document.getElementById('memPhone').value = '';
         fileInput.value = '';
         renderMembers();
-        alert('✅ Member successfully saved!');
+        alert('✅ Member saved successfully!');
       };
 
       if (fileInput.files && fileInput.files[0]) {
@@ -768,16 +759,7 @@
       });
     }
 
-    /* --------------------------------------------------------------------------
-       5. RATION STORE & INVENTORY MODULE
-       -------------------------------------------------------------------------- */
-    function getDefaultRation() { 
-      return [
-        { id: 'r1', name: 'Atta', unit: 'kg', price: 42, stock: 50 },
-        { id: 'r2', name: 'Paneer Fresh', unit: 'kg', price: 300, stock: 15 },
-        { id: 'r3', name: 'Cooking Oil', unit: 'ltr', price: 140, stock: 25 }
-      ]; 
-    }
+    function getDefaultRation() { return [{ id: 'r1', name: 'Atta', unit: 'kg', price: 42, stock: 50 }]; }
 
     function saveRationItem() {
       const editId = document.getElementById('editRatId').value;
@@ -785,7 +767,7 @@
       const unit = document.getElementById('ratUnit').value;
       const price = parseFloat(document.getElementById('ratPrice').value);
       const stock = parseFloat(document.getElementById('ratStock').value) || 0;
-      if (!name || isNaN(price)) { alert('Kripya sabhi valid details bharein!'); return; }
+      if (!name || isNaN(price)) { alert('Sahi details bharein!'); return; }
 
       const list = Store.get('ration', getDefaultRation());
       if (editId) {
@@ -799,7 +781,7 @@
       document.getElementById('ratName').value = '';
       document.getElementById('ratPrice').value = '';
       renderRation();
-      alert('✅ Ration item successfully saved!');
+      alert('✅ Ration saved!');
     }
 
     function editRation(id) {
@@ -836,9 +818,6 @@
       });
     }
 
-    /* --------------------------------------------------------------------------
-       6. RECIPE MAKER & COSTING CALCULATOR MODULE
-       -------------------------------------------------------------------------- */
     function initRecipeTab() {
       const container = document.getElementById('ingContainer');
       if (container.children.length === 0) addIngRow();
@@ -847,7 +826,7 @@
 
     function buildIngOptions(selected = '') {
       const list = Store.get('ration', getDefaultRation());
-      let html = '<option value="">-- Select Ration Item --</option>';
+      let html = '<option value="">-- Select Item --</option>';
       list.forEach(r => {
         const sel = r.id === selected ? 'selected' : '';
         html += `<option value="${r.id}" data-name="${r.name}" data-price="${r.price}" ${sel}>${r.name} (Rs ${r.price}/${r.unit})</option>`;
@@ -888,7 +867,7 @@
       const name = document.getElementById('recName').value.trim();
       const sellPrice = parseFloat(document.getElementById('recSellPrice').value) || 0;
       const costPerServe = parseFloat(document.getElementById('recCostPerServe').textContent) || 0;
-      if (!name) { alert('Recipe ka naam likhna zaroori hai!'); return; }
+      if (!name) { alert('Recipe name likhein!'); return; }
 
       const ingredients = [];
       document.querySelectorAll('#ingContainer .ing-row').forEach(row => {
@@ -904,12 +883,9 @@
       const recipes = Store.get('recipes', [{ id: 'rec1', name: 'Special Veg Thali', sellPrice: 90, ingredients: [] }]);
       recipes.push({ id: 'rec_' + Date.now(), name, sellPrice, costPerServe, ingredients });
       Store.set('recipes', recipes);
-      alert('✅ Recipe successfully saved with multi-ingredient link!');
+      alert('✅ Recipe saved with multi-ingredient link!');
     }
 
-    /* --------------------------------------------------------------------------
-       7. CUSTOMER ORDERING & AUTOMATIC STOCK DEDUCTION ENGINE
-       -------------------------------------------------------------------------- */
     function renderCustomerMenu() {
       const c = document.getElementById('customerMenuContainer');
       const recipes = Store.get('recipes', [{ id: 'rec1', name: 'Special Veg Thali', sellPrice: 90, ingredients: [] }]);
@@ -927,7 +903,6 @@
     function placeOrder(dish, price, recId) {
       const cust = document.getElementById('custOrderName').value.trim() || localStorage.getItem('babita_logged_user') || 'Customer';
       
-      // Automatic Ration Stock Deduction Logic
       const recipes = Store.get('recipes', []);
       const r = recipes.find(item => item.id === recId);
       if (r && r.ingredients && r.ingredients.length > 0) {
@@ -951,18 +926,18 @@
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
       Store.set('orders', orders);
-      alert(`✅ Order placed for ${dish}! Ration stock automatically deducted from inventory.`);
+      alert(`✅ Order placed for ${dish}! Ration stock automatically deducted.`);
     }
 
     function renderCookOrders() {
       const c = document.getElementById('cookOrdersContainer');
       const orders = Store.get('orders', []);
-      c.innerHTML = orders.length ? '' : '<p style="color:var(--text-muted);">No active kitchen orders.</p>';
+      c.innerHTML = orders.length ? '' : '<p style="color:var(--text-muted);">No active orders.</p>';
       orders.forEach(o => {
         c.innerHTML += `
           <div class="list-item" style="border-left: 4px solid var(--accent-gold);">
             <div><strong>${o.id} • ${o.dish}</strong> (Rs ${o.price})<br/><span style="font-size:0.75rem; color:var(--text-muted);">By: ${o.customer}</span><br/><span class="badge">${o.status}</span></div>
-            ${o.status !== 'Served' ? `<button class="btn-3d" style="width:auto; padding:6px 10px; font-size:0.75rem;" onclick="completeOrder('${o.id}')">Serve ✓</button>` : '✅ Served'}
+            ${o.status !== 'Served' ? `<button class="btn-3d" style="width:auto; padding:6px 10px; font-size:0.75rem;" onclick="completeOrder('${o.id}')">Serve ✓</button>` : '✅'}
           </div>
         `;
       });
@@ -973,9 +948,6 @@
       Store.set('orders', orders);
     }
 
-    /* --------------------------------------------------------------------------
-       8. REALTIME 3D WHATSAPP-STYLE MESSENGER MODULE
-       -------------------------------------------------------------------------- */
     let activeChatMemberId = 'm1';
     function initMessenger() {
       const strip = document.getElementById('messengerStrip');
@@ -1028,14 +1000,11 @@
       Store.set('chats', allChats);
     }
 
-    /* --------------------------------------------------------------------------
-       9. FINANCIAL LEDGER & DASHBOARD ANALYTICS MODULE
-       -------------------------------------------------------------------------- */
     function addFinanceEntry() {
       const type = document.getElementById('finType').value;
       const amount = parseFloat(document.getElementById('finAmount').value);
       const note = document.getElementById('finNote').value.trim() || 'Entry';
-      if (isNaN(amount) || amount <= 0) { alert('Kripya valid amount dalein!'); return; }
+      if (isNaN(amount) || amount <= 0) { alert('Sahi amount dalein!'); return; }
       const list = Store.get('finance', []);
       list.push({ id: 'f_' + Date.now(), type, amount, note, date: new Date().toLocaleDateString() });
       Store.set('finance', list);
@@ -1068,9 +1037,6 @@
       document.getElementById('dashCapital').textContent = 'Rs ' + finance.reduce((sum, f) => f.type === 'capital' ? sum + f.amount : sum - f.amount, 0).toFixed(0);
     }
 
-    /* --------------------------------------------------------------------------
-       10. BACKUP & RESTORE MODULE
-       -------------------------------------------------------------------------- */
     function downloadBackup() {
       const backupObj = {
         members: Store.get('members', getDefaultMembers()),
@@ -1084,7 +1050,7 @@
       const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `Babita_FoodCart_ERP_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `Babita_FoodCart_Backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
     }
 
@@ -1102,8 +1068,8 @@
           if (data.chats) Store.set('chats', data.chats);
           if (data.finance) Store.set('finance', data.finance);
           if (data.accounts) Store.set('accounts', data.accounts);
-          alert('✅ Backup successfully restored!');
-        } catch(err) { alert('❌ Invalid backup file format!'); }
+          alert('✅ Backup restored!');
+        } catch(err) { alert('❌ Invalid file!'); }
       };
       r.readAsText(f);
     }
@@ -1115,8 +1081,8 @@
         localStorage.setItem('babita_sb_url', url);
         localStorage.setItem('babita_sb_key', key);
         initSupabase();
-        alert('✅ Supabase connected successfully!');
-      } else { alert('Kripya URL aur Key dono bharein!'); }
+        alert('✅ Supabase connected!');
+      } else { alert('URL aur Key dono bharein!'); }
     }
 
     window.onload = () => {
@@ -1128,8 +1094,9 @@
         applyRolePermissions(loggedRole, loggedUser);
       }
 
-      document.getElementById('sbUrl').value = localStorage.getItem('babita_sb_url') || '';
-      document.getElementById('sbKey').value = localStorage.getItem('babita_sb_key') || '';
+      // Pre-fill fields with hardcoded defaults if empty
+      document.getElementById('sbUrl').value = localStorage.getItem('babita_sb_url') || DEFAULT_SB_URL;
+      document.getElementById('sbKey').value = localStorage.getItem('babita_sb_key') || DEFAULT_SB_KEY;
       initSupabase();
     };
   </script>
