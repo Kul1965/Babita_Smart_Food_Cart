@@ -503,14 +503,14 @@
           if (error) {
             console.error('Supabase upsert error:', error.message);
             refreshCurrentActiveTab();
-            return false;
+            return error.message;
           }
           refreshCurrentActiveTab();
           return true;
         } catch (err) {
           console.error('Cloud sync save error:', err);
           refreshCurrentActiveTab();
-          return false;
+          return err?.message || String(err);
         }
       }
     };
@@ -544,8 +544,9 @@
 
       accounts.push({ name, role, user, pass });
       const savedToCloud = await Store.set('accounts', accounts);
-      if (!savedToCloud) {
-        alert('❌ Account Supabase mein save nahi hua. Cloud connection/RLS policy check karein. Form ka data abhi isi device par hai; refresh karne par hat sakta hai.');
+      if (savedToCloud !== true) {
+        const detail = typeof savedToCloud === 'string' ? savedToCloud : 'Supabase connection unavailable';
+        alert('❌ Supabase save failed: ' + detail + '. Account cloud mein save nahi hua; refresh par hat sakta hai.');
         return;
       }
 
