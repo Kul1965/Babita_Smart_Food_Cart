@@ -631,12 +631,22 @@
       alert('✅ Account successfully saved to Supabase!');
     }
 
+    function confirmAction(title, message, onConfirm) {
+      const overlay=document.createElement('div'); overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:99999;padding:20px;';
+      const box=document.createElement('div'); box.style.cssText='width:min(420px,100%);background:linear-gradient(145deg,#064e3b,#022c22);border:1px solid #d6a52a;border-radius:20px;padding:24px;box-shadow:0 18px 50px #0009;color:#eafff6;text-align:center;';
+      box.innerHTML='<div style="font-size:36px;margin-bottom:8px">⚠️</div><h3 style="color:#f4bd32;margin:0 0 10px">'+title+'</h3><p style="line-height:1.5;margin:0 0 22px">'+message+'</p><div style="display:flex;gap:10px;justify-content:center"><button class="btn-3d secondary" data-cancel>Cancel</button><button class="btn-3d gold" data-yes>Delete</button></div>';
+      overlay.appendChild(box);document.body.appendChild(overlay);
+      box.querySelector('[data-cancel]').onclick=()=>overlay.remove();
+      box.querySelector('[data-yes]').onclick=()=>{overlay.remove();onConfirm();};
+      overlay.onclick=e=>{if(e.target===overlay)overlay.remove();};
+    }
+
     function deleteAccount(user) {
       if (user === 'admin') { alert('Main admin delete nahi ho sakta!'); return; }
-      if (!confirm('Is account ko delete karein?')) return;
-      const accounts = Store.get('accounts', getDefaultAccounts()).filter(a => a.user !== user);
-      Store.set('accounts', accounts);
-      renderAccountsList();
+      confirmAction('Account delete karein?', 'Yeh login account delete ho jayega. Kya aap sure hain?', () => {
+        const accounts = Store.get('accounts', getDefaultAccounts()).filter(a => a.user !== user);
+        Store.set('accounts', accounts); renderAccountsList();
+      });
     }
 
     function renderAccountsList() {
@@ -880,8 +890,10 @@
     }
 
     function deleteMember(id) {
-      Store.set('members', Store.get('members', getDefaultMembers()).filter(m => m.id !== id));
-      renderMembers();
+      const m=Store.get('members',getDefaultMembers()).find(x=>x.id===id);
+      confirmAction('Member delete karein?', (m?.name||'Yeh member')+' ka record delete ho jayega. Kya aap sure hain?', () => {
+        Store.set('members', Store.get('members', getDefaultMembers()).filter(m => m.id !== id)); renderMembers();
+      });
     }
 
     function renderMembers() {
@@ -942,8 +954,10 @@
     }
 
     function deleteRation(id) {
-      Store.set('ration', Store.get('ration', getDefaultRation()).filter(r => r.id !== id));
-      renderRation();
+      const r=Store.get('ration',getDefaultRation()).find(x=>x.id===id);
+      confirmAction('Ration item delete karein?', (r?.name||'Yeh item')+' ka stock record delete hoga. Kya aap sure hain?', () => {
+        Store.set('ration', Store.get('ration', getDefaultRation()).filter(r => r.id !== id)); renderRation();
+      });
     }
 
     function renderRation() {
@@ -1040,6 +1054,7 @@
       recipes.forEach((r,i)=>{const item=document.createElement('div');item.className='list-item';item.style.cssText='display:flex;align-items:center;gap:12px;margin:8px 0;';
         item.innerHTML='<img src="'+(r.photo||'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=160')+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px"><div style="flex:1"><strong>'+(i+1)+'. '+r.name+'</strong><br><span class="badge">Rs '+(Number(r.sellPrice)||0)+'</span><small style="display:block">'+(r.prepTime||'')+'</small></div><button class="mini-btn" type="button">View</button>';
         item.querySelector('button').onclick=()=>{document.getElementById('recName').value=r.name||'';document.getElementById('recSellPrice').value=r.sellPrice||0;document.getElementById('recDescription').value=r.description||'';document.getElementById('recPraise').value=r.praise||'';document.getElementById('recPrepTime').value=r.prepTime||'';alert('Recipe details form mein load ho gaye. Save karne par nayi recipe banegi.');};
+        const del=document.createElement('button');del.className='btn-del';del.textContent='Delete';del.onclick=()=>confirmAction('Recipe delete karein?',(r.name||'Yeh recipe')+' menu se hat jayegi. Kya aap sure hain?',()=>{const updated=Store.get('recipes',[]).filter(x=>x.id!==r.id);Store.set('recipes',updated);renderRecipeList();renderCustomerMenu();});item.appendChild(del);
         box.appendChild(item);
       });
     }
