@@ -541,6 +541,9 @@
               if (row.key === 'admin_photo') applyAdminPhoto(row.data);
             }
           });
+          const savedRole = localStorage.getItem('babita_logged_role');
+          const savedName = localStorage.getItem('babita_logged_user');
+          if (savedRole && savedName) applyRolePermissions(savedRole, savedName);
           refreshCurrentActiveTab();
         }
       } catch (err) {
