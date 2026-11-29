@@ -326,6 +326,9 @@
           <div class="op-card-left"><span class="label">Total Sales</span><strong class="val" id="dashSales">Rs 0</strong></div>
           <div class="op-card-icon">🛒</div>
         </div>
+        <div class="op-card" onclick="switchTab('recordsTab')"><div class="op-card-left"><span class="label">Ration Cost (estimate)</span><strong class="val" id="dashRationCost">Rs 0</strong></div><div class="op-card-icon">🧾</div></div>
+        <div class="op-card" onclick="switchTab('recordsTab')"><div class="op-card-left"><span class="label">Gross Profit (estimate)</span><strong class="val" id="dashGrossProfit">Rs 0</strong></div><div class="op-card-icon">📈</div></div>
+        <div class="op-card" onclick="switchTab('recordsTab')"><div class="op-card-left"><span class="label">Business Records</span><strong class="val" id="dashRecordCount">0</strong><small>Ration, recipe usage & PDF</small></div><div class="op-card-icon">🗂️</div></div>
         <div class="op-card" onclick="switchTab('recipeTab'); renderRecipeList();" style="cursor:pointer;">
           <div class="op-card-left"><span class="label">Saved Recipes</span><strong class="val" id="dashRecipeCount">0</strong><small>Tap to view recipes</small></div>
           <div class="op-card-icon">🍳</div>
@@ -412,6 +415,8 @@
 
     <!-- ADMIN ORDERS -->
     <section id="adminOrdersTab" class="card-3d hidden"><div class="dash-header-row"><div class="dash-title"><h2>📦 Customer Orders</h2><p>Customer address aur delivery location ke saath orders</p></div><button class="mini-btn" onclick="renderAdminOrders()">↻ Refresh</button></div><div id="adminOrdersContainer" class="admin-orders-grid"></div></section>
+
+    <section id="recordsTab" class="card-3d hidden"><div class="dash-header-row"><div class="dash-title"><h2>📊 Business Records & Ration</h2><p>Recipe-based ration cost estimate; order snapshots used where available.</p></div><button class="mini-btn" onclick="printRecordsReport()">📄 Save / Print PDF</button></div><div class="ops-grid"><div class="op-card"><div class="op-card-left"><span class="label">Sales</span><strong class="val" id="recSales">Rs 0</strong></div></div><div class="op-card"><div class="op-card-left"><span class="label">Ration Cost</span><strong class="val" id="recCost">Rs 0</strong></div></div><div class="op-card"><div class="op-card-left"><span class="label">Gross Profit</span><strong class="val" id="recProfit">Rs 0</strong></div></div></div><h3>📦 Current Ration Balance</h3><div id="recStockList"></div><h3>🍲 Recipe-wise Sold & Cost</h3><div id="recRecipeList"></div></section>
 
     <!-- 6. COOK DASHBOARD -->
     <section id="cookTab" class="card-3d hidden">
@@ -860,6 +865,7 @@
       if (tabId === 'customerTab') renderCustomerMenu();
       if (tabId === 'cookTab') renderCookOrders();
       if (tabId === 'adminOrdersTab') renderAdminOrders();
+      if (tabId === 'recordsTab') renderBusinessRecords();
       if (tabId === 'messengerTab') initMessenger();
       if (tabId === 'financeTab') renderFinance();
     }
@@ -1351,6 +1357,9 @@
       });
     }
 
+    function renderBusinessRecords(){const recipes=Store.get('recipes',[]),ration=Store.get('ration',getDefaultRation()),orders=[...Store.get('orders',[]),...Store.get('order_records',[])];let sales=0,cost=0;const usage={};orders.forEach(o=>(o.items||[]).forEach(it=>{const r=recipes.find(x=>String(x.id)===String(it.id)||String(x.name)===String(it.name));const q=Number(it.qty)||1,c=Number(it.estimatedCost??((Number(r?.costPerServe)||0)*q));sales+=Number(it.price||0)*q;cost+=c;if(r){usage[r.id]=usage[r.id]||{name:r.name,qty:0,sales:0,cost:0};usage[r.id].qty+=q;usage[r.id].sales+=Number(it.price||r.sellPrice||0)*q;usage[r.id].cost+=c;}}));const put=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent='Rs '+v.toFixed(2);};put('recSales',sales);put('recCost',cost);put('recProfit',sales-cost);put('dashRationCost',cost);put('dashGrossProfit',sales-cost);const count=document.getElementById('dashRecordCount');if(count)count.textContent=Store.get('order_records',[]).length;const sb=document.getElementById('recStockList');if(sb){sb.innerHTML='';ration.forEach(r=>{const row=document.createElement('div');row.className='list-item';row.textContent=r.name+': '+r.stock+' '+r.unit+' left · rate Rs '+r.price+'/'+r.unit+' · value Rs '+(Number(r.stock)*Number(r.price)).toFixed(2);sb.appendChild(row);});}const rb=document.getElementById('recRecipeList');if(rb){rb.innerHTML='';Object.values(usage).forEach(v=>{const row=document.createElement('div');row.className='list-item';row.textContent=v.name+' · sold '+v.qty+' · sales Rs '+v.sales.toFixed(2)+' · ration cost Rs '+v.cost.toFixed(2)+' · gross profit Rs '+(v.sales-v.cost).toFixed(2);rb.appendChild(row);});}}
+    function printRecordsReport(){renderBusinessRecords();window.print();}
+
     function refreshDashboard() {
       const members = Store.get('members', getDefaultMembers());
       const ration = Store.get('ration', getDefaultRation());
@@ -1362,6 +1371,7 @@
       document.getElementById('dashStockValue').textContent = 'Rs ' + ration.reduce((sum, r) => sum + (r.price * r.stock), 0).toFixed(0);
       document.getElementById('dashOrders').textContent = orders.length;
       document.getElementById('dashSales').textContent = 'Rs ' + orders.reduce((sum, o) => sum + o.price, 0).toFixed(0);
+      renderBusinessRecords();
       document.getElementById('dashCapital').textContent = 'Rs ' + finance.reduce((sum, f) => f.type === 'capital' ? sum + f.amount : sum - f.amount, 0).toFixed(0);
     }
 
