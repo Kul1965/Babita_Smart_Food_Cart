@@ -731,6 +731,20 @@
 
     function applyRolePermissions(role, name) {
       document.getElementById('adminHeaderName').textContent = `USER: ${name} (${role.toUpperCase()})`;
+      const headerImg=document.getElementById('adminProfileImg');
+      if(headerImg){
+        if(role==='customer'){
+          const member=Store.get('members',getDefaultMembers()).find(m=>String(m.name||'').trim().toLowerCase()===String(name||'').trim().toLowerCase());
+          headerImg.src=(member&&(member.photo||member.image))||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';
+          headerImg.alt='Customer';
+        }else if(role==='admin'){
+          headerImg.src=Store.get('admin_photo',localStorage.getItem('babita_admin_photo')||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150');
+          headerImg.alt='Admin';
+        }else{
+          headerImg.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';
+          headerImg.alt='Cook';
+        }
+      }
       const topNav = document.getElementById('topNavStrip');
       const bottomNav = document.getElementById('bottomNav');
       const menuUserMgmt = document.getElementById('menuUserMgmt');
@@ -763,7 +777,10 @@
     }
 
     function applyAdminPhoto(photoData) {
-      if (photoData) document.getElementById('adminProfileImg').src = photoData;
+      if (photoData && (localStorage.getItem('babita_logged_role')||'admin') === 'admin') {
+        const img=document.getElementById('adminProfileImg');
+        if(img){img.src=photoData;img.alt='Admin';}
+      }
     }
 
     function handleAdminPhotoUpload(event) {
