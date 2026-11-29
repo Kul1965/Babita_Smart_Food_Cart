@@ -730,6 +730,8 @@
       alert(`✅ Swagat hai, ${found.name}!`);
     }
 
+    (function prefillShareLogin(){const u=new URLSearchParams(location.search).get('login');if(u){const field=document.getElementById('loginUser');if(field)field.value=u;const pass=document.getElementById('loginPass');if(pass)pass.focus();}})();
+
     function logoutApp() {
       localStorage.removeItem('babita_logged_role');
       localStorage.removeItem('babita_logged_user');
