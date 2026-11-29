@@ -442,8 +442,8 @@
     let realtimeChannel = null;
 
     function initSupabase() {
-      const url = localStorage.getItem('babita_sb_url') || DEFAULT_SB_URL;
-      const key = localStorage.getItem('babita_sb_key') || DEFAULT_SB_KEY;
+      const url = DEFAULT_SB_URL;
+      const key = DEFAULT_SB_KEY;
       if (url && key && window.supabase) {
         try {
           supabaseClient = window.supabase.createClient(url, key);
@@ -1265,14 +1265,11 @@
     }
 
     function saveSupabaseConfig() {
-      const url = document.getElementById('sbUrl').value.trim();
-      const key = document.getElementById('sbKey').value.trim();
-      if (url && key) {
-        localStorage.setItem('babita_sb_url', url);
-        localStorage.setItem('babita_sb_key', key);
-        initSupabase();
-        alert('✅ Supabase connected!');
-      } else { alert('URL aur Key dono bharein!'); }
+      // Supabase project is fixed for every device; users do not need to enter credentials.
+      document.getElementById('sbUrl').value = DEFAULT_SB_URL;
+      document.getElementById('sbKey').value = DEFAULT_SB_KEY;
+      initSupabase();
+      alert('✅ Default Supabase project connected. Setup is fixed for all users.');
     }
 
     window.onload = () => {
@@ -1285,8 +1282,8 @@
       }
 
       // Pre-fill fields with hardcoded defaults if empty
-      document.getElementById('sbUrl').value = localStorage.getItem('babita_sb_url') || DEFAULT_SB_URL;
-      document.getElementById('sbKey').value = localStorage.getItem('babita_sb_key') || DEFAULT_SB_KEY;
+      document.getElementById('sbUrl').value = DEFAULT_SB_URL;
+      document.getElementById('sbKey').value = DEFAULT_SB_KEY;
       initSupabase();
       const savedAdminPhoto = localStorage.getItem('babita_admin_photo');
       if (savedAdminPhoto) document.getElementById('adminProfileImg').src = savedAdminPhoto;
