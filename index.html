@@ -246,6 +246,7 @@
     <div class="dd-item" onclick="switchTab('recipeTab')"><i class="fa-solid fa-book-open-reader"></i> Recipe & Costing</div>
     <div class="dd-item" onclick="switchTab('customerTab')"><i class="fa-solid fa-cart-shopping"></i> Customer Menu</div>
     <div class="dd-item" onclick="switchTab('cookTab')"><i class="fa-solid fa-fire-burner"></i> Kitchen Queue</div>
+    <div class="dd-item" onclick="switchTab('adminOrdersTab')"><i class="fa-solid fa-truck-fast"></i> Admin Orders & Delivery</div>
     <div class="dd-item" onclick="switchTab('messengerTab')"><i class="fa-brands fa-whatsapp"></i> Messenger Chat</div>
     <div class="dd-item" onclick="switchTab('financeTab')"><i class="fa-solid fa-coins"></i> Capital & Ledger</div>
     <div class="dd-item" onclick="switchTab('backupTab')"><i class="fa-solid fa-database"></i> Backup & Restore</div>
@@ -385,6 +386,9 @@
       <div class="form-group"><label>Aapka Naam / Table No.</label><input type="text" id="custOrderName" placeholder="Naam likhein" /></div>
       <div id="customerMenuContainer" class="menu-grid"></div>
     </section>
+
+    <!-- ADMIN ORDERS -->
+    <section id="adminOrdersTab" class="card-3d hidden"><div class="dash-header-row"><div class="dash-title"><h2>📦 Customer Orders</h2><p>Customer address aur delivery location ke saath orders</p></div><button class="mini-btn" onclick="renderAdminOrders()">↻ Refresh</button></div><div id="adminOrdersContainer" class="admin-orders-grid"></div></section>
 
     <!-- 6. COOK DASHBOARD -->
     <section id="cookTab" class="card-3d hidden">
