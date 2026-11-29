@@ -127,22 +127,24 @@
     .menu-card { background: linear-gradient(145deg, #0d3f36, #062620); border-radius: 15px; padding: 14px; border: 1px solid rgba(52,211,153,0.3); box-shadow: var(--shadow-3d); display: flex; flex-direction: column; justify-content: space-between; }
 
     /* MESSENGER & CHAT STORIES */
-    .member-strip { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 12px; margin-bottom: 10px; scrollbar-width: none; }
-    .m-card { flex: 0 0 auto; text-align: center; cursor: pointer; padding: 6px 8px; border-radius: 14px; background: var(--dark-bg); border: 2px solid transparent; }
-    .m-card.active { border-color: var(--accent-gold); background: var(--card-dark); }
-    .m-card img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-gold); }
-    .m-card p { font-size: 0.74rem; font-weight: 700; margin-top: 4px; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    .wa-box { background: #02120e; border-radius: 16px; border: 1.5px solid var(--border-dark); overflow: hidden; display: flex; flex-direction: column; height: 360px; box-shadow: var(--shadow-3d); }
-    .wa-top { background: #062620; color: #fff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 0.86rem; font-weight: 700; border-bottom: 1px solid var(--border-dark); }
-    .wa-body { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .msg-bubble { max-width: 78%; padding: 8px 12px; border-radius: 12px; font-size: 0.85rem; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
-    .msg-bubble.in { background: var(--card-dark); color: #fff; align-self: flex-start; border-top-left-radius: 0; border: 1px solid var(--border-dark); }
-    .msg-bubble.out { background: #059669; color: #fff; align-self: flex-end; border-top-right-radius: 0; }
-    .msg-time { font-size: 0.65rem; color: var(--mint-soft); text-align: right; margin-top: 3px; }
-    .wa-footer { background: #062620; padding: 8px 10px; display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--border-dark); }
-    .wa-footer input { border-radius: 22px; background: var(--dark-bg); }
-    .wa-send { background: var(--mint-primary); color: #061810; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1rem; font-weight: bold; cursor: pointer; flex-shrink: 0; }
+    .member-strip { display:flex; gap:12px; overflow-x:auto; padding:8px 2px 14px; margin-bottom:10px; scrollbar-width:none; }
+    .m-card { flex:0 0 auto; text-align:center; cursor:pointer; padding:6px 8px; border-radius:14px; background:transparent; border:2px solid transparent; }
+    .m-card.active { border-color:var(--mint-primary); background:rgba(16,185,129,.12); }
+    .m-card img { width:66px; height:66px; border-radius:50%; object-fit:cover; border:4px solid var(--accent-gold); }
+    .m-card.active img { border-color:var(--mint-primary); }
+    .m-card p { font-size:.78rem; font-weight:700; margin-top:6px; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .wa-box { background:#021c15; border-radius:28px; border:3px solid #b99a48; overflow:hidden; display:flex; flex-direction:column; min-height:480px; height:min(66vh,620px); box-shadow:var(--shadow-3d); }
+    .wa-top { background:#062620; color:#fff; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:1rem; font-weight:700; border-bottom:1px solid var(--border-dark); }
+    .wa-body { flex:1; padding:16px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; }
+    .msg-bubble { max-width:82%; padding:12px 14px; border-radius:16px; font-size:.95rem; box-shadow:0 2px 5px rgba(0,0,0,.3); overflow-wrap:anywhere; }
+    .msg-bubble.in { background:#073b2d; color:#fff; align-self:flex-start; border-top-left-radius:0; border:1px solid #46745f; }
+    .msg-bubble.out { background:#116b4c; color:#fff; align-self:flex-end; border-top-right-radius:0; border:1px solid #328665; }
+    .msg-sender { font-size:.72rem; font-weight:800; color:#a7f3d0; margin-bottom:6px; }
+    .msg-time { font-size:.68rem; color:#b6cfc4; text-align:right; margin-top:5px; }
+    .wa-footer { background:#eef5ef; padding:8px 10px; display:flex; gap:8px; align-items:center; border:4px solid #c7d9ca; border-radius:32px; margin:8px; }
+    .wa-footer input { border-radius:22px; background:transparent; color:#15382c; border:0; flex:1; min-width:0; }
+    .wa-footer input::placeholder { color:#6f8579; }
+    .wa-send { background:var(--mint-primary); color:#fff; border:2px solid #8ed5b2; width:48px; height:48px; border-radius:50%; font-size:1.15rem; font-weight:bold; cursor:pointer; flex-shrink:0; }
 
     /* BOTTOM NAVIGATION */
     .bottom-nav {
@@ -377,12 +379,15 @@
       <div class="wa-box">
         <div class="wa-top">
           <span id="chatHeaderName">Chat</span>
-          <button onclick="clearCurrentChat()" style="background:rgba(255,255,255,0.15); border:none; color:#fff; padding:3px 8px; border-radius:6px; font-size:0.72rem; cursor:pointer;">Clear</button>
+          <span style="display:flex;gap:8px;align-items:center">
+            <span id="chatCloudStatus" style="font-size:.72rem;color:var(--mint-soft)">☁ Cloud conversation</span>
+            <button onclick="clearCurrentChat()" style="background:rgba(255,255,255,0.15); border:1px solid var(--accent-gold); color:#fff; padding:4px 9px; border-radius:8px; font-size:0.72rem; cursor:pointer;">Clear</button>
+          </span>
         </div>
         <div class="wa-body" id="waChatBody"></div>
         <div class="wa-footer">
-          <input type="text" id="waMsgInput" placeholder="Message likhein..." onkeypress="if(event.key==='Enter') sendMessage()" />
-          <button class="wa-send" onclick="sendMessage()">➤</button>
+          <input type="text" id="waMsgInput" placeholder="Message / Reply likhein..." onkeypress="if(event.key==='Enter') sendMessage()" />
+          <button class="wa-send" onclick="sendMessage()" aria-label="Send message">➤</button>
         </div>
       </div>
     </section>
@@ -1028,12 +1033,12 @@
       if (!members.find(m => m.id === activeChatMemberId) && members.length) activeChatMemberId = members[0].id;
       strip.innerHTML = '';
       members.forEach(m => {
+        const count = (Store.get('chats', {})[m.id] || []).filter(msg => msg.type === 'in').length;
         strip.innerHTML += `
           <div class="m-card ${m.id === activeChatMemberId ? 'active' : ''}" onclick="selectChatMember('${m.id}')">
-            <img src="${m.photo}" />
-            <p>${m.name.split(' ')[0]}</p>
-          </div>
-        `;
+            <img src="${m.photo || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120'}" />
+            <p>${m.name}</p><small style="color:var(--text-muted)">${count} संदेश</small>
+          </div>`;
       });
       renderChatWindow();
     }
@@ -1045,32 +1050,45 @@
       const member = members.find(m => m.id === activeChatMemberId);
       if (!member) return;
       document.getElementById('chatHeaderName').textContent = `💬 ${member.name}`;
-
       const allChats = Store.get('chats', {});
-      const msgs = allChats[activeChatMemberId] || [{ text: `Namaste! Chat shuru karein.`, type: 'in', time: '10:00 AM' }];
+      const msgs = allChats[activeChatMemberId] || [{ text: 'Namaste! Chat shuru karein.', type: 'in', sender: member.name, time: '10:00 AM' }];
       const body = document.getElementById('waChatBody');
       body.innerHTML = '';
       msgs.forEach(m => {
-        body.innerHTML += `<div class="msg-bubble ${m.type}"><div>${m.text}</div><div class="msg-time">${m.time}</div></div>`;
+        const sender = m.sender || (m.type === 'out' ? 'ADMIN' : member.name);
+        body.innerHTML += `<div class="msg-bubble ${m.type === 'out' ? 'out' : 'in'}"><div class="msg-sender">${sender === 'ADMIN' ? 'ADMIN' : 'MEMBER'} · ${sender}</div><div>${m.text}</div><div class="msg-time">${m.time || ''}</div></div>`;
       });
       body.scrollTop = body.scrollHeight;
     }
 
-    function sendMessage() {
+    async function sendMessage() {
       const input = document.getElementById('waMsgInput');
       const text = input.value.trim();
       if (!text) return;
       const allChats = Store.get('chats', {});
       if (!allChats[activeChatMemberId]) allChats[activeChatMemberId] = [];
-      allChats[activeChatMemberId].push({ text, type: 'out', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
-      Store.set('chats', allChats);
+      allChats[activeChatMemberId].push({ text, type: 'out', sender: 'ADMIN', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      const result = await Store.set('chats', allChats);
+      if (result !== true) {
+        alert('❌ Message cloud save nahi hua: ' + (typeof result === 'string' ? result : 'Supabase connection unavailable'));
+        return;
+      }
       input.value = '';
+      renderChatWindow();
+      initMessenger();
     }
 
-    function clearCurrentChat() {
+    async function clearCurrentChat() {
+      if (!confirm('Is member ki poori conversation delete karein?')) return;
       const allChats = Store.get('chats', {});
       allChats[activeChatMemberId] = [];
-      Store.set('chats', allChats);
+      const result = await Store.set('chats', allChats);
+      if (result !== true) {
+        alert('❌ Chat delete cloud par save nahi hui: ' + (typeof result === 'string' ? result : 'Supabase connection unavailable'));
+        return;
+      }
+      renderChatWindow();
+      initMessenger();
     }
 
     function addFinanceEntry() {
