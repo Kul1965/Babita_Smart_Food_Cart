@@ -1164,10 +1164,20 @@
         c.innerHTML += `
           <div class="list-item" style="border-left: 4px solid var(--accent-gold);">
             <div><strong>${o.id} • ${o.dish}</strong> (Rs ${o.price})<br/><span style="font-size:0.75rem; color:var(--text-muted);">By: ${o.customer}</span><br/><span class="badge">${o.status}</span></div>
-            ${o.status !== 'Served' ? `<button class="btn-3d" style="width:auto; padding:6px 10px; font-size:0.75rem;" onclick="completeOrder('${o.id}')">Serve ✓</button>` : '✅'}
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">${o.status !== 'Served' ? `<button class="btn-3d" style="width:auto; padding:6px 10px; font-size:0.75rem;" onclick="completeOrder('${o.id}')">Serve ✓</button>` : '✅'}<button class="mini-btn" style="width:auto;padding:6px 10px;font-size:.75rem;border-color:#ef4444;color:#fecaca;" onclick="deleteCookOrder('${o.id}')">🗑 Delete</button></div>
           </div>
         `;
       });
+    }
+
+    async function deleteCookOrder(id) {
+      if (!confirm('Is order ko permanently delete karein? Supabase se bhi remove ho jayega.')) return;
+      const orders = Store.get('orders', []).filter(o => String(o.id) !== String(id));
+      const result = await Store.set('orders', orders);
+      if (result !== true) { alert('❌ Delete cloud par save nahi hua: ' + (typeof result === 'string' ? result : 'Cloud connection unavailable')); return; }
+      renderCookOrders();
+      if (document.getElementById('adminOrdersTab') && !document.getElementById('adminOrdersTab').classList.contains('hidden')) renderAdminOrders();
+      alert('✅ Order delete ho gaya.');
     }
 
     function completeOrder(id) {
