@@ -420,8 +420,10 @@
 
     <!-- 6. COOK DASHBOARD -->
     <section id="cookTab" class="card-3d hidden">
-      <h2>🧑‍🍳 Cook Kitchen Queue</h2>
-      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">Customer ke live orders:</p>
+      <h2>🧑‍🍳 Cook Duty & Salary</h2>
+      <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:12px">Duty ON/OFF karein. Duty ke minutes aur hourly rate se salary calculate hogi.</p>
+      <div id="cookDutyProfiles"></div>
+      <h2 style="margin-top:22px">🍽️ Kitchen Queue</h2><p style="font-size: .82rem; color: var(--text-muted); margin-bottom: 12px;">Customer ke live orders:</p>
       <div id="cookOrdersContainer"></div>
     </section>
 
@@ -863,7 +865,7 @@
       if (tabId === 'rationTab') renderRation();
       if (tabId === 'recipeTab') initRecipeTab();
       if (tabId === 'customerTab') renderCustomerMenu();
-      if (tabId === 'cookTab') renderCookOrders();
+      if (tabId === 'cookTab') { renderCookDuty(); renderCookOrders(); }
       if (tabId === 'adminOrdersTab') renderAdminOrders();
       if (tabId === 'recordsTab') renderBusinessRecords();
       if (tabId === 'messengerTab') initMessenger();
@@ -1200,6 +1202,12 @@
       });
     }
 
+    function cookDutyState(){return Store.get('cook_duty',{});}
+    function cookElapsed(rec){return (Number(rec?.totalMs)||0)+(rec?.startedAt?Math.max(0,Date.now()-Number(rec.startedAt)):0);}
+    function cookMoney(ms,rate){return (ms/3600000)*(Number(rate)||0);}
+    async function toggleCookDuty(user){const accounts=Store.get('accounts',getDefaultAccounts()),acc=accounts.find(a=>a.user===user&&a.role==='cook');if(!acc)return;const role=localStorage.getItem('babita_logged_role'),logged=localStorage.getItem('babita_logged_user');if(role!=='admin'&&logged!==user){alert('Sirf apni duty ON/OFF kar sakte hain.');return;}const all=cookDutyState(),rec=all[user]||{rate:Number(acc.hourlyRate)||100,totalMs:0,shifts:[]};if(rec.startedAt){const end=Date.now(),duration=Math.max(0,end-Number(rec.startedAt));rec.totalMs=(Number(rec.totalMs)||0)+duration;rec.shifts=Array.isArray(rec.shifts)?rec.shifts:[];rec.shifts.push({start:rec.startedAt,end,duration});delete rec.startedAt;}else rec.startedAt=Date.now();all[user]=rec;const ok=await Store.set('cook_duty',all);if(ok!==true){alert('Duty change cloud par save nahi hui: '+(typeof ok==='string'?ok:'Cloud connection unavailable'));return;}renderCookDuty();}
+    async function saveCookRate(user,value){const rate=Number(value);if(!Number.isFinite(rate)||rate<0){alert('Sahi hourly rate dalein.');return;}const all=cookDutyState(),rec=all[user]||{totalMs:0,shifts:[]};rec.rate=rate;all[user]=rec;const ok=await Store.set('cook_duty',all);if(ok!==true)alert('Rate cloud par save nahi hua: '+(typeof ok==='string'?ok:'Cloud connection unavailable'));}
+    function renderCookDuty(){const box=document.getElementById('cookDutyProfiles');if(!box)return;const role=localStorage.getItem('babita_logged_role'),logged=localStorage.getItem('babita_logged_user'),accounts=Store.get('accounts',getDefaultAccounts()).filter(a=>a.role==='cook'),all=cookDutyState();box.innerHTML='';const shown=role==='admin'?accounts:accounts.filter(a=>a.user===logged);if(!shown.length){box.innerHTML='<p>Cook profile nahi mila. Admin se Cook login banwayein.</p>';return;}shown.forEach(a=>{const rec=all[a.user]||{rate:Number(a.hourlyRate)||100,totalMs:0,shifts:[]},ms=cookElapsed(rec),mins=Math.floor(ms/60000),hours=(ms/3600000).toFixed(2),pay=cookMoney(ms,rec.rate);const card=document.createElement('div');card.className='list-item';card.style.cssText='display:block;padding:14px;margin-bottom:12px';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center';const name=document.createElement('strong');name.textContent=a.name+' · '+(rec.startedAt?'🟢 Duty ON':'🔴 Duty OFF');head.appendChild(name);const status=document.createElement('span');status.className='badge';status.textContent=mins+' min · ₹'+pay.toFixed(2)+' earned';head.appendChild(status);card.appendChild(head);const details=document.createElement('p');details.style.margin='8px 0';details.textContent='Total hours: '+hours+' | Salary rate: ₹'+Number(rec.rate)+' / hour';card.appendChild(details);if(role==='admin'){const label=document.createElement('label');label.textContent='Hourly rate (₹)';const input=document.createElement('input');input.type='number';input.min='0';input.step='1';input.value=rec.rate;input.style.maxWidth='160px';input.onchange=()=>saveCookRate(a.user,input.value);card.appendChild(label);card.appendChild(input);}const btn=document.createElement('button');btn.className='btn-3d '+(rec.startedAt?'':'gold');btn.style.cssText='width:auto;margin-top:10px;padding:9px 18px';btn.textContent=rec.startedAt?'■ Duty OFF':'▶ Duty ON';btn.onclick=()=>toggleCookDuty(a.user);card.appendChild(btn);box.appendChild(card);});}
     function renderCookOrders() {
       const c = document.getElementById('cookOrdersContainer');
       const orders = Store.get('orders', []);
