@@ -1096,10 +1096,15 @@
     }
 
     function renderCustomerMenu() {
-      const c=document.getElementById('customerMenuContainer'), recipes=Store.get('recipes',[{id:'rec1',name:'Special Veg Thali',sellPrice:90,ingredients:[]}]);
+      const container=document.getElementById('customerMenuContainer'), recipes=Store.get('recipes',[{id:'rec1',name:'Special Veg Thali',sellPrice:90,ingredients:[]}]);
       const name=localStorage.getItem('babita_logged_user')||'', members=Store.get('members',getDefaultMembers()), member=members.find(m=>String(m.name).toLowerCase()===name.toLowerCase());
-      const p=document.getElementById('customerProfileCard'); if(p) p.innerHTML='<div class="list-item" style="justify-content:flex-start;"><img src="'+(member?.photo||member?.image||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120')+'" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-gold)"><strong>'+name+'</strong></div>';
-      c.innerHTML=''; recipes.forEach(r=>{const card=document.createElement('div');card.className='menu-card';card.style.cssText='gap:10px;height:100%;';card.innerHTML='<img src="'+(r.photo||'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700')+'" style="width:100%;height:190px;object-fit:cover;border-radius:12px"><h3 style="color:var(--accent-gold)">'+r.name+'</h3><span class="badge">Rs '+r.sellPrice+'</span><p>'+ (r.description||'Freshly prepared with care.')+'</p>'+(r.praise?'<p style="color:var(--mint-glow)">⭐ '+r.praise+'</p>':'')+(r.prepTime?'<p>⏱ '+r.prepTime+'</p>':'')+'<button class="btn-3d gold" onclick="addToCustomerCart('+JSON.stringify(r.id)+')">Add to Cart +</button>';c.appendChild(card);});
+      const profile=document.getElementById('customerProfileCard'); if(profile) profile.innerHTML='<div class="list-item" style="justify-content:flex-start;"><img src="'+(member?.photo||member?.image||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120')+'" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-gold)"><strong>'+name+'</strong></div>';
+      container.innerHTML='';
+      recipes.forEach(r=>{
+        const card=document.createElement('div');card.className='menu-card';card.style.cssText='gap:10px;height:100%;';
+        card.innerHTML='<img src="'+(r.photo||'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700')+'" style="width:100%;height:190px;object-fit:cover;border-radius:12px"><h3 style="color:var(--accent-gold)">'+r.name+'</h3><span class="badge">Rs '+r.sellPrice+'</span><p>'+(r.description||'Freshly prepared with care.')+'</p>'+(r.praise?'<p style="color:var(--mint-glow)">⭐ '+r.praise+'</p>':'')+(r.prepTime?'<p>⏱ '+r.prepTime+'</p>':'');
+        const button=document.createElement('button');button.type='button';button.className='btn-3d gold';button.textContent='Add to Cart +';button.addEventListener('click',()=>addToCustomerCart(r.id));card.appendChild(button);container.appendChild(card);
+      });
     }
 
     let customerGeo = null;
