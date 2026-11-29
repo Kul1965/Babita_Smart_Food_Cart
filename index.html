@@ -341,7 +341,7 @@
     <!-- 4. RECIPE MAKER -->
     <section id="recipeTab" class="card-3d hidden">
       <h2>🍳 Recipe Maker & Automatic Deductions</h2>
-      <div class="form-group"><label>Recipe Name</label><input type="text" id="recName" placeholder="Veg Thali" /></div>
+      <div class="form-group"><label>Recipe Name</label><input type="text" id="recName" placeholder="Veg Thali" /></div><div class="form-group"><label>Dish Photo</label><input type="file" id="recPhoto" accept="image/*" /></div><div class="form-group"><label>Dish Details</label><textarea id="recDescription" rows="3" placeholder="Ingredients, taste, special details"></textarea></div><div class="form-group"><label>Chef Recommendation</label><input id="recPraise" placeholder="Fresh, ghar jaisa swaad..." /></div><div class="form-group"><label>Preparation Time</label><input id="recPrepTime" placeholder="15-20 minutes" /></div>
       <div class="row-2 form-group">
         <div><label>Servings</label><input type="number" id="recServings" value="1" min="1" oninput="calcRecipe()" /></div>
         <div><label>Selling Price (Rs)</label><input type="number" id="recSellPrice" value="90" min="0" oninput="calcRecipe()" /></div>
@@ -360,7 +360,7 @@
 
     <!-- 5. CUSTOMER DASHBOARD -->
     <section id="customerTab" class="card-3d hidden">
-      <h2>🛒 Customer Menu & Instant Order</h2>
+      <div id="customerProfileCard" style="margin-bottom:14px;"></div><h2>🛒 Fresh Menu & Order</h2>
       <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">Apne manpasand khane ka order yahan se place karein (Automatic stock deduction):</p>
       <div class="form-group"><label>Aapka Naam / Table No.</label><input type="text" id="custOrderName" placeholder="Naam likhein" /></div>
       <div id="customerMenuContainer"></div>
@@ -1018,23 +1018,17 @@
       });
 
       const recipes = Store.get('recipes', [{ id: 'rec1', name: 'Special Veg Thali', sellPrice: 90, ingredients: [] }]);
-      recipes.push({ id: 'rec_' + Date.now(), name, sellPrice, costPerServe, ingredients });
-      Store.set('recipes', recipes);
-      alert('✅ Recipe saved with multi-ingredient link!');
+      const finish = photo => { recipes.push({id:'rec_'+Date.now(),name,sellPrice,costPerServe,ingredients,photo,description:document.getElementById('recDescription').value.trim(),praise:document.getElementById('recPraise').value.trim(),prepTime:document.getElementById('recPrepTime').value.trim()}); Store.set('recipes',recipes); alert('✅ Recipe menu card saved!'); };
+      const file=document.getElementById('recPhoto').files[0];
+      if(!file){finish('');return;} if(!file.type.startsWith('image/')){alert('Image file select karein');return;}
+      const reader=new FileReader(); reader.onload=e=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas'),sc=Math.min(1,720/Math.max(img.width,img.height));cv.width=Math.max(1,Math.round(img.width*sc));cv.height=Math.max(1,Math.round(img.height*sc));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);finish(cv.toDataURL('image/jpeg',.7));};img.src=e.target.result;};reader.readAsDataURL(file);
     }
 
     function renderCustomerMenu() {
-      const c = document.getElementById('customerMenuContainer');
-      const recipes = Store.get('recipes', [{ id: 'rec1', name: 'Special Veg Thali', sellPrice: 90, ingredients: [] }]);
-      c.innerHTML = '';
-      recipes.forEach(r => {
-        c.innerHTML += `
-          <div class="list-item">
-            <div><strong>${r.name}</strong><br/><span class="badge">Price: Rs ${r.sellPrice}</span></div>
-            <button class="btn-3d gold" style="width:auto; padding:6px 12px; font-size:0.78rem;" onclick="placeOrder('${r.name}', ${r.sellPrice}, '${r.id}')">Order</button>
-          </div>
-        `;
-      });
+      const c=document.getElementById('customerMenuContainer'), recipes=Store.get('recipes',[{id:'rec1',name:'Special Veg Thali',sellPrice:90,ingredients:[]}]);
+      const name=localStorage.getItem('babita_logged_user')||'', members=Store.get('members',getDefaultMembers()), member=members.find(m=>String(m.name).toLowerCase()===name.toLowerCase());
+      const p=document.getElementById('customerProfileCard'); if(p) p.innerHTML='<div class="list-item" style="justify-content:flex-start;"><img src="'+(member?.photo||member?.image||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120')+'" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-gold)"><strong>'+name+'</strong></div>';
+      c.innerHTML=''; recipes.forEach(r=>{const card=document.createElement('div');card.className='menu-card';card.style.cssText='margin-bottom:14px;gap:10px;';card.innerHTML='<img src="'+(r.photo||'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700')+'" style="width:100%;height:190px;object-fit:cover;border-radius:12px"><h3 style="color:var(--accent-gold)">'+r.name+'</h3><span class="badge">Rs '+r.sellPrice+'</span><p>'+ (r.description||'Freshly prepared with care.')+'</p>'+(r.praise?'<p style="color:var(--mint-glow)">⭐ '+r.praise+'</p>':'')+(r.prepTime?'<p>⏱ '+r.prepTime+'</p>':'')+'<button class="btn-3d gold" onclick="placeOrder('+JSON.stringify(r.name)+','+(Number(r.sellPrice)||0)+','+JSON.stringify(r.id)+')">Order now →</button>';c.appendChild(card);});
     }
 
     function placeOrder(dish, price, recId) {
