@@ -1,888 +1,871 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Babita Smart Food Cart</title>
-    <!-- Supabase JS SDK -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-        :root {
-            --bg-dark: #061c14;
-            --card-bg: #0d2e22;
-            --card-border: #194d3a;
-            --gold: #f5b942;
-            --gold-hover: #d99f2b;
-            --green-accent: #2ecc71;
-            --text-light: #f0f7f4;
-            --text-muted: #9eb8ae;
-            --danger: #ff4d4d;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Babita Smart Food Cart - Cloud ERP</title>
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg-deep: #041f1a;
+      --bg-card: #0a362e;
+      --bg-card-light: #0f473d;
+      --mint-primary: #10b981;
+      --mint-glow: #34d399;
+      --mint-soft: #a7f3d0;
+      --text-main: #ecfdf5;
+      --text-muted: #99f6e4;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --shadow-3d: 0 10px 25px -5px rgba(0, 0, 0, 0.7), 0 4px 10px -2px rgba(16, 185, 129, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+      --shadow-btn: 0 5px 0 #047857, 0 8px 15px rgba(0, 0, 0, 0.5);
+      --shadow-btn-active: 0 2px 0 #047857, 0 3px 6px rgba(0, 0, 0, 0.5);
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #08332b, var(--bg-deep) 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 95px;
+    }
 
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-light);
-            padding-bottom: 80px;
-            min-height: 100vh;
-        }
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #064e3b, #022c22);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+      border-bottom: 1px solid rgba(52, 211, 153, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(145deg, var(--mint-glow), #059669);
+      display: grid; place-items: center; color: #022c22; font-size: 20px;
+      box-shadow: 0 4px 10px rgba(16,185,129,0.5);
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.3px; }
+    .brand span { font-size: 0.72rem; color: var(--mint-glow); display: block; }
+    .sync-badge {
+      font-size: 0.72rem; padding: 5px 10px; border-radius: 20px;
+      background: rgba(16, 185, 129, 0.15); border: 1px solid var(--mint-primary);
+      color: var(--mint-glow); display: flex; align-items: center; gap: 5px;
+    }
 
-        /* 3D Card & Button Effects */
-        .card-3d {
-            background: linear-gradient(145deg, #0f3628, #0a241b);
-            border: 1px solid var(--card-border);
-            border-radius: 16px;
-            padding: 16px;
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-            margin-bottom: 14px;
-        }
+    /* Container & 3D Cards */
+    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+    .section { display: none; animation: fadeIn 0.25s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-        .btn-gold {
-            background: linear-gradient(180deg, #ffd06b 0%, var(--gold) 100%);
-            color: #061c14;
-            font-weight: 700;
-            border: none;
-            border-radius: 12px;
-            padding: 12px 18px;
-            cursor: pointer;
-            box-shadow: 0 4px 0 #b38019, 0 6px 12px rgba(0,0,0,0.4);
-            transition: transform 0.1s;
-            width: 100%;
-            font-size: 15px;
-        }
+    .card-3d {
+      background: linear-gradient(145deg, var(--bg-card-light), var(--bg-card));
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-3d);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+    }
+    .card-title {
+      font-size: 1rem; font-weight: 700; color: var(--mint-glow);
+      margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
+    }
 
-        .btn-gold:active {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0 #b38019;
-        }
+    /* Stats Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media(min-width: 600px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-box {
+      background: linear-gradient(145deg, #0d3f36, #062620);
+      padding: 14px; border-radius: 15px; text-align: center;
+      box-shadow: var(--shadow-3d); border: 1px solid rgba(16,185,129,0.25);
+    }
+    .stat-box h3 { font-size: 1.4rem; color: var(--mint-glow); }
+    .stat-box p { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
 
-        .btn-outline {
-            background: #113b2c;
-            color: var(--text-light);
-            border: 1px solid #23634b;
-            border-radius: 10px;
-            padding: 8px 12px;
-            font-size: 13px;
-            cursor: pointer;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
-        }
+    /* Forms & Inputs */
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media(min-width: 600px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+    label { font-size: 0.8rem; color: var(--mint-soft); margin-bottom: 4px; display: block; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; padding: 11px 13px; border-radius: 12px;
+      background: #041f1a; border: 1.5px solid #134e4a; color: #fff;
+      font-size: 0.92rem; outline: none; transition: 0.2s;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--mint-glow); }
 
-        input, select, textarea {
-            width: 100%;
-            background: #05140e;
-            border: 1px solid #1e5943;
-            color: var(--text-light);
-            padding: 12px;
-            border-radius: 10px;
-            margin-top: 6px;
-            margin-bottom: 14px;
-            font-size: 15px;
-        }
+    /* 3D Buttons */
+    .btn-3d {
+      background: linear-gradient(180deg, var(--mint-glow), var(--mint-primary));
+      color: #022c22; font-weight: 800; border: none; padding: 12px 18px;
+      border-radius: 12px; cursor: pointer; font-size: 0.92rem;
+      box-shadow: var(--shadow-btn); transition: all 0.12s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-3d:active { transform: translateY(3px); box-shadow: var(--shadow-btn-active); }
+    .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 9px; box-shadow: 0 3px 0 #047857; }
+    .btn-danger { background: linear-gradient(180deg, #f87171, #dc2626); color: #fff; box-shadow: 0 3px 0 #991b1b; }
+    .btn-warn { background: linear-gradient(180deg, #fbbf24, #d97706); color: #1f1300; box-shadow: 0 3px 0 #92400e; }
+    .btn-info { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 3px 0 #075985; }
 
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--gold);
-        }
+    /* Record Items */
+    .record-item {
+      background: rgba(4, 31, 26, 0.85);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 14px; padding: 13px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .record-left { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 48px; height: 48px; border-radius: 12px; object-fit: cover;
+      border: 2px solid var(--mint-glow); background: #064e3b;
+    }
+    .record-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .badge {
+      padding: 3px 8px; border-radius: 8px; font-size: 0.7rem; font-weight: 700;
+      background: rgba(16,185,129,0.2); color: var(--mint-glow); border: 1px solid var(--mint-primary);
+    }
+    .badge-ready { background: #059669; color: #fff; }
 
-        /* Header */
-        .app-header {
-            background: #08241a;
-            padding: 14px 16px;
-            border-bottom: 1px solid var(--card-border);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-        }
+    /* WhatsApp Messenger UI Styles */
+    .chat-stories {
+      display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 14px;
+    }
+    .chat-story-item {
+      display: flex; flex-direction: column; align-items: center; cursor: pointer; min-width: 70px;
+    }
+    .story-avatar {
+      width: 55px; height: 55px; border-radius: 50%; object-fit: cover;
+      border: 2.5px solid var(--mint-glow); padding: 2px; background: #064e3b;
+      box-shadow: 0 4px 12px rgba(16,185,129,0.4); transition: 0.2s;
+    }
+    .chat-story-item:hover .story-avatar { transform: scale(1.08); }
+    .story-name { font-size: 0.72rem; text-align: center; margin-top: 4px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 75px; }
+    
+    .chat-box-area {
+      background: #062620; border-radius: 16px; padding: 14px; border: 1.5px solid rgba(52,211,153,0.3);
+    }
+    .chat-bubble {
+      background: #0a362e; border: 1px solid rgba(52,211,153,0.2);
+      border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; position: relative;
+    }
+    .chat-bubble.admin { background: #054238; border-color: var(--mint-glow); margin-left: 20px; }
+    .chat-bubble.member { margin-right: 20px; }
 
-        .header-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
+    /* Bottom Navbar */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(180deg, #064e3b, #022c22);
+      border-top: 1.5px solid var(--mint-primary);
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 8px 4px 12px; z-index: 200;
+      box-shadow: 0 -8px 25px rgba(0,0,0,0.75);
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 0.7rem; font-weight: 600; cursor: pointer; padding: 6px 10px;
+      border-radius: 12px; transition: 0.2s;
+    }
+    .nav-btn i { font-size: 1.15rem; }
+    .nav-btn.active {
+      background: linear-gradient(145deg, var(--mint-glow), #059669);
+      color: #022c22; box-shadow: 0 4px 12px rgba(16,185,129,0.5);
+      transform: translateY(-4px);
+    }
+    .nav-dropdown-wrap { position: relative; }
+    .nav-dropdown-menu {
+      display: none; position: absolute; bottom: 62px; right: 0;
+      background: #06372e; border: 1.5px solid var(--mint-glow);
+      border-radius: 14px; min-width: 195px; padding: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+    }
+    .nav-dropdown-menu.open { display: block; animation: fadeIn 0.2s ease; }
+    .nav-dropdown-menu button {
+      width: 100%; background: none; border: none; color: var(--text-main);
+      padding: 10px 12px; text-align: left; border-radius: 9px;
+      font-size: 0.85rem; display: flex; align-items: center; gap: 9px; cursor: pointer;
+    }
+    .nav-dropdown-menu button:hover { background: rgba(16,185,129,0.25); color: var(--mint-glow); }
 
-        .brand-title {
-            color: var(--gold);
-            font-size: 17px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-        }
+    /* Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      z-index: 300; place-items: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-box {
+      background: #072f28; border: 1.5px solid var(--mint-glow);
+      border-radius: 18px; max-width: 520px; width: 100%; padding: 20px;
+      box-shadow: var(--shadow-3d); max-height: 88vh; overflow-y: auto;
+    }
 
-        .tagline {
-            font-size: 11px;
-            color: var(--text-muted);
-        }
-
-        .status-pills {
-            display: flex;
-            gap: 8px;
-            margin-top: 10px;
-            flex-wrap: wrap;
-        }
-
-        .pill {
-            background: #0d3325;
-            border: 1px solid #1f5c45;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 11px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .dot-green {
-            width: 8px;
-            height: 8px;
-            background: var(--green-accent);
-            border-radius: 50%;
-            box-shadow: 0 0 6px var(--green-accent);
-        }
-
-        .dot-red {
-            width: 8px;
-            height: 8px;
-            background: var(--danger);
-            border-radius: 50%;
-        }
-
-        /* Dropdown Menu */
-        .dropdown-container {
-            position: relative;
-            display: inline-block;
-        }
-
-        .dropdown-menu {
-            display: none;
-            position: absolute;
-            right: 0;
-            top: 38px;
-            background: #0d2e22;
-            border: 1px solid var(--gold);
-            border-radius: 12px;
-            min-width: 170px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
-            z-index: 200;
-            overflow: hidden;
-        }
-
-        .dropdown-menu.show {
-            display: block;
-        }
-
-        .dropdown-item {
-            padding: 12px 14px;
-            font-size: 13px;
-            border-bottom: 1px solid #184735;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .dropdown-item:hover {
-            background: #164735;
-        }
-
-        /* Grid Stats */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-
-        .stat-box {
-            background: linear-gradient(145deg, #103b2c, #09241a);
-            border: 1px solid #1c543f;
-            border-radius: 14px;
-            padding: 14px;
-            box-shadow: 0 6px 12px rgba(0,0,0,0.35);
-        }
-
-        .stat-label {
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .stat-val {
-            font-size: 22px;
-            font-weight: 800;
-            color: var(--gold);
-            margin-top: 6px;
-        }
-
-        /* Bottom Navigation Bar */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: #072117;
-            border-top: 1px solid #1d5741;
-            display: flex;
-            justify-content: space-around;
-            padding: 8px 4px;
-            z-index: 150;
-            box-shadow: 0 -4px 15px rgba(0,0,0,0.5);
-        }
-
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            color: var(--text-muted);
-            font-size: 11px;
-            cursor: pointer;
-            padding: 4px 10px;
-            border-radius: 10px;
-        }
-
-        .nav-item.active {
-            color: var(--gold);
-            background: rgba(245, 185, 66, 0.12);
-            font-weight: 700;
-        }
-
-        .nav-icon {
-            font-size: 18px;
-            margin-bottom: 2px;
-        }
-
-        /* Container & Views */
-        .container {
-            padding: 16px;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        .view-section {
-            display: none;
-        }
-
-        .view-section.active {
-            display: block;
-        }
-
-        /* Error / Alert Banner */
-        .alert-box {
-            padding: 12px;
-            border-radius: 10px;
-            margin-bottom: 14px;
-            font-size: 13px;
-            font-weight: 600;
-            display: none;
-        }
-
-        .alert-error {
-            background: rgba(255, 77, 77, 0.18);
-            border: 1px solid var(--danger);
-            color: #ff9999;
-        }
-
-        .alert-success {
-            background: rgba(46, 204, 113, 0.18);
-            border: 1px solid var(--green-accent);
-            color: #82f5b1;
-        }
-
-        /* Chat UI */
-        .chat-box {
-            height: 300px;
-            overflow-y: auto;
-            background: #05140e;
-            border: 1px solid #1b4f3c;
-            border-radius: 12px;
-            padding: 12px;
-            margin-bottom: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .chat-msg {
-            background: #113b2c;
-            padding: 8px 12px;
-            border-radius: 12px;
-            max-width: 82%;
-            font-size: 13px;
-        }
-
-        .chat-msg.mine {
-            background: #1f5e46;
-            align-self: flex-end;
-            border: 1px solid var(--gold);
-        }
-
-        .chat-sender {
-            font-size: 10px;
-            color: var(--gold);
-            font-weight: bold;
-            margin-bottom: 2px;
-        }
-
-        .badge {
-            padding: 3px 8px;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: bold;
-            background: #194d3a;
-            color: var(--gold);
-        }
-    </style>
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: fixed; left: 0; top: 0; width: 100%; background: #fff !important; color: #000 !important; padding: 20px; }
+      .no-print { display: none !important; }
+    }
+  </style>
 </head>
 <body>
 
-    <!-- LOGIN SCREEN -->
-    <div id="loginScreen" class="container" style="padding-top: 40px;">
-        <div class="card-3d" style="padding: 24px;">
-            <div style="text-align: center; margin-bottom: 20px;">
-                <div style="font-size: 36px;">🍲</div>
-                <h2 style="color: var(--gold); margin-top: 6px;">Babita Smart Food Cart</h2>
-                <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Apna Username aur Password dalein</p>
-            </div>
+<header>
+  <div class="brand">
+    <div class="brand-icon"><i class="fa-solid fa-utensils"></i></div>
+    <div>
+      <h1>Babita Smart Food Cart</h1>
+      <span>Cloud ERP & 3D Messenger</span>
+    </div>
+  </div>
+  <div class="sync-badge" id="dbStatus"><i class="fa-solid fa-cloud"></i> Cloud Ready</div>
+</header>
 
-            <div id="loginAlert" class="alert-box alert-error"></div>
+<div class="container">
 
-            <form onsubmit="handleLogin(event)">
-                <label style="font-size: 13px; color: var(--text-muted);">Username</label>
-                <input type="text" id="loginUsername" placeholder="Apna username dalein" required autocomplete="off">
-
-                <label style="font-size: 13px; color: var(--text-muted);">Password</label>
-                <input type="password" id="loginPassword" placeholder="Apna password dalein" required>
-
-                <button type="submit" id="loginBtn" class="btn-gold">Login Now →</button>
-            </form>
-
-            <div style="margin-top: 16px; text-align: center; font-size: 11px; color: var(--text-muted);">
-                <span id="dbStatusText">⏳ Cloud connection check ho raha hai...</span>
-            </div>
-        </div>
+  <!-- 1. DASHBOARD -->
+  <section id="sec-dashboard" class="section active">
+    <div class="stats-grid">
+      <div class="stat-box"><h3 id="statOrders">0</h3><p>Total Orders</p></div>
+      <div class="stat-box"><h3 id="statCooks">0</h3><p>Ready Cooks</p></div>
+      <div class="stat-box"><h3 id="statRation">0</h3><p>Ration Items</p></div>
+      <div class="stat-box"><h3 id="statRevenue">₹0</h3><p>Total Sales</p></div>
     </div>
 
-    <!-- MAIN APP SCREEN (Hidden until login) -->
-    <div id="mainApp" style="display: none;">
-        <!-- Top Header -->
-        <div class="app-header">
-            <div class="header-top">
-                <div>
-                    <div class="brand-title">BABITA SMART FOOD CART</div>
-                    <div class="tagline">हर स्वाद में अपनापन, हर निवाले में सेहत</div>
-                    <div style="font-size: 12px; color: var(--green-accent); font-weight: 700; margin-top: 3px;">
-                        USER: <span id="headerUserName">-</span> (<span id="headerUserRole">-</span>)
-                    </div>
-                </div>
-                <div class="dropdown-container">
-                    <button class="btn-outline" onclick="toggleDropdown()">☰ Menu ▼</button>
-                    <div id="topDropdown" class="dropdown-menu">
-                        <div class="dropdown-item" onclick="switchTab('dashboardView'); toggleDropdown();">📊 Dashboard</div>
-                        <div class="dropdown-item admin-only" onclick="switchTab('usersView'); toggleDropdown();">🔑 User Manager</div>
-                        <div class="dropdown-item" onclick="refreshAllData(); toggleDropdown();">🔄 Sync Cloud Data</div>
-                        <div class="dropdown-item" style="color: var(--danger);" onclick="logoutUser()">🚪 Logout</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="status-pills">
-                <div class="pill"><span id="liveDot" class="dot-green"></span> <span id="cloudBadge">Cloud Connected</span></div>
-                <div class="pill" id="liveDatePill">📅 --/--/----</div>
-            </div>
+    <div class="card-3d">
+      <div class="card-title">
+        <span><i class="fa-solid fa-bolt"></i> Quick Order</span>
+        <button class="btn-3d btn-sm btn-info" onclick="exportAllPDF()"><i class="fa-solid fa-file-pdf"></i> Report PDF</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Customer Chunein</label>
+          <select id="ordCustomer"><option value="">-- Select Customer --</option></select>
         </div>
-
-        <div class="container">
-            <!-- Global Notification Box -->
-            <div id="appAlert" class="alert-box"></div>
-
-            <!-- 1. DASHBOARD VIEW -->
-            <div id="dashboardView" class="view-section active">
-                <h3 style="margin-bottom: 12px; color: var(--gold);">📊 Live Operations Dashboard</h3>
-
-                <!-- Admin Quick User Manager Card -->
-                <div class="card-3d admin-only" onclick="switchTab('usersView')" style="cursor: pointer; border-color: var(--gold);">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <div>
-                            <div style="color: var(--gold); font-weight: 700; font-size: 15px;">🔑 User & Password Manager</div>
-                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
-                                Naye Customers, Cooks ya Members ka Login ID banayein
-                            </div>
-                        </div>
-                        <div style="font-size: 20px; color: var(--gold);">→</div>
-                    </div>
-                </div>
-
-                <div class="stats-grid">
-                    <div class="stat-box">
-                        <div class="stat-label">👥 Total Users/Members</div>
-                        <div class="stat-val" id="statUsers">0</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-label">📦 Ration Items</div>
-                        <div class="stat-val" id="statRation">0</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-label">🍽️ Today's Orders</div>
-                        <div class="stat-val" id="statOrders">0</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-label">💰 Total Sales</div>
-                        <div class="stat-val" id="statSales">Rs 0</div>
-                    </div>
-                </div>
-
-                <!-- Customer Quick Menu Preview -->
-                <div class="card-3d" style="margin-top: 16px;">
-                    <h4 style="color: var(--gold); margin-bottom: 10px;">🍛 Aaj ka Special Menu (Order Karein)</h4>
-                    <div id="dashboardMenuList" style="font-size: 13px; color: var(--text-muted);">Loading menu...</div>
-                </div>
-            </div>
-
-            <!-- 2. USER & PASSWORD MANAGER (ADMIN ONLY) -->
-            <div id="usersView" class="view-section">
-                <h3 style="margin-bottom: 12px; color: var(--gold);">🔑 User & Customer Account Banayein</h3>
-                
-                <div class="card-3d">
-                    <form onsubmit="createNewUser(event)">
-                        <label style="font-size: 12px;">Pura Naam (Full Name)</label>
-                        <input type="text" id="newFullName" placeholder="Jaise: Pavi Sharma" required>
-
-                        <label style="font-size: 12px;">Login Username (Unique)</label>
-                        <input type="text" id="newUsername" placeholder="Jaise: pavi1" required autocomplete="off">
-
-                        <label style="font-size: 12px;">Login Password</label>
-                        <input type="text" id="newPassword" placeholder="Password set karein" required autocomplete="off">
-
-                        <label style="font-size: 12px;">Role Chunein</label>
-                        <select id="newRole">
-                            <option value="customer">Customer (Grahak)</option>
-                            <option value="cook">Cook (Rasoiya)</option>
-                            <option value="admin">Admin (Manager)</option>
-                        </select>
-
-                        <button type="submit" class="btn-gold">💾 Cloud mein User Save Karein</button>
-                    </form>
-                </div>
-
-                <h4 style="margin: 14px 0 8px; color: var(--gold);">Saved Users List (Supabase Cloud)</h4>
-                <div id="usersListContainer">Loading users...</div>
-            </div>
-
-            <!-- 3. RATION STORE VIEW -->
-            <div id="rationView" class="view-section">
-                <h3 style="margin-bottom: 12px; color: var(--gold);">📦 Automatic Ration Store</h3>
-                
-                <div class="card-3d admin-only">
-                    <form onsubmit="addRationItem(event)">
-                        <input type="text" id="rationName" placeholder="Item ka naam (jaise: Atta, Oil)" required>
-                        <div style="display: flex; gap: 8px;">
-                            <input type="number" id="rationQty" placeholder="Quantity" required>
-                            <input type="text" id="rationUnit" placeholder="Unit (kg/ltr)" value="kg" required>
-                            <input type="number" id="rationPrice" placeholder="Rate (Rs)" required>
-                        </div>
-                        <button type="submit" class="btn-gold">+ Ration Stock Add Karein</button>
-                    </form>
-                </div>
-
-                <div id="rationListContainer">Loading ration...</div>
-            </div>
-
-            <!-- 4. RECIPE / MENU MAKER VIEW -->
-            <div id="recipeView" class="view-section">
-                <h3 style="margin-bottom: 12px; color: var(--gold);">🍳 Recipe & Food Menu</h3>
-                
-                <div class="card-3d admin-only">
-                    <form onsubmit="addRecipeItem(event)">
-                        <input type="text" id="dishName" placeholder="Dish ka naam (jaise: Paneer Roll)" required>
-                        <input type="number" id="dishPrice" placeholder="Selling Price (Rs)" required>
-                        <input type="text" id="dishIngredients" placeholder="Samagri (Ingredients)">
-                        <button type="submit" class="btn-gold">+ Menu mein Dish Jodein</button>
-                    </form>
-                </div>
-
-                <div id="recipeListContainer">Loading recipes...</div>
-            </div>
-
-            <!-- 5. ORDERS VIEW -->
-            <div id="orderView" class="view-section">
-                <h3 style="margin-bottom: 12px; color: var(--gold);">🛒 Live Orders</h3>
-                <div id="ordersListContainer">Loading orders...</div>
-            </div>
-
-            <!-- 6. WHATSAPP-STYLE MESSENGER VIEW -->
-            <div id="chatView" class="view-section">
-                <h3 style="margin-bottom: 12px; color: var(--gold);">💬 Customer & Cart Live Chat</h3>
-                <div class="card-3d">
-                    <div id="chatBox" class="chat-box"></div>
-                    <form onsubmit="sendChatMessage(event)" style="display: flex; gap: 8px;">
-                        <input type="text" id="chatInput" placeholder="Apna message likhein..." style="margin: 0;" required>
-                        <button type="submit" class="btn-gold" style="width: auto; padding: 0 18px;">Send</button>
-                    </form>
-                </div>
-            </div>
+        <div>
+          <label>Dish Chunein</label>
+          <select id="ordItem">
+            <option value="Special Masala Dosa|120|Aata / Maida|0.2">Special Masala Dosa - ₹120</option>
+            <option value="Paneer Tikka Roll|140|Paneer Fresh|0.25">Paneer Tikka Roll - ₹140</option>
+            <option value="Veg Chowmein Full|90|Refined Cooking Oil|0.1">Veg Chowmein Full - ₹90</option>
+            <option value="Pav Bhaji Butter|110|Amul Butter|0.15">Pav Bhaji Butter - ₹110</option>
+          </select>
         </div>
-
-        <!-- Bottom Navigation Bar -->
-        <div class="bottom-nav">
-            <div class="nav-item active" onclick="switchTab('dashboardView', this)">
-                <span class="nav-icon">🏠</span>
-                <span>Home</span>
-            </div>
-            <div class="nav-item" onclick="switchTab('rationView', this)">
-                <span class="nav-icon">📦</span>
-                <span>Ration</span>
-            </div>
-            <div class="nav-item" onclick="switchTab('recipeView', this)">
-                <span class="nav-icon">🍳</span>
-                <span>Menu</span>
-            </div>
-            <div class="nav-item" onclick="switchTab('orderView', this)">
-                <span class="nav-icon">🛒</span>
-                <span>Orders</span>
-            </div>
-            <div class="nav-item" onclick="switchTab('chatView', this)">
-                <span class="nav-icon">💬</span>
-                <span>Chat</span>
-            </div>
+        <div>
+          <label>Quantity</label>
+          <input type="number" id="ordQty" value="1" min="1" />
         </div>
+        <div>
+          <label>Cook Chunein</label>
+          <select id="ordCook"><option value="">-- Select Cook --</option></select>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <button class="btn-3d" onclick="saveOrder()"><i class="fa-solid fa-cloud-arrow-up"></i> Place Order & Deduct Ration</button>
+      </div>
     </div>
 
-    <script>
-        // =========================================================================
-        // 1. PERMANENT SUPABASE CONFIGURATION (Aapka Exact URL & Key)
-        // =========================================================================
-        const SUPABASE_URL = 'https://qztxvucjyjygmhhgomiz.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_gHc2S55bPpBKH9Ak_4-0ag_GV6hXoYG';
+    <div class="card-3d">
+      <div class="card-title"><span><i class="fa-solid fa-fire-burner"></i> Live Orders & 1-Click "Banda Ready"</span></div>
+      <div id="ordersList"></div>
+    </div>
+  </section>
 
-        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  <!-- 2. MEMBERS -->
+  <section id="sec-members" class="section">
+    <div class="card-3d">
+      <div class="card-title"><span><i class="fa-solid fa-user-plus"></i> Add / Edit Member</span></div>
+      <input type="hidden" id="editMemberId" />
+      <div class="form-grid">
+        <div>
+          <label>Poora Naam</label>
+          <input type="text" id="memName" placeholder="e.g. Ramesh Kumar" />
+        </div>
+        <div>
+          <label>Role Chunein</label>
+          <select id="memRole">
+            <option value="Cook">Cook (Chef / Banda)</option>
+            <option value="Customer">Customer</option>
+            <option value="Admin">Admin / Manager</option>
+          </select>
+        </div>
+        <div>
+          <label>Mobile Number</label>
+          <input type="tel" id="memPhone" placeholder="9876543210" />
+        </div>
+        <div>
+          <label>Photo Upload</label>
+          <input type="file" id="memPhoto" accept="image/*" onchange="compressPhoto(event)" />
+        </div>
+      </div>
+      <div id="photoPreviewWrap" style="margin-top:10px; display:none; align-items:center; gap:12px;">
+        <img id="photoPreview" class="avatar" />
+        <span id="compressInfo" class="badge">Compressed Ready!</span>
+      </div>
+      <div style="margin-top:14px; display:flex; gap:10px;">
+        <button class="btn-3d" onclick="saveMember()"><i class="fa-solid fa-floppy-disk"></i> Save Member</button>
+        <button class="btn-3d btn-warn" onclick="resetMemberForm()">Clear</button>
+      </div>
+    </div>
 
-        let currentUser = null;
+    <div class="card-3d">
+      <div class="card-title"><span><i class="fa-solid fa-users"></i> All Members Directory</span></div>
+      <div id="membersList"></div>
+    </div>
+  </section>
 
-        // Date set karein
-        document.getElementById('liveDatePill').innerText = '📅 ' + new Date().toLocaleDateString('en-GB');
+  <!-- 3. RATION STORE -->
+  <section id="sec-ration" class="section">
+    <div class="card-3d">
+      <div class="card-title"><span><i class="fa-solid fa-boxes-stacked"></i> Automatic Ration Store</span></div>
+      <input type="hidden" id="editRationId" />
+      <div class="form-grid">
+        <div>
+          <label>Quick Select Item</label>
+          <select id="ratPreset" onchange="document.getElementById('ratName').value=this.value">
+            <option value="">-- Quick Select Item --</option>
+            <option value="Aata / Maida">Aata / Maida</option>
+            <option value="Refined Cooking Oil">Refined Cooking Oil</option>
+            <option value="Paneer Fresh">Paneer Fresh</option>
+            <option value="Basmati Rice">Basmati Rice</option>
+            <option value="Amul Butter">Amul Butter</option>
+          </select>
+        </div>
+        <div>
+          <label>Item Name</label>
+          <input type="text" id="ratName" placeholder="Item name..." />
+        </div>
+        <div>
+          <label>Category</label>
+          <select id="ratCat">
+            <option value="Grains & Flour">Grains & Flour</option>
+            <option value="Dairy & Paneer">Dairy & Paneer</option>
+            <option value="Oil & Spices">Oil & Spices</option>
+            <option value="Vegetables">Vegetables</option>
+          </select>
+        </div>
+        <div>
+          <label>Stock Quantity & Unit</label>
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="ratQty" placeholder="10" step="0.1" />
+            <select id="ratUnit" style="width:95px;">
+              <option value="kg">kg</option>
+              <option value="Ltr">Ltr</option>
+              <option value="Pkt">Pkt</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <button class="btn-3d" onclick="saveRation()"><i class="fa-solid fa-plus"></i> Save Ration Stock</button>
+      </div>
+    </div>
 
-        // =========================================================================
-        // 2. INITIAL CLOUD CHECK & AUTO-SESSION
-        // =========================================================================
-        window.addEventListener('DOMContentLoaded', async () => {
-            try {
-                const { error } = await db.from('users').select('id').limit(1);
-                const statusEl = document.getElementById('dbStatusText');
-                if (error) {
-                    console.error("Supabase Connection Error:", error);
-                    statusEl.innerHTML = `<span style="color:#ff4d4d;">❌ Cloud Error: ${error.message}</span>`;
-                } else {
-                    statusEl.innerHTML = `<span style="color:#2ecc71;">🟢 Supabase Cloud Connected & Ready</span>`;
-                }
-            } catch (e) {
-                console.error("Network Error:", e);
-            }
+    <div class="card-3d">
+      <div class="card-title"><span><i class="fa-solid fa-clipboard-list"></i> Live Stock Inventory</span></div>
+      <div id="rationList"></div>
+    </div>
+  </section>
 
-            // Check agar user pehle se logged in hai
-            const savedUser = localStorage.getItem('babita_cart_user');
-            if (savedUser) {
-                currentUser = JSON.parse(savedUser);
-                openDashboard();
-            }
-        });
+  <!-- 4. WHATSAPP 3D MESSENGER (Gol Photo Click & Chat) -->
+  <section id="sec-chat" class="section">
+    <div class="card-3d">
+      <div class="card-title">
+        <span><i class="fa-brands fa-whatsapp"></i> Smart Cart Messenger</span>
+        <button class="btn-3d btn-sm btn-danger" onclick="clearActiveChat()"><i class="fa-solid fa-trash"></i> Poori Baatचीत Delete</button>
+      </div>
 
-        // Helper Alert Function (Kabhi fake success nahi dikhayega)
-        function showAlert(message, isError = false, targetId = 'appAlert') {
-            const box = document.getElementById(targetId);
-            box.innerText = (isError ? '❌ ' : '✅ ') + message;
-            box.className = 'alert-box ' + (isError ? 'alert-error' : 'alert-success');
-            box.style.display = 'block';
-            setTimeout(() => { box.style.display = 'none'; }, 5000);
-        }
+      <div style="font-size:0.8rem; color:var(--mint-soft); margin-bottom:8px;">Member ki gol photo par click karein aur seedha chat shuru karein:</div>
+      <div class="chat-stories" id="chatStoriesList"></div>
 
-        // =========================================================================
-        // 3. REAL DATABASE LOGIN (No Fake Success, Strict Error Check)
-        // =========================================================================
-        async function handleLogin(e) {
-            e.preventDefault();
-            const btn = document.getElementById('loginBtn');
-            const username = document.getElementById('loginUsername').value.trim();
-            const password = document.getElementById('loginPassword').value.trim();
+      <div class="chat-box-area">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(52,211,153,0.2); padding-bottom:6px;">
+          <strong id="activeChatTitle" style="color:var(--mint-glow);">Chat: All Team</strong>
+          <span class="badge">Cloud Active</span>
+        </div>
 
-            btn.innerText = "Checking Cloud...";
-            btn.disabled = true;
+        <div id="chatMessagesList" style="max-height:280px; overflow-y:auto; margin-bottom:12px; padding-right:4px;"></div>
 
-            try {
-                // Direct Supabase 'users' table se match karein
-                const { data, error } = await db
-                    .from('users')
-                    .select('*')
-                    .eq('username', username)
-                    .eq('password', password);
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="chatText" placeholder="Message likhein..." />
+          <button class="btn-3d" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+  </section>
 
-                console.log("Login Response:", { data, error });
+</div>
 
-                if (error) {
-                    showAlert("Database Error: " + error.message, true, 'loginAlert');
-                    btn.innerText = "Login Now →";
-                    btn.disabled = false;
-                    return;
-                }
+<!-- VIEW & PDF MODAL -->
+<div class="modal-backdrop" id="viewModal">
+  <div class="modal-box" id="printArea">
+    <div class="card-title">
+      <span id="modalTitle">Record Details</span>
+      <button class="btn-3d btn-sm btn-danger no-print" onclick="closeModal()">X</button>
+    </div>
+    <div id="modalBody" style="line-height:1.7; font-size:0.95rem;"></div>
+    <div style="margin-top:18px; display:flex; gap:10px;" class="no-print">
+      <button class="btn-3d" onclick="window.print()"><i class="fa-solid fa-file-pdf"></i> Print / Save PDF</button>
+      <button class="btn-3d btn-warn" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
 
-                if (!data || data.length === 0) {
-                    showAlert("Galat Username ya Password! Cloud database mein yeh ID nahi mili.", true, 'loginAlert');
-                    btn.innerText = "Login Now →";
-                    btn.disabled = false;
-                    return;
-                }
+<!-- BOTTOM NAVIGATION BAR -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('dashboard', this)">
+    <i class="fa-solid fa-house"></i><span>Dashboard</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('members', this)">
+    <i class="fa-solid fa-users"></i><span>Members</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('ration', this)">
+    <i class="fa-solid fa-boxes-stacked"></i><span>Ration</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('chat', this)">
+    <i class="fa-brands fa-whatsapp"></i><span>Messages</span>
+  </button>
+  <div class="nav-dropdown-wrap">
+    <button class="nav-btn" onclick="toggleNavDropdown()">
+      <i class="fa-solid fa-bars"></i><span>More <i class="fa-solid fa-caret-up"></i></span>
+    </button>
+    <div class="nav-dropdown-menu" id="navDropdown">
+      <button onclick="exportAllPDF(); toggleNavDropdown();"><i class="fa-solid fa-file-pdf"></i> Export Full PDF</button>
+      <button onclick="syncAllData(); toggleNavDropdown();"><i class="fa-solid fa-rotate"></i> Refresh Sync</button>
+    </div>
+  </div>
+</nav>
 
-                // Login Successful!
-                currentUser = data[0];
-                localStorage.setItem('babita_cart_user', JSON.stringify(currentUser));
-                openDashboard();
+<script>
+  const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 
-            } catch (err) {
-                console.error("Login Exception:", err);
-                showAlert("Internet ya Server Error: " + err.message, true, 'loginAlert');
-            }
+  let sb = null;
+  let useCloud = false;
+  if (SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_PROJECT_ID")) {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    useCloud = true;
+  }
 
-            btn.innerText = "Login Now →";
-            btn.disabled = false;
-        }
+  let state = {
+    members: JSON.parse(localStorage.getItem("bsfc_members") || "[]"),
+    orders: JSON.parse(localStorage.getItem("bsfc_orders") || "[]"),
+    ration: JSON.parse(localStorage.getItem("bsfc_ration") || "[]"),
+    messages: JSON.parse(localStorage.getItem("bsfc_messages") || "[]")
+  };
 
-        function openDashboard() {
-            document.getElementById('loginScreen').style.display = 'none';
-            document.getElementById('mainApp').style.display = 'block';
+  let currentChatTarget = "All Team";
+  let compressedPhotoBase64 = "";
 
-            document.getElementById('headerUserName').innerText = currentUser.name || currentUser.username;
-            document.getElementById('headerUserRole').innerText = (currentUser.role || 'customer').toUpperCase();
+  function compressPhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const MAX_W = 320;
+        const scale = MAX_W / img.width;
+        canvas.width = MAX_W;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        compressedPhotoBase64 = canvas.toDataURL("image/jpeg", 0.65);
+        const kb = Math.round((compressedPhotoBase64.length * 3) / 4 / 1024);
+        document.getElementById("photoPreview").src = compressedPhotoBase64;
+        document.getElementById("compressInfo").innerText = `Compressed: ${kb} KB`;
+        document.getElementById("photoPreviewWrap").style.display = "flex";
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
 
-            // Agar user Admin nahi hai, toh Admin-only buttons/forms chhupa dein
-            const adminElements = document.querySelectorAll('.admin-only');
-            adminElements.forEach(el => {
-                el.style.display = (currentUser.role === 'admin') ? 'block' : 'none';
-            });
+  async function syncAllData() {
+    const badge = document.getElementById("dbStatus");
+    if (useCloud && sb) {
+      try {
+        const [m, o, r, msg] = await Promise.all([
+          sb.from("members").select("*").order("created_at", { ascending: false }),
+          sb.from("orders").select("*").order("created_at", { ascending: false }),
+          sb.from("ration_items").select("*").order("updated_at", { ascending: false }),
+          sb.from("messages").select("*").order("created_at", { ascending: false })
+        ]);
+        if (!m.error) state.members = m.data;
+        if (!o.error) state.orders = o.data;
+        if (!r.error) state.ration = r.data;
+        if (!msg.error) state.messages = msg.data;
+        badge.innerHTML = `<i class="fa-solid fa-cloud-check"></i> Supabase Live`;
+      } catch (err) {
+        badge.innerHTML = `<i class="fa-solid fa-database"></i> Local Backup`;
+      }
+    } else {
+      badge.innerHTML = `<i class="fa-solid fa-hard-drive"></i> Local Mode`;
+    }
+    saveLocal();
+    renderAll();
+  }
 
-            refreshAllData();
-        }
+  function saveLocal() {
+    localStorage.setItem("bsfc_members", JSON.stringify(state.members));
+    localStorage.setItem("bsfc_orders", JSON.stringify(state.orders));
+    localStorage.setItem("bsfc_ration", JSON.stringify(state.ration));
+    localStorage.setItem("bsfc_messages", JSON.stringify(state.messages));
+  }
 
-        function logoutUser() {
-            localStorage.removeItem('babita_cart_user');
-            currentUser = null;
-            location.reload();
-        }
+  // Auto Ration Deduction
+  async function deductRationForOrder(ingredientName, neededQty) {
+    const item = state.ration.find(r => r.item_name.toLowerCase() === ingredientName.toLowerCase());
+    if (item) {
+      item.stock_qty = Math.max(0, parseFloat((item.stock_qty - neededQty).toFixed(2)));
+      if (useCloud && sb) {
+        await sb.from("ration_items").update({ stock_qty: item.stock_qty }).eq("id", item.id);
+      }
+    }
+  }
 
-        // =========================================================================
-        // 4. USER & CUSTOMER CREATION (Saves directly to Supabase Cloud)
-        // =========================================================================
-        async function createNewUser(e) {
-            e.preventDefault();
-            const name = document.getElementById('newFullName').value.trim();
-            const username = document.getElementById('newUsername').value.trim();
-            const password = document.getElementById('newPassword').value.trim();
-            const role = document.getElementById('newRole').value;
+  async function saveOrder() {
+    const customer_name = document.getElementById("ordCustomer").value || "Walk-in Customer";
+    const rawVal = document.getElementById("ordItem").value;
+    const [item_name, price, ingredient, unitConsume] = rawVal.split("|");
+    const quantity = parseInt(document.getElementById("ordQty").value || "1");
+    const assigned_cook = document.getElementById("ordCook").value || "Unassigned";
+    const amount = parseFloat(price) * quantity;
+    const totalConsume = parseFloat(unitConsume) * quantity;
 
-            const { data, error } = await db
-                .from('users')
-                .insert([{ name, username, password, role }])
-                .select();
+    await deductRationForOrder(ingredient, totalConsume);
 
-            console.log("Create User Response:", { data, error });
+    const payload = {
+      customer_name, item_name, quantity, amount, assigned_cook,
+      status: assigned_cook !== "Unassigned" ? "Cook Assigned" : "Pending"
+    };
 
-            if (error) {
-                showAlert("User save nahi hua: " + error.message, true);
-                return;
-            }
+    if (useCloud && sb) {
+      const { data } = await sb.from("orders").insert([payload]).select();
+      if (data) state.orders.unshift(data[0]);
+    } else {
+      state.orders.unshift({ id: Date.now().toString(), ...payload, created_at: new Date().toISOString() });
+    }
+    saveLocal();
+    renderAll();
+    alert(`Order Saved! Deducted ${totalConsume} of ${ingredient}.`);
+  }
 
-            showAlert(`Naya ${role} (${username}) Cloud mein save ho gaya! Ab kisi bhi phone se login ho sakta hai.`);
-            e.target.reset();
-            loadUsersList();
-        }
+  async function markCookReady(orderId) {
+    const cooks = state.members.filter(m => m.role === "Cook");
+    const defaultCook = cooks.length ? cooks[0].name : "Head Chef";
+    const ord = state.orders.find(o => o.id == orderId);
+    if (!ord) return;
 
-        async function loadUsersList() {
-            const { data, error } = await db.from('users').select('*').order('created_at', { ascending: false });
-            const container = document.getElementById('usersListContainer');
-            if (error) {
-                container.innerHTML = `<div style="color:#ff4d4d;">Error: ${error.message}</div>`;
-                return;
-            }
-            document.getElementById('statUsers').innerText = data.length;
-            container.innerHTML = data.map(u => `
-                <div class="card-3d" style="display:flex; justify-content:space-between; align-items:center;">
-                    <div>
-                        <div style="font-weight:bold; color:var(--gold);">${u.name} <span class="badge">${u.role}</span></div>
-                        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">ID: <b>${u.username}</b> | Pass: <b>${u.password}</b></div>
-                    </div>
-                </div>
-            `).join('');
-        }
+    const chosenCook = ord.assigned_cook && ord.assigned_cook !== "Unassigned" ? ord.assigned_cook : defaultCook;
+    const updates = { assigned_cook: chosenCook, status: "Banda Ready ✅" };
 
-        // =========================================================================
-        // 5. RATION, RECIPES, ORDERS & CHAT FUNCTIONS
-        // =========================================================================
-        async function addRationItem(e) {
-            e.preventDefault();
-            const item_name = document.getElementById('rationName').value.trim();
-            const quantity = parseFloat(document.getElementById('rationQty').value);
-            const unit = document.getElementById('rationUnit').value.trim();
-            const price_per_unit = parseFloat(document.getElementById('rationPrice').value);
+    if (useCloud && sb) await sb.from("orders").update(updates).eq("id", orderId);
+    Object.assign(ord, updates);
+    saveLocal();
+    renderAll();
+  }
 
-            const { error } = await db.from('ration').insert([{ item_name, quantity, unit, price_per_unit }]);
-            if (error) return showAlert("Ration save error: " + error.message, true);
+  async function deleteOrder(id) {
+    if (useCloud && sb) await sb.from("orders").delete().eq("id", id);
+    state.orders = state.orders.filter(x => x.id != id);
+    saveLocal();
+    renderAll();
+  }
 
-            showAlert("Ration item Cloud mein save ho gaya!");
-            e.target.reset();
-            loadRation();
-        }
+  // Members CRUD
+  async function saveMember() {
+    const id = document.getElementById("editMemberId").value;
+    const name = document.getElementById("memName").value.trim();
+    const role = document.getElementById("memRole").value;
+    const phone = document.getElementById("memPhone").value.trim();
+    if (!name) return alert("Naam likhna zaroori hai!");
 
-        async function loadRation() {
-            const { data, error } = await db.from('ration').select('*');
-            if (error) return;
-            document.getElementById('statRation').innerText = data.length;
-            document.getElementById('rationListContainer').innerHTML = data.map(r => `
-                <div class="card-3d" style="display:flex; justify-content:space-between;">
-                    <div>
-                        <div style="font-weight:bold;">${r.item_name}</div>
-                        <div style="font-size:12px; color:var(--text-muted);">Rate: Rs ${r.price_per_unit}/${r.unit}</div>
-                    </div>
-                    <div style="color:var(--gold); font-weight:bold;">${r.quantity} ${r.unit}</div>
-                </div>
-            `).join('') || '<p style="color:var(--text-muted);">Koi ration stock nahi hai.</p>';
-        }
+    const payload = {
+      name, role, phone,
+      photo_base64: compressedPhotoBase64 || "https://via.placeholder.com/80/059669/ffffff?text=" + name[0],
+      status: "Ready"
+    };
 
-        async function addRecipeItem(e) {
-            e.preventDefault();
-            const dish_name = document.getElementById('dishName').value.trim();
-            const price = parseFloat(document.getElementById('dishPrice').value);
-            const ingredients = document.getElementById('dishIngredients').value.trim();
+    if (id) {
+      if (useCloud && sb) await sb.from("members").update(payload).eq("id", id);
+      const idx = state.members.findIndex(x => x.id == id);
+      if (idx > -1) state.members[idx] = { ...state.members[idx], ...payload };
+    } else {
+      if (useCloud && sb) {
+        const { data } = await sb.from("members").insert([payload]).select();
+        if (data) state.members.unshift(data[0]);
+      } else {
+        state.members.unshift({ id: Date.now().toString(), ...payload });
+      }
+    }
+    resetMemberForm();
+    saveLocal();
+    renderAll();
+  }
 
-            const { error } = await db.from('recipes').insert([{ dish_name, price, ingredients }]);
-            if (error) return showAlert("Recipe save error: " + error.message, true);
+  function editMember(id) {
+    const m = state.members.find(x => x.id == id);
+    if (!m) return;
+    document.getElementById("editMemberId").value = m.id;
+    document.getElementById("memName").value = m.name;
+    document.getElementById("memRole").value = m.role;
+    document.getElementById("memPhone").value = m.phone || "";
+    compressedPhotoBase64 = m.photo_base64 || "";
+    if (compressedPhotoBase64) {
+      document.getElementById("photoPreview").src = compressedPhotoBase64;
+      document.getElementById("photoPreviewWrap").style.display = "flex";
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
-            showAlert("Dish menu mein add ho gayi!");
-            e.target.reset();
-            loadRecipes();
-        }
+  async function deleteMember(id) {
+    if (!confirm("Kya aap is member ko delete karna chahte hain?")) return;
+    if (useCloud && sb) await sb.from("members").delete().eq("id", id);
+    state.members = state.members.filter(x => x.id != id);
+    saveLocal();
+    renderAll();
+  }
 
-        async function loadRecipes() {
-            const { data, error } = await db.from('recipes').select('*');
-            if (error) return;
+  function resetMemberForm() {
+    document.getElementById("editMemberId").value = "";
+    document.getElementById("memName").value = "";
+    document.getElementById("memPhone").value = "";
+    document.getElementById("memPhoto").value = "";
+    document.getElementById("photoPreviewWrap").style.display = "none";
+    compressedPhotoBase64 = "";
+  }
 
-            const html = data.map(d => `
-                <div class="card-3d" style="display:flex; justify-content:space-between; align-items:center;">
-                    <div>
-                        <div style="font-weight:bold; color:var(--gold); font-size:15px;">${d.dish_name}</div>
-                        <div style="font-size:12px; color:var(--text-muted);">${d.ingredients || 'Freshly prepared'}</div>
-                        <div style="font-weight:bold; margin-top:4px;">Rs ${d.price}</div>
-                    </div>
-                    <button class="btn-gold" style="width:auto; padding:8px 14px;" onclick="placeOrder('${d.dish_name}', ${d.price})">Order Now</button>
-                </div>
-            `).join('') || '<p style="color:var(--text-muted);">Abhi menu khali hai.</p>';
+  // Ration CRUD
+  async function saveRation() {
+    const id = document.getElementById("editRationId").value;
+    const item_name = document.getElementById("ratName").value.trim();
+    const category = document.getElementById("ratCat").value;
+    const stock_qty = parseFloat(document.getElementById("ratQty").value || "0");
+    const unit = document.getElementById("ratUnit").value;
+    if (!item_name) return alert("Ration item ka naam likhein!");
 
-            document.getElementById('recipeListContainer').innerHTML = html;
-            document.getElementById('dashboardMenuList').innerHTML = html;
-        }
+    const payload = { item_name, category, stock_qty, unit };
+    if (id) {
+      if (useCloud && sb) await sb.from("ration_items").update(payload).eq("id", id);
+      const idx = state.ration.findIndex(x => x.id == id);
+      if (idx > -1) state.ration[idx] = { ...state.ration[idx], ...payload };
+    } else {
+      if (useCloud && sb) {
+        const { data } = await sb.from("ration_items").insert([payload]).select();
+        if (data) state.ration.unshift(data[0]);
+      } else {
+        state.ration.unshift({ id: Date.now().toString(), ...payload });
+      }
+    }
+    document.getElementById("editRationId").value = "";
+    document.getElementById("ratName").value = "";
+    document.getElementById("ratQty").value = "";
+    saveLocal();
+    renderAll();
+  }
 
-        async function placeOrder(dishName, price) {
-            const { error } = await db.from('orders').insert([{
-                customer_username: currentUser.username,
-                customer_name: currentUser.name || currentUser.username,
-                items: dishName,
-                total_amount: price,
-                status: 'Pending'
-            }]);
+  function editRation(id) {
+    const r = state.ration.find(x => x.id == id);
+    if (!r) return;
+    document.getElementById("editRationId").value = r.id;
+    document.getElementById("ratName").value = r.item_name;
+    document.getElementById("ratCat").value = r.category;
+    document.getElementById("ratQty").value = r.stock_qty;
+    document.getElementById("ratUnit").value = r.unit;
+  }
 
-            if (error) return showAlert("Order failed: " + error.message, true);
-            showAlert(`Order placed: ${dishName} (Rs ${price})!`);
-            loadOrders();
-        }
+  async function deleteRation(id) {
+    if (useCloud && sb) await sb.from("ration_items").delete().eq("id", id);
+    state.ration = state.ration.filter(x => x.id != id);
+    saveLocal();
+    renderAll();
+  }
 
-        async function loadOrders() {
-            let query = db.from('orders').select('*').order('created_at', { ascending: false });
-            // Customer ko sirf uske apne orders dikhenge, Admin/Cook ko sabhi
-            if (currentUser.role === 'customer') {
-                query = query.eq('customer_username', currentUser.username);
-            }
+  // Messenger & Chat Functions
+  function selectChatTarget(targetName) {
+    currentChatTarget = targetName;
+    document.getElementById("activeChatTitle").innerText = "Chat with: " + targetName;
+    renderAll();
+  }
 
-            const { data, error } = await query;
-            if (error) return;
+  async function sendMessage() {
+    const text = document.getElementById("chatText").value.trim();
+    if (!text) return;
+    const payload = { sender: "Admin", receiver: currentChatTarget, text };
+    if (useCloud && sb) {
+      const { data } = await sb.from("messages").insert([payload]).select();
+      if (data) state.messages.unshift(data[0]);
+    } else {
+      state.messages.unshift({ id: Date.now().toString(), ...payload, created_at: new Date().toLocaleTimeString() });
+    }
+    document.getElementById("chatText").value = "";
+    saveLocal();
+    renderAll();
+  }
 
-            document.getElementById('statOrders').innerText = data.length;
-            const totalSales = data.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
-            document.getElementById('statSales').innerText = 'Rs ' + totalSales;
+  async function deleteSingleMessage(msgId) {
+    if (useCloud && sb) await sb.from("messages").delete().eq("id", msgId);
+    state.messages = state.messages.filter(m => m.id != msgId);
+    saveLocal();
+    renderAll();
+  }
 
-            document.getElementById('ordersListContainer').innerHTML = data.map(o => `
-                <div class="card-3d">
-                    <div style="display:flex; justify-content:space-between;">
-                        <span style="font-weight:bold; color:var(--gold);">${o.items}</span>
-                        <span class="badge">${o.status}</span>
-                    </div>
-                    <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
-                        Customer: ${o.customer_name} | Amount: <b>Rs ${o.total_amount}</b>
-                    </div>
-                </div>
-            `).join('') || '<p style="color:var(--text-muted);">Abhi koi order nahi hai.</p>';
-        }
+  async function clearActiveChat() {
+    if (!confirm(`Kya aap "${currentChatTarget}" ki poori baatचीत delete karna chahte hain?`)) return;
+    if (useCloud && sb) {
+      await sb.from("messages").delete().eq("receiver", currentChatTarget);
+    }
+    state.messages = state.messages.filter(m => m.receiver !== currentChatTarget);
+    saveLocal();
+    renderAll();
+  }
 
-        async function sendChatMessage(e) {
-            e.preventDefault();
-            const input = document.getElementById('chatInput');
-            const message_text = input.value.trim();
-            if (!message_text) return;
+  // Modal & PDF
+  function viewRecordModal(title, htmlContent) {
+    document.getElementById("modalTitle").innerText = title;
+    document.getElementById("modalBody").innerHTML = htmlContent;
+    document.getElementById("viewModal").classList.add("open");
+  }
 
-            const { error } = await db.from('messages').insert([{
-                sender_username: currentUser.username,
-                sender_name: currentUser.name || currentUser.username,
-                sender_role: currentUser.role,
-                message_text
-            }]);
+  function closeModal() {
+    document.getElementById("modalModal")?.classList.remove("open");
+    document.getElementById("viewModal").classList.remove("open");
+  }
 
-            if (error) return showAlert("Message send error: " + error.message, true);
-            input.value = '';
-            loadChat();
-        }
+  function exportAllPDF() {
+    let html = `<h3>Babita Smart Food Cart - Complete Report</h3>
+      <p>Date: ${new Date().toLocaleString()}</p><hr style="margin:10px 0;"/>
+      <h4>1. Orders Summary (${state.orders.length})</h4><ul>`;
+    state.orders.forEach(o => {
+      html += `<li><b>${o.item_name}</b> (x${o.quantity}) - ₹${o.amount} | Cust: ${o.customer_name} | Cook: ${o.assigned_cook}</li>`;
+    });
+    html += `</ul><h4 style="margin-top:12px;">2. Ration Inventory (${state.ration.length})</h4><ul>`;
+    state.ration.forEach(r => {
+      html += `<li>${r.item_name} (${r.category}): <b>${r.stock_qty} ${r.unit}</b></li>`;
+    });
+    html += `</ul>`;
+    viewRecordModal("Complete System PDF Report", html);
+  }
 
-        async function loadChat() {
-            const { data, error } = await db.from('messages').select('*').order('created_at', { ascending: true }).limit(50);
-            if (error) return;
+  // Render UI
+  function renderAll() {
+    const custSel = document.getElementById("ordCustomer");
+    const cookSel = document.getElementById("ordCook");
 
-            const box = document.getElementById('chatBox');
-            box.innerHTML = data.map(m => {
-                const isMine = m.sender_username === currentUser.username;
-                return `
-                    <div class="chat-msg ${isMine ? 'mine' : ''}">
-                        <div class="chat-sender">${m.sender_name} (${m.sender_role})</div>
-                        <div>${m.message_text}</div>
-                    </div>
-                `;
-            }).join('');
-            box.scrollTop = box.scrollHeight;
-        }
+    const customers = state.members.filter(m => m.role === "Customer");
+    const cooks = state.members.filter(m => m.role === "Cook");
 
-        // =========================================================================
-        // 6. NAVIGATION & REALTIME REFRESH
-        // =========================================================================
-        function switchTab(viewId, navEl = null) {
-            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-            document.getElementById(viewId).classList.add('active');
+    custSel.innerHTML = `<option value="Walk-in Customer">Walk-in Customer</option>` +
+      customers.map(c => `<option value="${c.name}">${c.name} (${c.phone || ''})</option>`).join("");
 
-            if (navEl) {
-                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-                navEl.classList.add('active');
-            }
-        }
+    cookSel.innerHTML = `<option value="Unassigned">-- Cook Chunein --</option>` +
+      cooks.map(c => `<option value="${c.name}">👨‍🍳 ${c.name} (Ready)</option>`).join("");
 
-        function toggleDropdown() {
-            document.getElementById('topDropdown').classList.toggle('show');
-        }
+    document.getElementById("statOrders").innerText = state.orders.length;
+    document.getElementById("statCooks").innerText = cooks.length;
+    document.getElementById("statRation").innerText = state.ration.length;
+    const totalSales = state.orders.reduce((sum, o) => sum + Number(o.amount || 0), 0);
+    document.getElementById("statRevenue").innerText = "₹" + totalSales;
 
-        function refreshAllData() {
-            loadUsersList();
-            loadRation();
-            loadRecipes();
-            loadOrders();
-            loadChat();
-        }
-    </script>
+    // Render Orders
+    document.getElementById("ordersList").innerHTML = state.orders.length ? state.orders.map(o => `
+      <div class="record-item">
+        <div>
+          <strong>${o.item_name} (x${o.quantity})</strong> - <span style="color:var(--mint-glow)">₹${o.amount}</span><br/>
+          <small style="color:var(--text-muted)">Cust: ${o.customer_name} | Cook: <b>${o.assigned_cook}</b></small><br/>
+          <span class="badge ${o.status.includes('Ready') ? 'badge-ready' : ''}">${o.status}</span>
+        </div>
+        <div class="record-actions">
+          <button class="btn-3d btn-sm" onclick="markCookReady('${o.id}')"><i class="fa-solid fa-check-double"></i> Banda Ready</button>
+          <button class="btn-3d btn-sm btn-danger" onclick="deleteOrder('${o.id}')"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>
+    `).join("") : "<p style='color:var(--text-muted);font-size:0.85rem;'>Abhi koi order nahi hai.</p>";
+
+    // Render Members
+    document.getElementById("membersList").innerHTML = state.members.length ? state.members.map(m => `
+      <div class="record-item">
+        <div class="record-left">
+          <img src="${m.photo_base64 || 'https://via.placeholder.com/60/059669/ffffff?text=U'}" class="avatar" />
+          <div>
+            <strong>${m.name}</strong> <span class="badge">${m.role}</span><br/>
+            <small style="color:var(--text-muted)">📞 ${m.phone || 'No Phone'}</small>
+          </div>
+        </div>
+        <div class="record-actions">
+          <button class="btn-3d btn-sm btn-warn" onclick="editMember('${m.id}')"><i class="fa-solid fa-pen"></i></button>
+          <button class="btn-3d btn-sm btn-danger" onclick="deleteMember('${m.id}')"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>
+    `).join("") : "<p style='color:var(--text-muted);font-size:0.85rem;'>Koi member nahi mila.</p>";
+
+    // Render Ration
+    document.getElementById("rationList").innerHTML = state.ration.length ? state.ration.map(r => `
+      <div class="record-item">
+        <div>
+          <strong>${r.item_name}</strong> <span class="badge">${r.category}</span><br/>
+          <small style="color:var(--mint-glow)">Stock: <b>${r.stock_qty} ${r.unit}</b></small>
+        </div>
+        <div class="record-actions">
+          <button class="btn-3d btn-sm btn-warn" onclick="editRation('${r.id}')"><i class="fa-solid fa-pen"></i></button>
+          <button class="btn-3d btn-sm btn-danger" onclick="deleteRation('${r.id}')"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>
+    `).join("") : "<p style='color:var(--text-muted);font-size:0.85rem;'>Ration list khali hai.</p>";
+
+    // Render Messenger Stories (Gol Photos)
+    let storiesHTML = `
+      <div class="chat-story-item" onclick="selectChatTarget('All Team')">
+        <img src="https://via.placeholder.com/60/059669/ffffff?text=ALL" class="story-avatar" />
+        <span class="story-name">All Team</span>
+      </div>
+    `;
+    storiesHTML += state.members.map(m => `
+      <div class="chat-story-item" onclick="selectChatTarget('${m.name}')">
+        <img src="${m.photo_base64 || 'https://via.placeholder.com/60/059669/ffffff?text=' + m.name[0]}" class="story-avatar" />
+        <span class="story-name">${m.name}</span>
+      </div>
+    `).join("");
+    document.getElementById("chatStoriesList").innerHTML = storiesHTML;
+
+    // Render Active Chat Messages
+    const filteredMsgs = state.messages.filter(m => currentChatTarget === "All Team" || m.receiver === currentChatTarget || m.sender === currentChatTarget);
+    document.getElementById("chatMessagesList").innerHTML = filteredMsgs.length ? filteredMsgs.map(msg => `
+      <div class="chat-bubble ${msg.sender === 'Admin' ? 'admin' : 'member'}">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span class="badge">${msg.sender}</span>
+          <button class="btn-3d btn-sm btn-danger" style="padding:2px 6px; font-size:0.65rem;" onclick="deleteSingleMessage('${msg.id}')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <p style="font-size:0.9rem;">${msg.text}</p>
+        <small style="font-size:0.68rem; color:var(--text-muted); display:block; margin-top:4px; text-align:right;">${msg.created_at || 'Just now'}</small>
+      </div>
+    `).join("") : "<p style='color:var(--text-muted); font-size:0.85rem; text-align:center; padding:20px;'>Abhi koi message nahi hai. Gol photo par click karke baat shuru karein!</p>";
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById("sec-" + tabId).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+  }
+
+  function toggleNavDropdown() {
+    document.getElementById("navDropdown").classList.toggle("open");
+  }
+
+  syncAllData();
+</script>
 </body>
 </html>
