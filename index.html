@@ -1,120 +1,1554 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="hi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07513b"><link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml"><title>Babita Smart Food Cart</title>
-<style>
-:root{--deep:#d5eee1;--green:#b8dfca;--mint:#f1faf5;--gold:#d9bd55;--ink:#185c43;--muted:#63796e;--line:#c8e0d2}
-*{box-sizing:border-box}body{margin:0;font:16px system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(135deg,#e7f5ec,#f8fcf9);color:var(--ink);min-height:100vh}
-header{position:relative;background:linear-gradient(145deg,#07513b,#063b2c);color:#e8f5ed;border:2px solid #bda64b;border-top:0;border-radius:0 0 8px 8px;padding:10px 14px 12px;box-shadow:0 2px 0 #0b6a4b}
-.brand{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}.logo{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#ffe98a,#d5a92d);border:2px solid #e0c65b;font-size:23px;box-shadow:inset 0 1px 3px #fff8}
-h1{font-size:clamp(20px,4.2vw,27px);line-height:1.05;margin:0;white-space:nowrap;color:#f2d66c;text-shadow:1px 2px 2px #000}.tag{margin:3px 0 0;color:#bcebd5;font-size:11px}
-hr{border:0;border-top:1px solid #bda64b;margin:10px 0}.adminline{display:flex;align-items:center;gap:12px;padding:4px 12px;margin:6px 0;background:linear-gradient(145deg,#0d4534,#0a382b);border:1px solid #bda64b;border-radius:14px;box-shadow:0 2px 0 #052f23}.avatar{width:48px;height:48px;flex:none;border-radius:50%;border:2px solid #d9c04b;background:#e8f5ed;display:grid;place-items:center;font-size:25px}
-.status{font-size:11px;color:#a9e8c8;margin-top:3px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.stat,.navbtn{background:#0d4534;border:1px solid #568a72;border-radius:12px;padding:8px;color:#e8f5ed;box-shadow:0 1px 0 #052f23;text-align:center;font-weight:700}
-.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}.navbtn{cursor:pointer;font:inherit;height:38px;min-height:38px;padding:4px 6px;font-size:12px;display:flex;align-items:center;justify-content:center;white-space:nowrap}.navbtn.active{color:#f2d66c;border-color:#c7a93d;background:#0d4534}.navbtn.menu{width:100%;min-width:0}.menu-wrap{position:relative;grid-column:auto;justify-self:stretch;width:100%;min-width:0;height:42px}.menu-wrap .navbtn{width:100%;height:38px;min-height:38px}.dropdown{display:none;position:absolute;right:0;top:calc(100% + 3px);z-index:20;width:min(180px,65vw);max-height:60vh;overflow:auto;background:#0c3025;border:1px solid #c7a93d;border-radius:8px;padding:5px;box-shadow:0 8px 18px #0008}.dropdown.open{display:block}.dropdown button{display:flex;align-items:center;width:100%;min-height:34px;text-align:left;border:0;border-bottom:1px solid #315b49;background:transparent;padding:7px 9px;color:#e8f5ed;font:inherit;font-size:13px;font-weight:650;cursor:pointer}.dropdown button:last-child{border-bottom:0}.dropdown button:hover{background:#174d38}
-main{max-width:850px;margin:20px auto;padding:0 14px 36px}.panel{background:linear-gradient(150deg,#ffffff,#edf8f1);border:2px solid #c9dfd1;border-radius:24px;padding:22px;margin-bottom:18px;box-shadow:0 5px 0 #d2e5d8}.panel h2{margin:0 0 10px;font-size:28px;color:#176348}.sub{color:var(--muted);line-height:1.55;font-size:18px}.section-title{font-size:20px;font-weight:750;margin:20px 0 8px}
-label{display:block;font-weight:700;margin:12px 0 7px}input,select,textarea{width:100%;border:2px solid #c8dfd0;border-radius:16px;background:#fbfffc;padding:15px;font:inherit;color:#174e3b;box-shadow:0 3px 0 #d5e5da}textarea{min-height:100px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.primary{border:2px solid #a6cfb6;border-radius:15px;background:linear-gradient(#d5eee1,#b9dfca);color:#185c43;font:inherit;font-weight:750;padding:15px 20px;box-shadow:0 4px 0 #b5d3bf;cursor:pointer;margin-top:16px}.gold{color:#98791a}.notice{padding:12px;border-radius:12px;background:#fff8dc;color:#675719;margin-top:12px}
-@media(max-width:520px){header{padding:9px 12px 10px}.logo{width:36px;height:36px;font-size:20px}.brand{gap:9px}h1{font-size:clamp(17px,4.8vw,24px)}.tag{font-size:10px}.adminline{gap:8px;padding:3px 9px;margin:5px 0;border-radius:12px}.adminline strong{font-size:14px}.avatar{width:38px;height:38px;font-size:20px}.status{font-size:9px}.stats{gap:6px;margin-top:6px}.stat{padding:6px 3px;font-size:11px}.actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.navbtn{height:34px;min-height:34px;font-size:10px;padding:3px}.menu-wrap{height:38px}.menu-wrap .navbtn{height:34px;min-height:34px}.dropdown{width:min(180px,65vw)}.panel{padding:20px}.two{gap:10px}}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Babita Smart Food Cart - Dark 3D Pro</title>
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --dark-bg: #061810;
+      --card-dark: #0b291d;
+      --card-dark-hover: #0e3324;
+      --header-dark: linear-gradient(145deg, #04120c 0%, #082419 100%);
+      --accent-gold: #f4b41a;
+      --text-light: #e6f2ec;
+      --text-muted: #8aac9a;
+      --border-dark: #143e2e;
+      --primary-green: #00a884;
+      --danger: #ff6b6b;
+      --shadow-3d: 0 10px 25px rgba(2, 10, 6, 0.6), 0 3px 8px rgba(0, 0, 0, 0.4);
+      --shadow-btn: 0 4px 0 #020c08, 0 8px 16px rgba(0, 0, 0, 0.5);
+    }
 
-/* Compact Recipe Maker: tidy rows on desktop and mobile */
-.recipe-maker{padding:16px;}
-.recipe-maker h2{font-size:24px;margin-bottom:8px}
-.recipe-maker label{font-size:14px;margin:7px 0 4px}
-.recipe-maker input,.recipe-maker select{padding:9px 11px;border-radius:10px;font-size:15px;min-height:42px}
-.recipe-maker .two{gap:10px;align-items:end}
-.recipe-maker .section-title{font-size:17px;margin:12px 0 6px}
-.recipe-maker .primary{padding:9px 14px;margin:10px 8px 0 0;font-size:14px;border-radius:10px}
-.recipe-maker #recipeIngredients .ingredient-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(70px,.7fr) minmax(76px,.65fr) 38px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #d5e5da}
-.recipe-maker #recipeIngredients label{display:none}
-.recipe-maker #recipeIngredients select,.recipe-maker #recipeIngredients input{min-width:0;padding:8px;font-size:14px;min-height:38px}
-.recipe-maker .ingredient-cost{font-size:13px;font-weight:750;text-align:right;white-space:nowrap}
-.recipe-maker .remove-ingredient{margin:0;padding:5px;width:36px;height:36px;border-radius:9px;border:1px solid #a6cfb6;background:#e7f5ec;color:#185c43;font-weight:bold;cursor:pointer}
-.recipe-maker .recipe-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.recipe-maker .recipe-actions .primary{margin:8px 0 0;padding:9px 13px}
-.recipe-maker .recipe-summary{margin:10px 0;text-align:right;font-weight:750}
-.recipe-maker #recipeForm>label:first-child{margin-top:0}
-.recipe-maker #recipeForm>input{min-height:40px}
-.recipe-maker #recipeForm .two{grid-template-columns:1fr 1fr}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
 
-.recipe-maker #recipeForm>label:first-child+input{max-width:100%}
-@media(max-width:520px){.recipe-maker{padding:14px}.recipe-maker h2{font-size:22px}.recipe-maker .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.recipe-maker #recipeIngredients .ingredient-row{grid-template-columns:minmax(0,1.15fr) minmax(58px,.6fr) minmax(65px,.55fr) 32px;gap:5px;padding:6px 0}
-.recipe-maker #recipeIngredients select,.recipe-maker #recipeIngredients input{font-size:12px;padding:6px;min-height:35px}
-.recipe-maker .ingredient-cost{font-size:11px}
-.recipe-maker .remove-ingredient{width:31px;height:32px;padding:2px}
-.recipe-maker .recipe-actions .primary{font-size:12px;padding:8px 10px}
-.recipe-maker .recipe-summary{font-size:14px}
-.recipe-maker #recipeForm .two{gap:8px}
-.recipe-maker .primary{padding:8px 11px;font-size:13px}}
+    body {
+      background-color: var(--dark-bg);
+      color: var(--text-light);
+      padding-bottom: 85px;
+    }
 
-.library-editor{background:#f8fcf9!important}.library-rows{margin:10px 0}.library-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(70px,.7fr) minmax(65px,.55fr) 34px;gap:7px;align-items:center;padding:7px 0;border-bottom:1px solid #d4e2da}.library-row select,.library-row input{min-width:0;width:100%;padding:8px;font-size:14px}.lib-cost{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}.lib-remove{height:34px;border:1px solid #a8cdb8;border-radius:9px;background:#e5f4eb;color:#185c43;font-size:20px}.library-editor .recipe-actions{display:flex;gap:8px;flex-wrap:wrap}.library-editor .recipe-summary{text-align:right;font-weight:750}@media(max-width:520px){.library-row{grid-template-columns:minmax(0,1.15fr) minmax(52px,.6fr) minmax(58px,.55fr) 30px;gap:4px}.library-row select,.library-row input{font-size:12px;padding:6px}.lib-cost{font-size:11px}.lib-remove{height:30px;width:30px}.library-editor .primary{font-size:12px;padding:8px 10px}}
+    /* DARK EMERALD-MINT 3D HEADER */
+    header {
+      background: var(--header-dark);
+      color: var(--text-light);
+      padding: 14px 14px 18px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 12px 30px rgba(2, 10, 6, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      border-bottom: 2px solid var(--border-dark);
+      position: relative;
+      z-index: 50;
+    }
 
-.library-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}.library-card{display:grid;grid-template-columns:54px 1fr 18px;gap:10px;align-items:center;text-align:left;width:100%;padding:12px;border:1px solid #c9ded2;border-radius:14px;background:linear-gradient(145deg,#fff,#eaf6ef);color:#185c43;box-shadow:0 4px 0 #c3d9cb;cursor:pointer}.library-card b{display:block;font-size:16px}.library-card small{display:block;color:#687b70;font-size:12px;margin-top:3px}.food-thumb{display:grid;place-items:center;background:#fff4cf;border-radius:12px;width:52px;height:52px;font-size:30px}.lib-arrow{font-size:24px}.library-backdrop{position:fixed;inset:0;z-index:9999;background:#10251dcc;display:flex;align-items:center;justify-content:center;padding:12px}.library-editor{width:min(680px,100%);max-height:88dvh;overflow:auto;background:#f8fcf9!important;margin:0;box-shadow:0 16px 45px #0005}.library-editor textarea,.library-editor input{width:100%;box-sizing:border-box;margin:5px 0 10px}.lib-close{float:right;padding:8px 16px;border-radius:10px;border:1px solid #b5d3c1;background:#e5f4eb;color:#185c43}.saved-recipe{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;border-bottom:1px solid #d5e5da}.saved-recipe span{margin-left:auto;font-weight:700}@media(max-width:520px){.library-cards{grid-template-columns:1fr;gap:8px}.library-card{padding:9px}.library-editor{max-height:84dvh}.saved-recipe span{margin-left:0}}
+    .top-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
 
-.library-editor{position:relative}.lib-close{display:block;margin:0 0 12px;padding:9px 14px;border:1px solid #a8cdb8;border-radius:10px;background:#e5f4eb;color:#185c43;font-weight:700;cursor:pointer}.library-editor #libSaveRecord{margin-top:8px}.library-editor #libStatus{padding:8px 0;font-weight:700}
-.recipe-toast{position:fixed;z-index:100000;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;background:#176044;color:#fff;border:2px solid #b8e2c8;border-radius:14px;padding:14px 20px;font-size:16px;font-weight:800;box-shadow:0 8px 28px #0004;text-align:center}.lib-status{display:block!important;min-height:0}
-details.admin-tools{border:1px solid #c8dfd2;border-radius:16px;background:#f1faf5;margin:14px 0;overflow:hidden}details.admin-tools>summary{cursor:pointer;list-style:none;padding:16px;font-weight:800;color:#185c43;background:linear-gradient(#e3f4e9,#cce8d7)}details.admin-tools>summary::-webkit-details-marker{display:none}details.admin-tools>summary:after{content:"＋";float:right;font-weight:900}details.admin-tools[open]>summary:after{content:"−"} .admin-tool-content{padding:14px}.admin-tool-content form{margin-bottom:12px}@media(min-width:700px){.admin-tools>summary{font-size:18px}}.ration-item{background:#f4fbf6;border:1px solid #c8dfd2;border-radius:14px;padding:14px;margin:10px 0}.ration-item p{margin:8px 0;color:var(--muted)}.ration-actions{display:flex;flex-wrap:wrap;gap:7px}.ration-actions .primary{margin:0;padding:9px 12px;font-size:13px}
-body.login-locked>header,body.login-locked>#app{display:none!important}body.login-locked{overflow:hidden}.auth-modal{position:fixed;inset:0;z-index:10001;background:linear-gradient(135deg,#063b2c,#0b6a4b 55%,#d9bd55);display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}.auth-modal.open{display:flex}.auth-box{width:min(440px,100%);background:linear-gradient(155deg,#fff,#edf8f1);border:2px solid #d9bd55;border-radius:24px;padding:clamp(22px,5vw,34px);box-shadow:0 20px 60px #001c14aa;text-align:left}.auth-box:before{content:"🥗";display:grid;place-items:center;margin:0 auto 12px;width:66px;height:66px;border-radius:50%;background:linear-gradient(#ffe98a,#d5a92d);border:2px solid #c7a93d;font-size:34px}.auth-box h2{text-align:center;color:#07513b;font-size:28px}.auth-box>.sub{text-align:center;font-size:15px}.auth-box label{display:block;margin:12px 0 5px;font-weight:700}.auth-box input{width:100%;min-height:46px;border:1px solid #b8d4c2;border-radius:10px;padding:10px;font:inherit}.auth-box form .primary{width:100%;min-height:46px;margin-top:16px}.auth-box #authClose{float:right}.auth-box h2{margin-top:0}.auth-box .auth-actions{display:flex;gap:8px;flex-wrap:wrap}.auth-box .primary{margin-top:10px}.auth-message{padding:10px;border-radius:10px;margin-top:10px;font-weight:700}
-</style></head>
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Admin Photo with Camera Badge */
+    .admin-photo-wrap {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .admin-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid var(--accent-gold);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+      background: #0e3324;
+    }
+
+    .cam-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      background: var(--accent-gold);
+      color: #061810;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      border: 1.5px solid #061810;
+    }
+
+    .brand-info h1 {
+      font-size: 1.15rem;
+      color: var(--accent-gold);
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .brand-info p {
+      font-size: 0.75rem;
+      color: #a3c4b3;
+    }
+
+    .admin-sub {
+      font-size: 0.72rem;
+      color: #4ade80;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* Chips Row */
+    .chips-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-light);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+
+    .chip.gold {
+      background: rgba(244, 180, 26, 0.15);
+      color: var(--accent-gold);
+      border-color: rgba(244, 180, 26, 0.3);
+      cursor: pointer;
+    }
+
+    /* Top Navigation Pill Strip */
+    .top-nav-strip {
+      background: #092117;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border-dark);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      scrollbar-width: none;
+    }
+    .top-nav-strip::-webkit-scrollbar { display: none; }
+
+    .nav-pill {
+      background: #0e3324;
+      color: var(--text-light);
+      border: 1.5px solid #184d37;
+      padding: 7px 13px;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .nav-pill.active {
+      background: var(--accent-gold);
+      color: #061810;
+      border-color: var(--accent-gold);
+      box-shadow: 0 4px 12px rgba(244, 180, 26, 0.4);
+    }
+
+    /* Slide Dropdown Menu */
+    .dropdown-menu {
+      position: fixed;
+      top: 165px;
+      left: 12px;
+      width: 245px;
+      background: #0b291d;
+      color: #fff;
+      border-radius: 16px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.7);
+      border: 1px solid var(--border-dark);
+      z-index: 1000;
+      display: none;
+      overflow: hidden;
+    }
+    .dropdown-menu.show { display: block; }
+
+    .dd-item {
+      padding: 11px 15px;
+      font-size: 0.85rem;
+      border-bottom: 1px solid var(--border-dark);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dd-item:hover { background: #143e2e; }
+
+    /* Container & 3D Dark Cards */
+    .container {
+      max-width: 640px;
+      margin: 14px auto;
+      padding: 0 14px;
+    }
+
+    .dash-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dash-title h2 {
+      font-size: 1.2rem;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dash-title p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .pdf-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: #0e3324;
+      border: 1.5px solid #184d37;
+      color: var(--text-light);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+    }
+
+    /* Big 3D Dark Banner Card */
+    .banner-3d {
+      background: linear-gradient(145deg, #0b291d 0%, #071f15 100%);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-dark);
+      box-shadow: var(--shadow-3d);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .banner-3d:active { transform: scale(0.98); }
+
+    .banner-3d h3 {
+      font-size: 1.15rem;
+      color: var(--accent-gold);
+      margin-bottom: 4px;
+    }
+    .banner-3d p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* 2x2 Linked Operating Cards Grid */
+    .ops-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .op-card {
+      background: var(--card-dark);
+      border-radius: 20px;
+      padding: 16px 14px;
+      border: 1px solid var(--border-dark);
+      box-shadow: var(--shadow-3d);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .op-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary-green);
+    }
+    .op-card:active { transform: scale(0.97); }
+
+    .op-card-left span.label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .op-card-left strong.val {
+      font-size: 1.3rem;
+      color: var(--accent-gold);
+      font-weight: 800;
+    }
+
+    .op-card-icon {
+      font-size: 2rem;
+      background: #061810;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+      flex-shrink: 0;
+    }
+
+    /* Standard Dark 3D Section Card */
+    .card-3d {
+      background: var(--card-dark);
+      border-radius: 20px;
+      padding: 18px;
+      border: 1px solid var(--border-dark);
+      box-shadow: var(--shadow-3d);
+      margin-bottom: 16px;
+    }
+
+    .card-3d h2 {
+      color: var(--accent-gold);
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      border-bottom: 2px solid var(--border-dark);
+      padding-bottom: 8px;
+    }
+
+    /* Forms & 3D Buttons */
+    .form-group { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-light);
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-dark);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      background: #061810;
+      color: var(--text-light);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary-green);
+      background: #0b291d;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-3d {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(180deg, #00c89a, var(--primary-green));
+      color: #061810;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #004d3d;
+    }
+
+    .btn-3d.gold {
+      background: linear-gradient(180deg, #ffc843, #d99311);
+      color: #061810;
+      box-shadow: 0 4px 0 #8c5d07;
+    }
+
+    .btn-3d.secondary {
+      background: #0e3324;
+      color: var(--text-light);
+      border: 1px solid var(--border-dark);
+      box-shadow: 0 3px 0 #04120c;
+    }
+
+    /* Ingredient Row */
+    .ing-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto auto;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .btn-del {
+      background: #381515;
+      color: var(--danger);
+      border: 1px solid #5c2222;
+      border-radius: 10px;
+      width: 34px;
+      height: 38px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Lists */
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: #061810;
+      border: 1px solid var(--border-dark);
+      border-radius: 14px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #0e3324;
+      color: var(--accent-gold);
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-top: 3px;
+      border: 1px solid var(--border-dark);
+    }
+
+    /* Member Messenger (Dark WhatsApp Style) */
+    .member-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 6px 2px 12px;
+      margin-bottom: 10px;
+    }
+
+    .m-card {
+      flex: 0 0 auto;
+      text-align: center;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 14px;
+      background: #061810;
+      border: 2px solid transparent;
+      transition: 0.2s;
+    }
+    .m-card.active {
+      border-color: var(--accent-gold);
+      background: #0e3324;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    .m-card img {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent-gold);
+    }
+    .m-card p {
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-top: 4px;
+      max-width: 68px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wa-box {
+      background: #04120c;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-dark);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 350px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+    }
+
+    .wa-top {
+      background: #092117;
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .wa-body {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg-bubble {
+      max-width: 78%;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    .msg-bubble.in {
+      background: #0e3324;
+      color: #fff;
+      align-self: flex-start;
+      border-top-left-radius: 0;
+    }
+    .msg-bubble.out {
+      background: #005c4b;
+      color: #fff;
+      align-self: flex-end;
+      border-top-right-radius: 0;
+    }
+    .msg-time {
+      font-size: 0.65rem;
+      color: #a3c4b3;
+      text-align: right;
+      margin-top: 3px;
+    }
+
+    .wa-footer {
+      background: #092117;
+      padding: 8px 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      border-top: 1px solid var(--border-dark);
+    }
+    .wa-footer input {
+      border-radius: 22px;
+      background: #061810;
+    }
+    .wa-send {
+      background: var(--primary-green);
+      color: #061810;
+      border: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: #04120c;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px;
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.7);
+      border-top: 1px solid var(--border-dark);
+      z-index: 999;
+    }
+    .b-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .b-item span { font-size: 1.2rem; }
+    .b-item.active { color: var(--accent-gold); font-weight: 700; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
 <body>
-<header><div class="brand"><div class="logo">🍲</div><div><h1>BABITA FOOD CART 🛒</h1><p class="tag">हर स्वाद में अपनापन, हर निवाले में सेहत</p></div></div>
-<hr><div class="adminline"><div class="avatar">👩‍🍳</div><div><strong><span class="gold">ADMIN:</span> Not Set</strong><div class="status">● Login status: Ready</div></div></div>
-<div class="stats"><div class="stat" id="clock">🕒 &nbsp;--:--</div><div class="stat" id="today">📅 &nbsp;--</div></div>
-<nav class="actions" aria-label="Dashboard navigation"><button class="navbtn" id="cloudStatus" type="button">● Local mode</button><button class="navbtn" id="update">⟳ Update</button><div class="menu-wrap"><button class="navbtn menu" id="menuToggle" aria-expanded="false">☰ Menu ▾</button><div class="dropdown" id="pageMenu"><button type="button" id="installApp">📲 Install App</button><button type="button" id="adminLoginOpen">🔐 Admin Login</button><button data-page="customer">🍲 Customer</button><button data-page="admin">⚙️ Admin Dashboard</button><button data-page="recipe">🧾 Recipe Maker</button><button data-page="recipesLibrary">📚 Pre-made Recipes</button><button data-page="ration">📦 Ration & Purchase</button><button data-page="cook">👩‍🍳 Cook</button><button data-page="messenger">✉️ Messenger</button></div></div></nav>
-</header>
-<div class="auth-modal open" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="auth-box"><h2 id="authTitle">Admin Login</h2><p class="sub">Sign in using your Supabase account.</p><form id="authForm"><label for="authEmail">Admin email</label><input id="authEmail" type="email" autocomplete="username" value="acharya.kp65@gmail.com" required><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required><button class="primary" type="submit">Sign in</button></form><p id="authMessage" class="auth-message" aria-live="polite"></p><button type="button" class="primary" id="authLogout" hidden>Sign out</button></div></div>
-<main id="app"></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL="https://qztxvucjyjygmhhgomiz.supabase.co";const SUPABASE_KEY="sb_publishable_gHc2S55bPpBKH9Ak_4-0ag_GV6hXoYG";const ADMIN_EMAIL="acharya.kp65@gmail.com";const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
-const app=document.querySelector('#app');let view=sessionStorage.getItem('bfc_view')||'customer';document.body.classList.add('login-locked');
-const views={
-customer:`<section class="panel"><h2>Menu</h2><p class="sub">Choose a dish and servings. Cost and ingredients scale with servings.</p><div class="notice">Menu items will appear here when the admin adds them.</div></section><section class="panel"><h2>Your order</h2><form id="order"><label for="dish">Dish</label><select id="dish" required><option value="">Choose a dish</option><option>Today's special (demo)</option></select><div class="two"><div><label for="servings">Servings</label><input id="servings" type="number" min="1" value="1" required></div><div><label for="name">Name</label><input id="name" placeholder="Your name" required></div></div><label for="note">Note (optional)</label><textarea id="note" placeholder="Any special request"></textarea><button class="primary">Place order</button><p class="sub" id="orderMsg" aria-live="polite"></p></form></section>`,
-admin:`<section class="panel"><h2>Admin Dashboard</h2><p class="sub">Manage ration stock and build recipes with automatic ingredient costing.</p><div class="notice">This first screen saves in this browser only. Cloud sync/login is the next connection step.</div></section><section class="panel"><h2>Recipe Builder</h2><form id="recipeForm"><label>Recipe name</label><input id="recipeName" required placeholder="e.g. Veg thali"><div class="two"><div><label>Base servings</label><input id="recipeServings" type="number" min="1" value="1" required></div><div><label>Selling price per serving (₹)</label><input id="recipePrice" type="number" min="0" step="0.01" value="0" required></div></div><label>Ingredients (select from Ration Store)</label><div id="recipeIngredients"></div><div id="recipeCostSummary" class="recipe-summary">Estimated cost / serving: ₹0.00</div><div class="recipe-actions"><button type="button" class="primary" id="addRecipeIngredient">＋ Add ingredient</button><button class="primary">Save recipe</button></div></form><div id="recipeList"></div></section><section class="panel"><h2>Orders</h2><p class="sub">Order queue connection is next.</p></section>`,
-ration:`<section class="panel"><h2>Ration & Purchase</h2><p class="sub">Add ration items, record purchases, and manage stock—all on this page. Changes are saved in this browser.</p><h3 class="section-title">Add / Update Ration Item</h3><form id="rationItemForm"><label>Item name</label><input id="rationItemName" required placeholder="Rice, oil, potato…"><div class="two"><div><label>Unit</label><select id="rationItemUnit"><option>kg</option><option>g</option><option>litre</option><option>ml</option><option>piece</option></select></div><div><label>Opening stock</label><input id="rationItemStock" type="number" min="0" step="0.001" required value="0"></div></div><div class="two"><div><label>Rate per unit (₹)</label><input id="rationItemRate" type="number" min="0" step="0.01" required value="0"></div><div><label>Low-stock alert at</label><input id="rationItemLow" type="number" min="0" step="0.001" value="1"></div></div><button class="primary" type="submit">Save item</button><p class="sub" id="rationSaveMsg" aria-live="polite"></p></form><hr><label for="rationSearch">Search ration items</label><input id="rationSearch" placeholder="Search items…"><div id="rationSummary" class="notice"></div><div id="rationList"></div></section>`,
-recipesLibrary:`<section class="panel"><h2>Pre-made Recipe Library</h2><p class="sub">Browse starter recipes, search by name or category, and scale ingredients for your servings.</p><input id="librarySearch" placeholder="Search recipes…"><div class="two"><div><label>Category</label><select id="libraryCategory"><option value="">All categories</option><option>Breakfast</option><option>Lunch</option><option>Snacks</option><option>Dinner</option><option>Drinks</option></select></div><div><label>Servings</label><input id="libraryServings" type="number" min="1" value="4"></div></div><div id="libraryList" class="library-cards"></div><h3>My saved recipes</h3><div id="librarySaved"></div><div id="libraryDetail"></div></section>`,
-cook:`<section class="panel"><h2>Cook Dashboard</h2><p class="sub">View new orders, prepare dishes and update order status.</p><div class="notice">Cook order queue will connect after database setup.</div><div class="section-title">Kitchen status</div><select><option>Ready to receive orders</option><option>Busy</option><option>Temporarily closed</option></select><button class="primary" id="cookSave">Save status (demo)</button><p class="sub" id="cookMsg"></p></section>`,
-messenger:`<section class="panel"><h2>Messenger</h2><p class="sub">Admin, customer and cook messages will be available here.</p><div class="notice">Messaging needs secure user accounts and cloud storage before messages can be sent.</div><label for="message">Message</label><textarea id="message" placeholder="Write a message…"></textarea><button class="primary" id="send">Send (demo)</button><p class="sub" id="msgStatus"></p></section>`
-};
 
-function getLocal(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}}
-function putLocal(key,val){localStorage.setItem(key,JSON.stringify(val))}
-async function setupAdmin(){let ingredients=getLocal('bfc_ingredients'),recipes=getLocal('bfc_recipes');if(supabaseClient){try{const {data,error}=await supabaseClient.from('bfc_ingredients').select('id,name,unit,stock,rate,low').order('name');if(error)throw error;if(data)ingredients=data.map(x=>({...x,stock:+x.stock||0,rate:+x.rate||0,low:+x.low||0}));}catch(err){console.error('Recipe ingredient fetch failed:',err.message);}}const list=document.querySelector('#ingredientList'),ri=document.querySelector('#recipeIngredients'),rl=document.querySelector('#recipeList'),search=document.querySelector('#stockSearch'),summary=document.querySelector('#ingredientSummary');const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function drawSaved(){const box=document.querySelector('#librarySaved');if(!box)return;const saved=getLocal('bfc_saved_recipe_records')||[];box.innerHTML=saved.length?saved.map((r,i)=>'<div class="saved-recipe"><b>'+esc(r.name)+'</b><span>₹'+(+r.price||0).toFixed(2)+'/serving</span><button type="button" class="primary" data-load="'+i+'">Load to customer menu</button></div>').join(''):'<p class="sub">No saved recipes yet. Open a recipe and save it.</p>';box.onclick=e=>{const b=e.target.closest('[data-load]');if(!b)return;const rec=saved[+b.dataset.load],menu=getLocal('bfc_customer_recipes')||[];menu.push({...rec,visible:true});localStorage.setItem('bfc_customer_recipes',JSON.stringify(menu));b.textContent='Loaded ✓'}}function draw(){const q=search.value.trim().toLowerCase(),shown=ingredients.map((x,i)=>({...x,_i:i})).filter(x=>x.name.toLowerCase().includes(q));summary.textContent='Ingredients: '+ingredients.length+' · Low stock: '+ingredients.filter(x=>x.stock<=x.low).length;list.innerHTML='<h3 class="section-title">Current stock</h3>'+ (shown.length?shown.map(x=>'<div class="notice"><b>'+esc(x.name)+'</b>: '+x.stock+' '+esc(x.unit)+' · ₹'+x.rate+'/'+esc(x.unit)+(x.stock<=x.low?' ⚠️ LOW STOCK':'')+' <button type="button" data-edit-ing="'+x._i+'">Edit</button> <button type="button" data-del-ing="'+x._i+'">Delete</button></div>').join(''):'<p class="sub">No matching ingredients.</p>');rl.innerHTML='<h3 class="section-title">Saved recipes & cost</h3>'+(recipes.length?recipes.map(x=>'<div class="notice"><b>'+x.name+'</b> · '+x.servings+' servings · Ingredient cost ₹'+x.cost.toFixed(2)+' · cost/serving ₹'+(x.cost/x.servings).toFixed(2)+' · selling ₹'+x.price.toFixed(2)+' · profit/serving ₹'+(x.price-(x.cost/x.servings)).toFixed(2)+'</div>').join(''):'<p class="sub">No recipes saved yet.</p>');ri.querySelectorAll('select').forEach(s=>{const val=s.value;s.innerHTML='<option value="">Choose ingredient</option>'+ingredients.map((x,i)=>'<option value="'+i+'">'+x.name+' ('+x.unit+')</option>').join('');s.value=val});recalc()}function recalc(){let total=0;ri.querySelectorAll('.ingredient-row').forEach(row=>{const selected=row.querySelector('.recipeIng').value,item=selected===''?null:ingredients[+selected],qty=+row.querySelector('.recipeQty').value||0,cost=item&&qty>0?(+item.rate||0)*qty:0;total+=cost;row.querySelector('.ingredient-cost').textContent='₹'+cost.toFixed(2)});const out=document.querySelector('#recipeCostSummary');if(out)out.textContent='Estimated cost / serving: ₹'+(total/(+document.querySelector('#recipeServings').value||1)).toFixed(2)}function addRow(){const row=document.createElement('div');row.className='ingredient-row';row.innerHTML='<select class="recipeIng" aria-label="Ingredient" required></select><input class="recipeQty" aria-label="Quantity" type="number" min="0.001" step="0.001" placeholder="Qty" required><span class="ingredient-cost">₹0.00</span><button type="button" class="remove-ingredient" aria-label="Remove ingredient">×</button>';ri.append(row);draw()}document.querySelector('#addRecipeIngredient').onclick=addRow;ri.addEventListener('input',recalc);ri.addEventListener('change',recalc);ri.addEventListener('click',e=>{const b=e.target.closest('.remove-ingredient');if(b){b.closest('.ingredient-row').remove();recalc()}});document.querySelector('#recipeServings').addEventListener('input',recalc);document.querySelector('#ingredientForm').onsubmit=e=>{e.preventDefault();const name=document.querySelector('#ingName').value.trim();const item={name,unit:document.querySelector('#ingUnit').value,stock:+document.querySelector('#ingStock').value,rate:+document.querySelector('#ingRate').value,low:+document.querySelector('#ingLow').value||0};const ix=ingredients.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());if(ix>=0)ingredients[ix]=item;else ingredients.push(item);putLocal('bfc_ingredients',ingredients);e.target.reset();draw()};search.addEventListener('input',draw);list.onclick=e=>{const edit=e.target.closest('[data-edit-ing]'),del=e.target.closest('[data-del-ing]');if(edit){const x=ingredients[+edit.dataset.editIng];document.querySelector('#ingName').value=x.name;document.querySelector('#ingUnit').value=x.unit;document.querySelector('#ingStock').value=x.stock;document.querySelector('#ingRate').value=x.rate;document.querySelector('#ingLow').value=x.low;document.querySelector('#ingName').focus()}if(del){ingredients.splice(+del.dataset.delIng,1);putLocal('bfc_ingredients',ingredients);draw()}};document.querySelector('#recipeForm').onsubmit=e=>{e.preventDefault();const selections=[...ri.querySelectorAll('.recipeIng')];if(!selections.length){alert('Add at least one ingredient');return}let cost=0;const used=[];for(const s of selections){const i=ingredients[+s.value];const q=+s.parentElement.parentElement.querySelector('.recipeQty').value;if(!i||!q)return;cost+=q*i.rate;used.push({name:i.name,quantity:q,unit:i.unit})}recipes.push({name:document.querySelector('#recipeName').value.trim(),servings:+document.querySelector('#recipeServings').value,price:+document.querySelector('#recipePrice').value,cost,ingredients:used});putLocal('bfc_recipes',recipes);e.target.reset();ri.innerHTML='';draw()};draw();if(!ri.children.length)addRow()}
-function setupLibrary(){function drawSaved(){const box=document.querySelector('#librarySaved');if(!box)return;const saved=getLocal('bfc_saved_recipe_records')||[];box.innerHTML=saved.length?saved.map((r,i)=>'<div class="saved-recipe"><b>'+String(r.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</b><span>₹'+(+r.price||0).toFixed(2)+'/serving</span><button type="button" class="primary" data-load="'+i+'">Load to customer menu</button></div>').join(''):'<p class="sub">No saved recipes yet. Open a recipe and save it.</p>';box.onclick=e=>{const b=e.target.closest('[data-load]');if(!b)return;try{const rec=saved[+b.dataset.load],menu=getLocal('bfc_customer_recipes')||[];menu.push({...rec,visible:true});putLocal('bfc_customer_recipes',menu);b.textContent='Loaded ✓';const note=document.createElement('div');note.className='recipe-toast';note.textContent='✓ Recipe loaded to customer menu';document.body.appendChild(note);setTimeout(()=>note.remove(),4500)}catch(err){b.textContent='Load failed — storage full'}}}const data=[
-['Dal Tadka','Veg','Toor Dal:0.07 kg,Onion:0.02 kg,Tomato:0.03 kg,Oil:0.008 litre,Garlic:0.004 kg,Spices:0.003 kg'],
-['Dal Fry','Veg','Toor Dal:0.07 kg,Onion:0.02 kg,Tomato:0.03 kg,Oil:0.01 litre,Garlic:0.004 kg,Spices:0.003 kg'],
-['Moong Dal','Veg','Moong Dal:0.07 kg,Onion:0.02 kg,Tomato:0.03 kg,Oil:0.008 litre,Turmeric:0.001 kg'],
-['Chana Dal','Veg','Chana Dal:0.07 kg,Onion:0.02 kg,Tomato:0.03 kg,Oil:0.008 litre,Spices:0.003 kg'],
-['Rajma Curry','Veg','Rajma:0.08 kg,Onion:0.025 kg,Tomato:0.04 kg,Oil:0.01 litre,Spices:0.003 kg'],
-['Chole Masala','Veg','Chickpeas:0.08 kg,Onion:0.02 kg,Tomato:0.04 kg,Oil:0.01 litre,Spices:0.004 kg'],
-['Plain Rice','Veg','Rice:0.1 kg,Salt:0.002 kg'],
-['Jeera Rice','Veg','Rice:0.1 kg,Oil:0.005 litre,Cumin:0.002 kg'],
-['Vegetable Pulao','Veg','Rice:0.1 kg,Mixed vegetables:0.06 kg,Oil:0.008 litre,Spices:0.002 kg'],
-['Veg Biryani','Veg','Rice:0.1 kg,Mixed vegetables:0.07 kg,Curd:0.03 kg,Oil:0.01 litre,Spices:0.004 kg'],
-['Aloo Paratha','Veg','Wheat flour:0.08 kg,Potato:0.1 kg,Oil:0.008 litre,Spices:0.002 kg'],
-['Plain Roti','Veg','Wheat flour:0.06 kg,Salt:0.001 kg'],
-['Poori','Veg','Wheat flour:0.06 kg,Oil:0.015 litre'],
-['Aloo Gobi','Veg','Potato:0.1 kg,Cauliflower:0.08 kg,Onion:0.02 kg,Oil:0.008 litre,Spices:0.003 kg'],
-['Bhindi Masala','Veg','Okra:0.12 kg,Onion:0.02 kg,Oil:0.008 litre,Spices:0.003 kg'],
-['Paneer Butter Masala','Veg','Paneer:0.08 kg,Tomato:0.05 kg,Onion:0.02 kg,Butter:0.01 kg,Spices:0.003 kg'],
-['Palak Paneer','Veg','Paneer:0.07 kg,Spinach:0.1 kg,Onion:0.02 kg,Oil:0.008 litre,Spices:0.002 kg'],
-['Mix Veg Curry','Veg','Mixed vegetables:0.12 kg,Onion:0.02 kg,Tomato:0.03 kg,Oil:0.008 litre,Spices:0.003 kg'],
-['Sooji Halwa','Veg','Sooji:0.05 kg,Sugar:0.03 kg,Ghee:0.015 kg'],
-['Besan Chilla','Veg','Besan:0.06 kg,Onion:0.02 kg,Oil:0.006 litre,Spices:0.002 kg'],
-['Vegetable Sandwich','Veg','Bread:2 piece,Tomato:0.03 kg,Cucumber:0.03 kg,Butter:0.008 kg'],
-['Poha','Veg','Poha:0.08 kg,Onion:0.02 kg,Potato:0.03 kg,Oil:0.006 litre,Peanuts:0.01 kg'],
-['Upma','Veg','Sooji:0.07 kg,Mixed vegetables:0.04 kg,Oil:0.006 litre,Spices:0.002 kg'],
-['Masala Chai','Veg','Tea:0.004 kg,Milk:0.06 litre,Sugar:0.01 kg'],
-['Coffee','Veg','Coffee:0.003 kg,Milk:0.06 litre,Sugar:0.01 kg'],
-['Lemon Water','Veg','Lemon:0.5 piece,Sugar:0.01 kg'],
-['Curd Rice','Veg','Rice:0.08 kg,Curd:0.08 kg,Salt:0.001 kg'],
-['Kadhi Pakora','Veg','Curd:0.08 kg,Besan:0.02 kg,Oil:0.01 litre,Spices:0.002 kg'],
-['Veg Khichdi','Veg','Rice:0.06 kg,Moong Dal:0.04 kg,Mixed vegetables:0.04 kg,Ghee:0.005 kg'],
-['Masala Dosa','Veg','Rice:0.08 kg,Urad Dal:0.03 kg,Potato:0.08 kg,Oil:0.008 litre'],
-['Veg Fried Rice','Veg','Rice:0.1 kg,Mixed vegetables:0.06 kg,Oil:0.008 litre,Soy Sauce:0.005 litre']
-].map(([name,category,raw])=>({name,category,description:'Ingredients and quantities are per serving; adjust servings to scale.',ingredients:raw.split(',').map(part=>{const m=part.match(/^(.+):([\d.]+) (.+)$/);return [m[1],+m[2],m[3]]})}));const stock=getLocal('bfc_ingredients');const search=document.querySelector('#librarySearch'),cat=document.querySelector('#libraryCategory'),serv=document.querySelector('#libraryServings'),list=document.querySelector('#libraryList'),detail=document.querySelector('#libraryDetail');function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function recipeCost(x,n){let total=0,missing=[];x.ingredients.forEach(i=>{const item=stock.find(s=>s.name.toLowerCase()===i[0].toLowerCase()&&s.unit.toLowerCase()===i[2].toLowerCase());if(item)total+=i[1]*n*item.rate;else missing.push(i[0])});return {total,missing}}let activeRecipe=-1;function showRecipe(index){activeRecipe=index;const x=data[index],n=Math.max(1,+serv.value||1);detail.innerHTML='<div class="library-backdrop"><div class="notice library-editor" role="dialog" aria-modal="true"><button type="button" class="lib-close" id="libClose">← Back / Close</button><h3>'+esc(x.name)+' · Edit recipe</h3><p class="sub">Edit ingredients and quantities. Cost uses matching Ration Store rates.</p><div class="library-rows">'+x.ingredients.map((i,j)=>'<div class="library-row"><select class="lib-ing" aria-label="Ingredient"><option value="">Choose ingredient</option>'+stock.map(s=>'<option value="'+esc(s.name)+'|'+esc(s.unit)+'">'+esc(s.name)+' — '+esc(s.unit)+'</option>').join('')+'<option value="custom:'+esc(i[0])+'|'+esc(i[2])+'">'+esc(i[0])+' — '+esc(i[2])+'</option></select><input class="lib-qty" aria-label="Quantity" type="number" min="0" step="0.001" value="'+(i[1]*n)+'"><span class="lib-cost">₹0.00</span><button type="button" class="lib-remove" aria-label="Remove ingredient">×</button></div>').join('')+'</div><button type="button" class="primary" id="libAddIngredient">＋ Add Ingredient</button><p class="recipe-summary" id="libTotal">Cost / serving: ₹0.00</p><label>Recipe description / cooking notes</label><textarea id="libDescription" rows="3">'+esc(x.description)+'</textarea><label>Selling price per serving (₹)</label><input id="libPrice" type="number" min="0" step="0.01" value="0"><button type="button" class="primary" id="libSaveRecord">Save Recipe</button><p class="sub" id="libStatus" aria-live="polite"></p><p><b>Method:</b> Prepare ingredients, cook with suitable seasoning until done, and serve fresh.</p></div></div>';const rows=detail.querySelector('.library-rows');rows.querySelectorAll('.lib-ing').forEach((s,j)=>{const i=x.ingredients[j],match=stock.find(z=>z.name.toLowerCase()===i[0].toLowerCase()&&z.unit.toLowerCase()===i[2].toLowerCase());s.value=match?match.name+'|'+match.unit:'custom:'+i[0]+'|'+i[2]});function recalc(){let total=0;rows.querySelectorAll('.library-row').forEach(row=>{const val=row.querySelector('.lib-ing').value.split('|'),item=stock.find(s=>s.name===val[0]&&s.unit===val[1]),qty=+row.querySelector('.lib-qty').value||0,cost=item?qty*item.rate:0;total+=cost;row.querySelector('.lib-cost').textContent='₹'+cost.toFixed(2)});detail.querySelector('#libTotal').textContent='Cost / serving: ₹'+(total/(+serv.value||1)).toFixed(2)}function addRow(){const row=document.createElement('div');row.className='library-row';row.innerHTML='<select class="lib-ing" aria-label="Ingredient"><option value="">Choose ingredient</option>'+stock.map(s=>'<option value="'+esc(s.name)+'|'+esc(s.unit)+'">'+esc(s.name)+' — '+esc(s.unit)+'</option>').join('')+'</select><input class="lib-qty" aria-label="Quantity" type="number" min="0" step="0.001" placeholder="Qty"><span class="lib-cost">₹0.00</span><button type="button" class="lib-remove" aria-label="Remove ingredient">×</button>';rows.append(row)}rows.addEventListener('input',recalc);rows.addEventListener('change',recalc);rows.addEventListener('click',e=>{const btn=e.target.closest('.lib-remove');if(btn){btn.closest('.library-row').remove();recalc()}});detail.querySelector('#libAddIngredient').onclick=()=>{addRow();recalc()};detail.querySelector('#libClose').onclick=()=>{detail.innerHTML=''};detail.querySelector('#libSaveRecord').onclick=()=>{const status=detail.querySelector('#libStatus');try{const record={name:x.name,description:detail.querySelector('#libDescription').value,price:+detail.querySelector('#libPrice').value||0,servings:+serv.value||1,ingredients:[...rows.querySelectorAll('.library-row')].map(row=>({item:row.querySelector('.lib-ing').value,quantity:+row.querySelector('.lib-qty').value||0}))};const saved=getLocal('bfc_saved_recipe_records')||[];saved.push(record);localStorage.setItem('bfc_saved_recipe_records',JSON.stringify(saved));const menu=getLocal('bfc_customer_recipes')||[];menu.push({...record,visible:true});localStorage.setItem('bfc_customer_recipes',JSON.stringify(menu));status.textContent='✓ SUCCESS: Recipe saved successfully and added to customer recipe list on this device.';status.className='lib-status success';status.style.cssText='display:block!important;background:#dff5e7;color:#145b3c;border:2px solid #68ad83;border-radius:12px;padding:14px;margin:12px 0;font-size:16px;font-weight:800;text-align:center';status.scrollIntoView({behavior:'smooth',block:'center'});const toast=document.createElement('div');toast.className='recipe-toast';toast.textContent='✓ Recipe saved successfully';document.body.appendChild(toast);setTimeout(()=>toast.remove(),5000);drawSaved()}catch(err){status.textContent='✕ SAVE FAILED: Could not save recipe. Check device storage and try again.';status.className='lib-status error';status.style.cssText='display:block!important;background:#fff0ef;color:#9b2525;border:2px solid #d77;border-radius:12px;padding:14px;margin:12px 0;font-size:15px;font-weight:800;text-align:center';status.scrollIntoView({behavior:'smooth',block:'center'})}};recalc()}function draw(){const q=search.value.toLowerCase(),items=data.map((x,i)=>({...x,index:i})).filter(x=>(!cat.value||x.category===cat.value)&&x.name.toLowerCase().includes(q));list.innerHTML=items.map(x=>'<button class="library-card" type="button" data-recipe="'+x.index+'"><span class="food-thumb">'+({ 'Dal Tadka':'🍲','Dal Fry':'🥣','Moong Dal':'🍛','Chana Dal':'🍲','Rajma Curry':'🍛','Chole Masala':'🥘','Plain Rice':'🍚','Jeera Rice':'🍚','Vegetable Pulao':'🍛','Veg Biryani':'🍛','Aloo Paratha':'🫓','Plain Roti':'🫓','Poori':'🫓','Sooji Halwa':'🍮','Masala Chai':'☕'}[x.name]||'🍽️')+'</span><span><b>'+esc(x.name)+'</b><small>'+x.category+' · '+x.ingredients.length+' ingredients</small><small>'+esc(x.description)+'</small></span><span class="lib-arrow">›</span></button>').join('')||'<p class="sub">No recipes match.</p>'}list.addEventListener('click',e=>{const b=e.target.closest('[data-recipe]');if(b)showRecipe(+b.dataset.recipe)});search.addEventListener('input',draw);cat.addEventListener('change',draw);serv.addEventListener('change',()=>{const h=detail.querySelector('h3');if(h){const ix=data.findIndex(x=>x.name===h.textContent.split(' · ')[0]);if(ix>=0)showRecipe(ix)}});draw()}
-function setupRationPage(){const form=document.querySelector('#rationItemForm'),search=document.querySelector('#rationSearch'),list=document.querySelector('#rationList'),summary=document.querySelector('#rationSummary');form.addEventListener('submit',e=>{e.preventDefault();const name=document.querySelector('#rationItemName').value.trim(),unit=document.querySelector('#rationItemUnit').value,stock=+document.querySelector('#rationItemStock').value,rate=+document.querySelector('#rationItemRate').value,low=+document.querySelector('#rationItemLow').value||0;if(!name||![stock,rate,low].every(Number.isFinite)||stock<0||rate<0||low<0)return;const items=getLocal('bfc_ingredients'),ix=items.findIndex(x=>x.name.toLowerCase()===name.toLowerCase()),item={name,unit,stock,rate,low};if(ix>=0)items[ix]=item;else items.push(item);putLocal('bfc_ingredients',items);form.reset();document.querySelector('#rationItemStock').value=0;document.querySelector('#rationItemRate').value=0;document.querySelector('#rationSaveMsg').textContent='Item saved.';draw();});const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));function draw(){const items=getLocal('bfc_ingredients'),q=search.value.trim().toLowerCase(),shown=items.map((x,i)=>({...x,i})).filter(x=>x.name.toLowerCase().includes(q));const low=items.filter(x=>(+x.stock||0)<=(+x.low||0)).length;summary.textContent=items.length+' items · '+low+' low/out of stock';list.innerHTML=shown.length?shown.map(x=>'<article class="notice ration-item"><b>'+esc(x.name)+'</b><p>Stock: '+x.stock+' '+esc(x.unit)+' · Rate: ₹'+(+x.rate||0).toFixed(2)+' / '+esc(x.unit)+' · '+((+x.stock||0)<=(+x.low||0)?'<strong class="gold">⚠ Low stock</strong>':'In stock')+'</p><div class="ration-actions"><button type="button" class="primary" data-view-item="'+x.i+'">View</button><button type="button" class="primary" data-purchase="'+x.i+'">Purchase</button><button type="button" class="primary" data-edit="'+x.i+'">Edit</button><button type="button" class="primary" data-delete="'+x.i+'">Delete</button></div></article>').join(''):'<p class="sub">No ration items found. Add a ration item using the form above.</p>'}search.addEventListener('input',draw);list.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+(b.dataset.viewItem??b.dataset.purchase??b.dataset.edit??b.dataset.delete),items=getLocal('bfc_ingredients'),x=items[i];if(!x)return;if(b.hasAttribute('data-view-item')){alert(x.name+'\\nStock: '+x.stock+' '+x.unit+'\\nRate: ₹'+(+x.rate||0)+' / '+x.unit+'\\nLow-stock level: '+x.low+' '+x.unit);return}if(b.hasAttribute('data-purchase')){const qty=Number(prompt('Purchase quantity ('+x.unit+') for '+x.name+':','1'));if(!Number.isFinite(qty)||qty<=0)return;x.stock=(+x.stock||0)+qty;items[i]=x;putLocal('bfc_ingredients',items);const logs=getLocal('bfc_purchases');logs.push({name:x.name,quantity:qty,unit:x.unit,rate:+x.rate||0,total:qty*(+x.rate||0),date:new Date().toISOString()});putLocal('bfc_purchases',logs);alert('✓ Purchase saved. Stock updated to '+x.stock+' '+x.unit);draw();return}if(b.hasAttribute('data-edit')){const name=prompt('Ingredient name:',x.name);if(name===null)return;const stock=Number(prompt('Current stock ('+x.unit+'):',x.stock));const rate=Number(prompt('Rate per '+x.unit+' (₹):',x.rate));const low=Number(prompt('Low-stock alert level:',x.low));if(!name.trim()||![stock,rate,low].every(Number.isFinite)||stock<0||rate<0||low<0){alert('Invalid values. No changes saved.');return}items[i]={...x,name:name.trim(),stock,rate,low};putLocal('bfc_ingredients',items);alert('✓ Ingredient updated');draw();return}if(b.hasAttribute('data-delete')&&confirm('Delete '+x.name+' from Ration Store?')){items.splice(i,1);putLocal('bfc_ingredients',items);alert('✓ Ingredient deleted');draw()}});draw()}
-function render(){sessionStorage.setItem('bfc_view',view);app.innerHTML=views[view==='recipe'?'admin':view];const panels=app.querySelectorAll('.panel');if(view==='admin'&&panels[1]){panels[1].hidden=true;}if(view==='recipe'){panels.forEach((p,i)=>{if(i!==1)p.hidden=true});if(panels[1]){panels[1].hidden=false;panels[1].classList.add('recipe-maker');const h=panels[1].querySelector('h2');if(h)h.textContent='Recipe Maker';}}document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const form=document.querySelector('#order');if(form)form.addEventListener('submit',e=>{e.preventDefault();document.querySelector('#orderMsg').textContent='Demo only: order is not sent or saved yet.'});if(view==='admin'||view==='recipe') setupAdmin();if(view==='recipesLibrary') setupLibrary();if(view==='ration') setupRationPage();document.querySelector('#cookSave')?.addEventListener('click',()=>document.querySelector('#cookMsg').textContent='Demo only: status is not saved.');document.querySelector('#send')?.addEventListener('click',()=>document.querySelector('#msgStatus').textContent='Demo only: message is not sent.')}
+  <!-- Hidden File Input for Admin Photo Upload -->
+  <input type="file" id="adminPhotoInput" accept="image/*" class="hidden" onchange="handleAdminPhotoUpload(event)" />
 
-const authModal=document.querySelector('#authModal'),authForm=document.querySelector('#authForm'),authMessage=document.querySelector('#authMessage'),authLoginOpen=document.querySelector('#adminLoginOpen'),authClose=document.querySelector('#authClose'),authLogout=document.querySelector('#authLogout'),cloudStatus=document.querySelector('#cloudStatus');let adminSession=null;function authNote(message,ok=false){authMessage.textContent=message;authMessage.style.background=ok?'#dff5e7':'#fff0ef';authMessage.style.color=ok?'#145b3c':'#9b2525'}function openAuth(){authModal.classList.add('open');document.body.classList.add('login-locked');authMessage.textContent='';document.querySelector('#authPassword').focus()}authLoginOpen.addEventListener('click',openAuth);authForm.addEventListener('submit',async e=>{e.preventDefault();if(!supabaseClient){authNote('Supabase library did not load. Check internet and refresh.');return}const email=document.querySelector('#authEmail').value.trim().toLowerCase(),password=document.querySelector('#authPassword').value;if(email!==ADMIN_EMAIL){authNote('This email is not authorized as the Admin account.');return}authNote('Signing in…',true);try{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error){authNote('Login failed: '+error.message);return}if(!data.session){authNote('Login did not return a session. Check Supabase Auth settings.');return}adminSession=data.session;}catch(err){authNote('Login request error: '+(err?.message||String(err)));return}authNote('✓ Admin login successful: '+email,true);authLogout.hidden=false;cloudStatus.textContent='☁ Admin connected';document.querySelector('.adminline strong').innerHTML='<span class="gold">ADMIN:</span> '+email;document.querySelector('.status').textContent='● Login status: Signed in';setTimeout(()=>{authModal.classList.remove('open');document.body.classList.remove('login-locked')},700)});authLogout.addEventListener('click',async()=>{const {error}=await supabaseClient.auth.signOut();if(error){authNote('Sign out failed: '+error.message);return}adminSession=null;authLogout.hidden=true;cloudStatus.textContent='● Local mode';document.querySelector('.adminline strong').innerHTML='<span class="gold">ADMIN:</span> Not Set';document.querySelector('.status').textContent='● Login status: Ready';authNote('✓ Signed out',true);openAuth()});if(supabaseClient){supabaseClient.auth.getSession().then(({data})=>{if(data.session&&data.session.user.email?.toLowerCase()===ADMIN_EMAIL){adminSession=data.session;authModal.classList.remove('open');document.body.classList.remove('login-locked');cloudStatus.textContent='☁ Admin connected';document.querySelector('.adminline strong').innerHTML='<span class="gold">ADMIN:</span> '+ADMIN_EMAIL;document.querySelector('.status').textContent='● Login status: Signed in';authLogout.hidden=false}})}
-let deferredInstallPrompt=null;const installButton=document.querySelector('#installApp');window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installButton.hidden=false});window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.textContent='✓ App Installed'});installButton.addEventListener('click',async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null}else{installButton.textContent='Open browser menu ⋮ → Add to Home screen'}});if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;render()}));const menuToggle=document.querySelector('#menuToggle'),pageMenu=document.querySelector('#pageMenu');menuToggle.addEventListener('click',()=>{const open=pageMenu.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open))});document.addEventListener('click',event=>{if(!event.target.closest('.menu-wrap')){pageMenu.classList.remove('open');menuToggle.setAttribute('aria-expanded','false')}});pageMenu.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.page;pageMenu.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');render();window.scrollTo({top:0,behavior:'instant'})}));document.querySelector('#update').addEventListener('click',()=>location.reload());function tickHeader(){const now=new Date();document.querySelector('#clock').textContent='🕒 '+now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});document.querySelector('#today').textContent='📅 '+now.toLocaleDateString([],{day:'2-digit',month:'2-digit',year:'numeric'})}tickHeader();setInterval(tickHeader,1000);render();if(sessionStorage.getItem('bfc_scroll'))requestAnimationFrame(()=>window.scrollTo(0,+sessionStorage.getItem('bfc_scroll')));window.addEventListener('pagehide',()=>sessionStorage.setItem('bfc_scroll',String(window.scrollY)));
-</script></body></html>
+  <!-- DARK EMERALD-MINT 3D HEADER -->
+  <header>
+    <div class="top-brand">
+      <div class="brand-left">
+        <div class="admin-photo-wrap" onclick="document.getElementById('adminPhotoInput').click()" title="Click to change your photo">
+          <img id="adminProfileImg" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150" alt="Admin" />
+          <div class="cam-badge">📷</div>
+        </div>
+        <div class="brand-info">
+          <h1>BABITA SMART FOOD CART</h1>
+          <p>हर स्वाद में अपनापन, हर निवाले में सेहत</p>
+          <div class="admin-sub" id="adminHeaderName">ADMIN: Kul Prasad Acharya ● Online</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Chips Row -->
+    <div class="chips-row">
+      <div class="chip" id="liveClock">🕒 --:--:-- AM</div>
+      <div class="chip" id="liveDate">📅 --/--/----</div>
+      <div class="chip" id="cloudStatusChip">☁️ Cloud: Local + Supabase Ready</div>
+      <div class="chip gold" onclick="switchTab('settingsTab')">⚙️ Supabase Setup</div>
+    </div>
+  </header>
+
+  <!-- TOP PILL NAVIGATION STRIP -->
+  <div class="top-nav-strip">
+    <button class="nav-pill" onclick="toggleDropdown(event)">☰ Menu ▼</button>
+    <button class="nav-pill active" id="pill-dashboardTab" onclick="switchTab('dashboardTab')">🏠 Home</button>
+    <button class="nav-pill" id="pill-membersTab" onclick="switchTab('membersTab')">👥 Members</button>
+    <button class="nav-pill" id="pill-rationTab" onclick="switchTab('rationTab')">📦 Ration Store</button>
+    <button class="nav-pill" id="pill-recipeTab" onclick="switchTab('recipeTab')">🍳 Recipe Maker</button>
+    <button class="nav-pill" id="pill-customerTab" onclick="switchTab('customerTab')">🛒 Customer</button>
+    <button class="nav-pill" id="pill-cookTab" onclick="switchTab('cookTab')">🧑‍🍳 Cook</button>
+    <button class="nav-pill" id="pill-messengerTab" onclick="switchTab('messengerTab')">💬 Messenger</button>
+  </div>
+
+  <!-- SLIDE DROPDOWN MENU -->
+  <div id="mainDropdown" class="dropdown-menu">
+    <div class="dd-item" onclick="switchTab('dashboardTab')">🏠 Admin Dashboard</div>
+    <div class="dd-item" onclick="document.getElementById('adminPhotoInput').click()">📷 Change Admin Photo</div>
+    <div class="dd-item" onclick="switchTab('membersTab')">👥 Members & Staff</div>
+    <div class="dd-item" onclick="switchTab('rationTab')">📦 Ration & Purchase</div>
+    <div class="dd-item" onclick="switchTab('recipeTab')">🍳 Recipe Maker</div>
+    <div class="dd-item" onclick="switchTab('customerTab')">🛒 Customer Menu</div>
+    <div class="dd-item" onclick="switchTab('cookTab')">🧑‍🍳 Cook Kitchen Queue</div>
+    <div class="dd-item" onclick="switchTab('messengerTab')">💬 Member Messenger</div>
+    <div class="dd-item" onclick="switchTab('backupTab')">💾 Backup & Restore</div>
+    <div class="dd-item" onclick="switchTab('settingsTab')">☁️ Connect Supabase</div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="container">
+
+    <!-- ==========================================
+         1. ADMIN DASHBOARD (FULLY LINKED 3D CARDS)
+         ========================================== -->
+    <section id="dashboardTab">
+      <div class="dash-header-row">
+        <div class="dash-title">
+          <h2>⊞ Dashboard</h2>
+          <p>Overview of Food Cart Operations</p>
+        </div>
+        <div class="pdf-btns">
+          <button class="mini-btn" onclick="window.print()">📄 PDF Report</button>
+          <button class="mini-btn" onclick="switchTab('backupTab')">💾 Backup</button>
+        </div>
+      </div>
+
+      <!-- Big 3D Backup Banner Card -->
+      <div class="banner-3d" onclick="switchTab('backupTab')">
+        <div>
+          <h3>💾 Backup & Restore</h3>
+          <p>Apne food cart ka poora data JSON file mein save ya restore karein</p>
+        </div>
+        <span style="font-size: 1.4rem; color: var(--accent-gold);">➔</span>
+      </div>
+
+      <!-- 2x2 Linked Operating Cards Grid -->
+      <div class="ops-grid">
+        <div class="op-card" onclick="switchTab('membersTab')">
+          <div class="op-card-left">
+            <span class="label">Active Members</span>
+            <strong class="val" id="dashMembers">0</strong>
+          </div>
+          <div class="op-card-icon">👥</div>
+        </div>
+
+        <div class="op-card" onclick="switchTab('financeTab')">
+          <div class="op-card-left">
+            <span class="label">Total Capital / Cash</span>
+            <strong class="val" id="dashCapital">Rs 0</strong>
+          </div>
+          <div class="op-card-icon">🪙</div>
+        </div>
+
+        <div class="op-card" onclick="switchTab('rationTab')">
+          <div class="op-card-left">
+            <span class="label">Ration Stock Items</span>
+            <strong class="val" id="dashRationCount">0</strong>
+          </div>
+          <div class="op-card-icon">📦</div>
+        </div>
+
+        <div class="op-card" onclick="switchTab('rationTab')">
+          <div class="op-card-left">
+            <span class="label">Stock Value</span>
+            <strong class="val" id="dashStockValue">Rs 0</strong>
+          </div>
+          <div class="op-card-icon">💎</div>
+        </div>
+
+        <div class="op-card" onclick="switchTab('cookTab')">
+          <div class="op-card-left">
+            <span class="label">Today's Orders</span>
+            <strong class="val" id="dashOrders">0</strong>
+          </div>
+          <div class="op-card-icon">🍽️</div>
+        </div>
+
+        <div class="op-card" onclick="switchTab('financeTab')">
+          <div class="op-card-left">
+            <span class="label">Total Sales / Income</span>
+            <strong class="val" id="dashSales">Rs 0</strong>
+          </div>
+          <div class="op-card-icon">🛒</div>
+        </div>
+      </div>
+
+      <!-- Quick Action Strip -->
+      <div class="card-3d">
+        <h2>⚡ Quick Command Center</h2>
+        <div class="row-2">
+          <button class="btn-3d" onclick="switchTab('customerTab')">+ New Customer Order</button>
+          <button class="btn-3d gold" onclick="switchTab('messengerTab')">💬 Open Messenger</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         2. MEMBERS MANAGEMENT (WITH PHOTO UPLOAD)
+         ========================================== -->
+    <section id="membersTab" class="card-3d hidden">
+      <h2>👥 Members & Staff Management</h2>
+
+      <div class="form-group">
+        <label>Member / Customer Name</label>
+        <input type="text" id="memName" placeholder="e.g. Resam Acharya" />
+      </div>
+
+      <div class="row-2 form-group">
+        <div>
+          <label>Role</label>
+          <select id="memRole">
+            <option value="Partner / Member">Partner / Member</option>
+            <option value="Customer">Customer</option>
+            <option value="Cook / Staff">Cook / Staff</option>
+          </select>
+        </div>
+        <div>
+          <label>Phone Number</label>
+          <input type="tel" id="memPhone" placeholder="e.g. 9876543210" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>📷 Select Member Photo (Gallery / Camera)</label>
+        <input type="file" id="memPhotoFile" accept="image/*" />
+      </div>
+
+      <button class="btn-3d" onclick="addMemberWithPhoto()">+ Save Member</button>
+
+      <h3 style="margin: 18px 0 10px; font-size: 1rem; color: var(--accent-gold);">Saved Members List:</h3>
+      <div id="membersListContainer"></div>
+    </section>
+
+    <!-- ==========================================
+         3. RATION STORE (INVENTORY & STOCK VALUE)
+         ========================================== -->
+    <section id="rationTab" class="card-3d hidden">
+      <h2>📦 Ration Store & Stock</h2>
+
+      <div class="form-group">
+        <label>Item Name</label>
+        <input type="text" id="ratName" placeholder="e.g. Atta, Paneer, Refined Oil" />
+      </div>
+
+      <div class="row-2 form-group">
+        <div>
+          <label>Unit</label>
+          <select id="ratUnit">
+            <option value="kg">kg</option>
+            <option value="gm">gm</option>
+            <option value="ltr">ltr</option>
+            <option value="pcs">pcs</option>
+          </select>
+        </div>
+        <div>
+          <label>Rate per Unit (Rs)</label>
+          <input type="number" id="ratPrice" placeholder="e.g. 45" min="0" step="0.01" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Available Stock Quantity</label>
+        <input type="number" id="ratStock" placeholder="e.g. 10" value="1" min="0" step="0.1" />
+      </div>
+
+      <button class="btn-3d" onclick="addRationItem()">+ Add to Ration Store</button>
+
+      <h3 style="margin: 18px 0 10px; font-size: 1rem; color: var(--accent-gold);">Current Stock Items:</h3>
+      <div id="rationListContainer"></div>
+    </section>
+
+    <!-- ==========================================
+         4. RECIPE MAKER (AUTO-FETCH INGREDIENTS)
+         ========================================== -->
+    <section id="recipeTab" class="card-3d hidden">
+      <h2>🍳 Smart Recipe Maker</h2>
+
+      <div class="form-group">
+        <label>Dish / Recipe Name</label>
+        <input type="text" id="recName" placeholder="e.g. Special Veg Thali" />
+      </div>
+
+      <div class="row-2 form-group">
+        <div>
+          <label>Base Servings</label>
+          <input type="number" id="recServings" value="1" min="1" oninput="calcRecipe()" />
+        </div>
+        <div>
+          <label>Customer Selling Price (Rs)</label>
+          <input type="number" id="recSellPrice" value="80" min="0" oninput="calcRecipe()" />
+        </div>
+      </div>
+
+      <label>Select Ingredients from Ration Store:</label>
+      <div id="ingContainer"></div>
+
+      <div style="background: #061810; padding: 12px; border-radius: 14px; margin: 12px 0; text-align: right; border: 1px solid var(--border-dark);">
+        <p style="font-size: 0.9rem; font-weight: 700;">Cost / Serving: Rs <span id="recCostPerServe">0.00</span></p>
+        <p style="font-size: 0.95rem; font-weight: 800; color: #4ade80;">Profit / Serving: Rs <span id="recProfitPerServe">0.00</span></p>
+      </div>
+
+      <div class="row-2">
+        <button class="btn-3d secondary" onclick="addIngRow()">+ Add Ingredient</button>
+        <button class="btn-3d gold" onclick="saveRecipe()">Save to Menu</button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         5. CUSTOMER ORDERING DASHBOARD
+         ========================================== -->
+    <section id="customerTab" class="card-3d hidden">
+      <h2>🛒 Customer Menu & Order</h2>
+      <div class="form-group">
+        <label>Customer Name / Table No.</label>
+        <input type="text" id="custOrderName" placeholder="e.g. Table 1 ya Customer ka naam" />
+      </div>
+      <div id="customerMenuContainer"></div>
+    </section>
+
+    <!-- ==========================================
+         6. COOK DASHBOARD (LIVE ORDER QUEUE)
+         ========================================== -->
+    <section id="cookTab" class="card-3d hidden">
+      <h2>🧑‍🍳 Cook Kitchen Dashboard</h2>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">Customer ke live orders yahan dikhte hain:</p>
+      <div id="cookOrdersContainer"></div>
+    </section>
+
+    <!-- ==========================================
+         7. MEMBER MESSENGER (WHATSAPP STYLE)
+         ========================================== -->
+    <section id="messengerTab" class="card-3d hidden">
+      <h2>💬 Member & Customer Messenger</h2>
+      <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px;">Photo par tap karein aur seedha baat karein:</p>
+
+      <div class="member-strip" id="messengerStrip"></div>
+
+      <div class="wa-box">
+        <div class="wa-top">
+          <span id="chatHeaderName">Chat</span>
+          <button onclick="clearCurrentChat()" style="background:rgba(255,255,255,0.15); border:none; color:#fff; padding:3px 8px; border-radius:6px; font-size:0.72rem; cursor:pointer;">Clear Chat</button>
+        </div>
+        <div class="wa-body" id="waChatBody"></div>
+        <div class="wa-footer">
+          <input type="text" id="waMsgInput" placeholder="Message likhein..." onkeypress="if(event.key==='Enter') sendMessage()" />
+          <button class="wa-send" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         8. CAPITAL & FINANCE LEDGER
+         ========================================== -->
+    <section id="financeTab" class="card-3d hidden">
+      <h2>🪙 Capital & Expense Ledger</h2>
+      <div class="row-2 form-group">
+        <div>
+          <label>Entry Type</label>
+          <select id="finType">
+            <option value="capital">Capital / Investment (+)</option>
+            <option value="expense">Expense / Kharch (-)</option>
+          </select>
+        </div>
+        <div>
+          <label>Amount (Rs)</label>
+          <input type="number" id="finAmount" placeholder="e.g. 5000" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Note / Description</label>
+        <input type="text" id="finNote" placeholder="e.g. Cart setup capital" />
+      </div>
+      <button class="btn-3d" onclick="addFinanceEntry()">+ Save Entry</button>
+      <div id="financeListContainer" style="margin-top: 14px;"></div>
+    </section>
+
+    <!-- ==========================================
+         9. BACKUP & RESTORE
+         ========================================== -->
+    <section id="backupTab" class="card-3d hidden">
+      <h2>💾 Backup & Restore Data</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">Apne phone mein poore app ka backup download karein ya purana backup file upload karke restore karein.</p>
+      <button class="btn-3d gold" style="margin-bottom: 14px;" onclick="downloadBackup()">⬇️ Download Full Backup (.json)</button>
+      
+      <div class="form-group">
+        <label>Restore from Backup File:</label>
+        <input type="file" accept=".json" onchange="restoreBackup(event)" />
+      </div>
+    </section>
+
+    <!-- ==========================================
+         10. SUPABASE CLOUD CONNECTION SETTINGS
+         ========================================== -->
+    <section id="settingsTab" class="card-3d hidden">
+      <h2>☁️ Connect Supabase Cloud</h2>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">Apne Supabase project ka <b>Project URL</b> aur <b>Anon Public Key</b> yahan dalein taaki data online cloud mein sync ho sake:</p>
+      
+      <div class="form-group">
+        <label>Supabase Project URL</label>
+        <input type="text" id="sbUrl" placeholder="https://xyzcompany.supabase.co" />
+      </div>
+      <div class="form-group">
+        <label>Supabase Anon Key</label>
+        <input type="text" id="sbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." />
+      </div>
+      <div class="form-group">
+        <label>Admin Display Name</label>
+        <input type="text" id="adminNameInput" value="Kul Prasad Acharya" />
+      </div>
+      <button class="btn-3d gold" onclick="saveSupabaseConfig()">💾 Save & Connect Cloud</button>
+    </section>
+
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="b-item active" id="b-dashboardTab" onclick="switchTab('dashboardTab')"><span>🏠</span>Home</button>
+    <button class="b-item" id="b-rationTab" onclick="switchTab('rationTab')"><span>📦</span>Ration</button>
+    <button class="b-item" id="b-recipeTab" onclick="switchTab('recipeTab')"><span>🍳</span>Recipe</button>
+    <button class="b-item" id="b-customerTab" onclick="switchTab('customerTab')"><span>🛒</span>Order</button>
+    <button class="b-item" id="b-messengerTab" onclick="switchTab('messengerTab')"><span>💬</span>Chat</button>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. CLOUD & LOCAL STORAGE ENGINE (SUPABASE + OFFLINE SYNC)
+    // =========================================================================
+    let supabaseClient = null;
+
+    function initSupabase() {
+      const url = localStorage.getItem('babita_sb_url');
+      const key = localStorage.getItem('babita_sb_key');
+      if (url && key && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(url, key);
+          document.getElementById('cloudStatusChip').textContent = '🟢 Supabase Cloud Connected';
+        } catch (e) {
+          console.error('Supabase init error:', e);
+        }
+      }
+    }
+
+    const Store = {
+      get: (k, def) => JSON.parse(localStorage.getItem('babita_' + k) || JSON.stringify(def)),
+      set: async (k, val) => {
+        localStorage.setItem('babita_' + k, JSON.stringify(val));
+        if (supabaseClient) {
+          try {
+            await supabaseClient.from('app_state').upsert({ key: k, data: val });
+          } catch (err) {
+            console.log('Cloud sync pending:', err.message);
+          }
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. ADMIN PHOTO & PROFILE UPLOAD
+    // =========================================================================
+    function handleAdminPhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const base64Img = e.target.result;
+        localStorage.setItem('babita_admin_photo', base64Img);
+        document.getElementById('adminProfileImg').src = base64Img;
+        alert('✅ Aapki Admin photo update ho gayi!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // 3. LIVE CLOCK & NAVIGATION
+    // =========================================================================
+    function updateClock() {
+      const now = new Date();
+      let h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      document.getElementById('liveClock').textContent = `🕒 ${h}:${m}:${s} ${ampm}`;
+      document.getElementById('liveDate').textContent = `📅 ${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function toggleDropdown(e) {
+      e.stopPropagation();
+      document.getElementById('mainDropdown').classList.toggle('show');
+    }
+    window.onclick = () => document.getElementById('mainDropdown').classList.remove('show');
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.container > section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+      document.getElementById('mainDropdown').classList.remove('show');
+
+      document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+      const topPill = document.getElementById('pill-' + tabId);
+      if (topPill) topPill.classList.add('active');
+
+      document.querySelectorAll('.b-item').forEach(b => b.classList.remove('active'));
+      const botBtn = document.getElementById('b-' + tabId);
+      if (botBtn) botBtn.classList.add('active');
+
+      if (tabId === 'dashboardTab') refreshDashboard();
+      if (tabId === 'membersTab') renderMembers();
+      if (tabId === 'rationTab') renderRation();
+      if (tabId === 'recipeTab') initRecipeTab();
+      if (tabId === 'customerTab') renderCustomerMenu();
+      if (tabId === 'cookTab') renderCookOrders();
+      if (tabId === 'messengerTab') initMessenger();
+      if (tabId === 'financeTab') renderFinance();
+    }
+
+    // =========================================================================
+    // 4. MEMBERS MANAGEMENT
+    // =========================================================================
+    function getDefaultMembers() {
+      return [
+        { id: 'm1', name: 'Kul Prasad Acharya', role: 'Admin', phone: '9800000001', photo: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120' },
+        { id: 'm2', name: 'Resam Acharya', role: 'Partner', phone: '9800000002', photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120' },
+        { id: 'm3', name: 'Pavitra Devi', role: 'Partner', phone: '9800000003', photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=120' }
+      ];
+    }
+
+    function addMemberWithPhoto() {
+      const name = document.getElementById('memName').value.trim();
+      const role = document.getElementById('memRole').value;
+      const phone = document.getElementById('memPhone').value.trim();
+      const fileInput = document.getElementById('memPhotoFile');
+
+      if (!name) { alert('Member ka naam likhein!'); return; }
+
+      const saveMemberData = (photoData) => {
+        const list = Store.get('members', getDefaultMembers());
+        list.push({ id: 'm_' + Date.now(), name, role, phone, photo: photoData });
+        Store.set('members', list);
+        document.getElementById('memName').value = '';
+        document.getElementById('memPhone').value = '';
+        fileInput.value = '';
+        renderMembers();
+        refreshDashboard();
+        alert('✅ Member photo ke saath save ho gaya!');
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => saveMemberData(e.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        saveMemberData('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120');
+      }
+    }
+
+    function deleteMember(id) {
+      if (!confirm('Is member ko delete karein?')) return;
+      const list = Store.get('members', getDefaultMembers()).filter(m => m.id !== id);
+      Store.set('members', list);
+      renderMembers();
+      refreshDashboard();
+    }
+
+    function renderMembers() {
+      const container = document.getElementById('membersListContainer');
+      const list = Store.get('members', getDefaultMembers());
+      container.innerHTML = '';
+      list.forEach(m => {
+        container.innerHTML += `
+          <div class="list-item">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="${m.photo}" style="width:44px; height:44px; border-radius:50%; object-fit:cover; border:2px solid var(--accent-gold);" />
+              <div>
+                <strong>${m.name}</strong><br/>
+                <span class="badge">${m.role}</span> <span style="font-size:0.75rem; color:var(--text-muted);">${m.phone || ''}</span>
+              </div>
+            </div>
+            <button class="btn-del" onclick="deleteMember('${m.id}')">✕</button>
+          </div>
+        `;
+      });
+    }
+
+    // =========================================================================
+    // 5. RATION STORE
+    // =========================================================================
+    function getDefaultRation() {
+      return [
+        { id: 'r1', name: 'Atta (Wheat Flour)', unit: 'kg', price: 42, stock: 10 },
+        { id: 'r2', name: 'Refined Oil', unit: 'ltr', price: 135, stock: 5 },
+        { id: 'r3', name: 'Paneer', unit: 'kg', price: 360, stock: 2 }
+      ];
+    }
+
+    function addRationItem() {
+      const name = document.getElementById('ratName').value.trim();
+      const unit = document.getElementById('ratUnit').value;
+      const price = parseFloat(document.getElementById('ratPrice').value);
+      const stock = parseFloat(document.getElementById('ratStock').value) || 0;
+
+      if (!name || isNaN(price)) { alert('Item ka naam aur rate sahi dalein!'); return; }
+
+      const list = Store.get('ration', getDefaultRation());
+      list.push({ id: 'r_' + Date.now(), name, unit, price, stock });
+      Store.set('ration', list);
+
+      document.getElementById('ratName').value = '';
+      document.getElementById('ratPrice').value = '';
+      renderRation();
+      refreshDashboard();
+      alert('✅ Ration Store mein item add ho gaya!');
+    }
+
+    function deleteRation(id) {
+      const list = Store.get('ration', getDefaultRation()).filter(r => r.id !== id);
+      Store.set('ration', list);
+      renderRation();
+      refreshDashboard();
+    }
+
+    function renderRation() {
+      const container = document.getElementById('rationListContainer');
+      const list = Store.get('ration', getDefaultRation());
+      container.innerHTML = '';
+      list.forEach(r => {
+        const val = (r.price * r.stock).toFixed(0);
+        container.innerHTML += `
+          <div class="list-item">
+            <div>
+              <strong>${r.name}</strong><br/>
+              <span class="badge">Rs ${r.price}/${r.unit}</span>
+              <span class="badge" style="background:#143e2e; color:var(--accent-gold);">Stock: ${r.stock} ${r.unit} (Rs ${val})</span>
+            </div>
+            <button class="btn-del" onclick="deleteRation('${r.id}')">✕</button>
+          </div>
+        `;
+      });
+    }
+
+    // =========================================================================
+    // 6. RECIPE MAKER
+    // =========================================================================
+    function initRecipeTab() {
+      const container = document.getElementById('ingContainer');
+      if (container.children.length === 0) addIngRow();
+      else {
+        document.querySelectorAll('.ing-select').forEach(sel => {
+          const oldVal = sel.value;
+          sel.innerHTML = buildIngOptions(oldVal);
+        });
+      }
+      calcRecipe();
+    }
+
+    function buildIngOptions(selected = '') {
+      const list = Store.get('ration', getDefaultRation());
+      let html = '<option value="">-- Select Ration Item --</option>';
+      list.forEach(r => {
+        const sel = r.id === selected ? 'selected' : '';
+        html += `<option value="${r.id}" data-price="${r.price}" ${sel}>${r.name} (Rs ${r.price}/${r.unit})</option>`;
+      });
+      return html;
+    }
+
+    function addIngRow() {
+      const div = document.createElement('div');
+      div.className = 'ing-row';
+      div.innerHTML = `
+        <select class="ing-select" onchange="calcRecipe()">${buildIngOptions()}</select>
+        <input type="number" class="ing-qty" placeholder="Qty" min="0" step="0.01" oninput="calcRecipe()" />
+        <span class="ing-cost" style="font-size:0.8rem; font-weight:700;">Rs 0</span>
+        <button class="btn-del" onclick="this.parentElement.remove(); calcRecipe();">✕</button>
+      `;
+      document.getElementById('ingContainer').appendChild(div);
+    }
+
+    function calcRecipe() {
+      let batchCost = 0;
+      document.querySelectorAll('#ingContainer .ing-row').forEach(row => {
+        const sel = row.querySelector('.ing-select');
+        const qty = parseFloat(row.querySelector('.ing-qty').value) || 0;
+        const price = parseFloat(sel.options[sel.selectedIndex]?.getAttribute('data-price')) || 0;
+        const cost = price * qty;
+        row.querySelector('.ing-cost').textContent = `Rs ${cost.toFixed(0)}`;
+        batchCost += cost;
+      });
+      const servings = parseFloat(document.getElementById('recServings').value) || 1;
+      const sell = parseFloat(document.getElementById('recSellPrice').value) || 0;
+      const costPerServe = batchCost / servings;
+      document.getElementById('recCostPerServe').textContent = costPerServe.toFixed(2);
+      document.getElementById('recProfitPerServe').textContent = (sell - costPerServe).toFixed(2);
+    }
+
+    function saveRecipe() {
+      const name = document.getElementById('recName').value.trim();
+      const sellPrice = parseFloat(document.getElementById('recSellPrice').value) || 0;
+      const costPerServe = parseFloat(document.getElementById('recCostPerServe').textContent) || 0;
+      if (!name) { alert('Dish ka naam likhein!'); return; }
+
+      const recipes = Store.get('recipes', [
+        { id: 'rec1', name: 'Special Veg Thali', sellPrice: 90, costPerServe: 42 },
+        { id: 'rec2', name: 'Aloo Paratha Plate', sellPrice: 50, costPerServe: 20 }
+      ]);
+      recipes.push({ id: 'rec_' + Date.now(), name, sellPrice, costPerServe });
+      Store.set('recipes', recipes);
+      document.getElementById('recName').value = '';
+      alert('✅ Recipe save ho gayi aur Customer Menu mein live ho gayi!');
+    }
+
+    // =========================================================================
+    // 7. CUSTOMER & COOK QUEUE
+    // =========================================================================
+    function renderCustomerMenu() {
+      const container = document.getElementById('customerMenuContainer');
+      const recipes = Store.get('recipes', [
+        { id: 'rec1', name: 'Special Veg Thali', sellPrice: 90, costPerServe: 42 },
+        { id: 'rec2', name: 'Aloo Paratha Plate', sellPrice: 50, costPerServe: 20 }
+      ]);
+      container.innerHTML = '';
+      recipes.forEach(r => {
+        container.innerHTML += `
+          <div class="list-item">
+            <div>
+              <strong>${r.name}</strong><br/>
+              <span class="badge">Price: Rs ${r.sellPrice}</span>
+            </div>
+            <button class="btn-3d gold" style="width:auto; padding:8px 14px; font-size:0.82rem;" onclick="placeOrder('${r.name}', ${r.sellPrice})">Order Now</button>
+          </div>
+        `;
+      });
+    }
+
+    function placeOrder(dishName, price) {
+      const cust = document.getElementById('custOrderName').value.trim() || 'Walk-in Customer';
+      const orders = Store.get('orders', []);
+      orders.push({
+        id: 'ORD-' + Math.floor(100 + Math.random() * 900),
+        customer: cust,
+        dish: dishName,
+        price: price,
+        status: 'Preparing',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      Store.set('orders', orders);
+      refreshDashboard();
+      alert(`✅ Order (${dishName}) place ho gaya! Cook aur Admin dashboard par live dikh raha hai.`);
+    }
+
+    function renderCookOrders() {
+      const container = document.getElementById('cookOrdersContainer');
+      const orders = Store.get('orders', []);
+      container.innerHTML = orders.length ? '' : '<p style="color:var(--text-muted);">Abhi koi pending order nahi hai.</p>';
+      orders.forEach(o => {
+        container.innerHTML += `
+          <div class="list-item" style="border-left: 4px solid var(--accent-gold);">
+            <div>
+              <strong>${o.id} • ${o.dish}</strong> (Rs ${o.price})<br/>
+              <span style="font-size:0.78rem; color:var(--text-muted);">Customer: ${o.customer} • ${o.time}</span><br/>
+              <span class="badge">${o.status}</span>
+            </div>
+            ${o.status !== 'Served' ? `<button class="btn-3d" style="width:auto; padding:6px 10px; font-size:0.78rem;" onclick="completeOrder('${o.id}')">Mark Served ✓</button>` : '✅'}
+          </div>
+        `;
+      });
+    }
+
+    function completeOrder(id) {
+      const orders = Store.get('orders', []).map(o => o.id === id ? { ...o, status: 'Served' } : o);
+      Store.set('orders', orders);
+      renderCookOrders();
+      refreshDashboard();
+    }
+
+    // =========================================================================
+    // 8. MEMBER MESSENGER
+    // =========================================================================
+    let activeChatMemberId = 'm1';
+
+    function initMessenger() {
+      const strip = document.getElementById('messengerStrip');
+      const members = Store.get('members', getDefaultMembers());
+      if (!members.find(m => m.id === activeChatMemberId) && members.length) {
+        activeChatMemberId = members[0].id;
+      }
+      strip.innerHTML = '';
+      members.forEach(m => {
+        strip.innerHTML += `
+          <div class="m-card ${m.id === activeChatMemberId ? 'active' : ''}" onclick="selectChatMember('${m.id}')">
+            <img src="${m.photo}" />
+            <p>${m.name.split(' ')[0]}</p>
+          </div>
+        `;
+      });
+      renderChatWindow();
+    }
+
+    function selectChatMember(id) {
+      activeChatMemberId = id;
+      initMessenger();
+    }
+
+    function renderChatWindow() {
+      const members = Store.get('members', getDefaultMembers());
+      const member = members.find(m => m.id === activeChatMemberId);
+      if (!member) return;
+      document.getElementById('chatHeaderName').textContent = `💬 ${member.name} (${member.role})`;
+
+      const allChats = Store.get('chats', {});
+      const msgs = allChats[activeChatMemberId] || [
+        { text: `Namaste ${member.name}! Aapka message yahan dikhega.`, type: 'in', time: '10:00 AM' }
+      ];
+
+      const body = document.getElementById('waChatBody');
+      body.innerHTML = '';
+      msgs.forEach(msg => {
+        body.innerHTML += `
+          <div class="msg-bubble ${msg.type}">
+            <div>${msg.text}</div>
+            <div class="msg-time">${msg.time}</div>
+          </div>
+        `;
+      });
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('waMsgInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const allChats = Store.get('chats', {});
+      if (!allChats[activeChatMemberId]) allChats[activeChatMemberId] = [];
+      allChats[activeChatMemberId].push({
+        text,
+        type: 'out',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      Store.set('chats', allChats);
+      input.value = '';
+      renderChatWindow();
+    }
+
+    function clearCurrentChat() {
+      const allChats = Store.get('chats', {});
+      allChats[activeChatMemberId] = [];
+      Store.set('chats', allChats);
+      renderChatWindow();
+    }
+
+    // =========================================================================
+    // 9. FINANCE, DASHBOARD, BACKUP & SUPABASE
+    // =========================================================================
+    function addFinanceEntry() {
+      const type = document.getElementById('finType').value;
+      const amount = parseFloat(document.getElementById('finAmount').value);
+      const note = document.getElementById('finNote').value.trim() || 'Entry';
+      if (isNaN(amount) || amount <= 0) { alert('Sahi amount dalein!'); return; }
+
+      const list = Store.get('finance', []);
+      list.push({ id: 'f_' + Date.now(), type, amount, note, date: new Date().toLocaleDateString() });
+      Store.set('finance', list);
+      document.getElementById('finAmount').value = '';
+      document.getElementById('finNote').value = '';
+      renderFinance();
+      refreshDashboard();
+    }
+
+    function renderFinance() {
+      const container = document.getElementById('financeListContainer');
+      const list = Store.get('finance', []);
+      container.innerHTML = '';
+      list.forEach(f => {
+        const sign = f.type === 'capital' ? '+' : '-';
+        container.innerHTML += `
+          <div class="list-item">
+            <div><strong>${f.note}</strong><br/><span class="badge">${f.date}</span></div>
+            <strong style="color:${f.type === 'capital' ? '#4ade80' : 'var(--danger)'};">${sign} Rs ${f.amount}</strong>
+          </div>
+        `;
+      });
+    }
+
+    function refreshDashboard() {
+      const members = Store.get('members', getDefaultMembers());
+      const ration = Store.get('ration', getDefaultRation());
+      const orders = Store.get('orders', []);
+      const finance = Store.get('finance', []);
+
+      const stockVal = ration.reduce((sum, r) => sum + (r.price * r.stock), 0);
+      const salesTotal = orders.reduce((sum, o) => sum + o.price, 0);
+      const capitalTotal = finance.reduce((sum, f) => f.type === 'capital' ? sum + f.amount : sum - f.amount, 0);
+
+      document.getElementById('dashMembers').textContent = members.length;
+      document.getElementById('dashRationCount').textContent = ration.length;
+      document.getElementById('dashStockValue').textContent = 'Rs ' + stockVal.toFixed(0);
+      document.getElementById('dashOrders').textContent = orders.length;
+      document.getElementById('dashSales').textContent = 'Rs ' + salesTotal.toFixed(0);
+      document.getElementById('dashCapital').textContent = 'Rs ' + capitalTotal.toFixed(0);
+    }
+
+    function downloadBackup() {
+      const backupObj = {
+        members: Store.get('members', getDefaultMembers()),
+        ration: Store.get('ration', getDefaultRation()),
+        recipes: Store.get('recipes', []),
+        orders: Store.get('orders', []),
+        chats: Store.get('chats', {}),
+        finance: Store.get('finance', [])
+      };
+      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Babita_FoodCart_Dark3D_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function restoreBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.members) Store.set('members', data.members);
+          if (data.ration) Store.set('ration', data.ration);
+          if (data.recipes) Store.set('recipes', data.recipes);
+          if (data.orders) Store.set('orders', data.orders);
+          if (data.chats) Store.set('chats', data.chats);
+          if (data.finance) Store.set('finance', data.finance);
+          refreshDashboard();
+          alert('✅ Backup successfully restore ho gaya!');
+        } catch (err) {
+          alert('❌ Galat backup file hai!');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function saveSupabaseConfig() {
+      const url = document.getElementById('sbUrl').value.trim();
+      const key = document.getElementById('sbKey').value.trim();
+      const adminName = document.getElementById('adminNameInput').value.trim();
+
+      if (adminName) {
+        localStorage.setItem('babita_admin_name', adminName);
+        document.getElementById('adminHeaderName').textContent = `ADMIN: ${adminName} ● Online`;
+      }
+      if (url && key) {
+        localStorage.setItem('babita_sb_url', url);
+        localStorage.setItem('babita_sb_key', key);
+        initSupabase();
+        alert('✅ Supabase Cloud details save ho gayi!');
+      } else {
+        alert('✅ Admin profile updated!');
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.onload = () => {
+      const savedPhoto = localStorage.getItem('babita_admin_photo');
+      if (savedPhoto) document.getElementById('adminProfileImg').src = savedPhoto;
+
+      const savedAdmin = localStorage.getItem('babita_admin_name');
+      if (savedAdmin) {
+        document.getElementById('adminHeaderName').textContent = `ADMIN: ${savedAdmin} ● Online`;
+        document.getElementById('adminNameInput').value = savedAdmin;
+      }
+
+      document.getElementById('sbUrl').value = localStorage.getItem('babita_sb_url') || '';
+      document.getElementById('sbKey').value = localStorage.getItem('babita_sb_key') || '';
+
+      initSupabase();
+      refreshDashboard();
+    };
+  </script>
+</body>
+</html>
