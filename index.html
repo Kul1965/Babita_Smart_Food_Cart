@@ -318,8 +318,8 @@
           <div class="op-card-left"><span class="label">Stock Value</span><strong class="val" id="dashStockValue">Rs 0</strong></div>
           <div class="op-card-icon">💎</div>
         </div>
-        <div class="op-card" onclick="switchTab('cookTab')">
-          <div class="op-card-left"><span class="label">Today's Orders</span><strong class="val" id="dashOrders">0</strong></div>
+        <div class="op-card" onclick="switchTab('adminOrdersTab')">
+          <div class="op-card-left"><span class="label">Customer Orders</span><strong class="val" id="dashOrders">0</strong></div>
           <div class="op-card-icon">🍽️</div>
         </div>
         <div class="op-card" onclick="switchTab('financeTab')">
@@ -1159,11 +1159,17 @@
     function renderAdminOrders() {
       const box=document.getElementById('adminOrdersContainer'); if(!box)return;
       const orders=Store.get('orders',[]).slice().reverse(); box.innerHTML='';
-      if(!orders.length){box.innerHTML='<p class="list-item">Abhi koi order nahi hai.</p>';return;}
+      if(!orders.length){const empty=document.createElement('div');empty.className='admin-order-card';empty.innerHTML='<h3>📭 Abhi koi customer order nahi hai</h3><p>Jab customer order confirm karega, uski details yahin dikhengi.</p>';box.appendChild(empty);return;}
       orders.forEach(o=>{
-        const card=document.createElement('article'); card.className='admin-order-card';
-        card.innerHTML='<h3>🧾 '+o.id+' · '+o.dish+'</h3><p><strong>Customer:</strong> '+(o.customer||'Customer')+'</p><p><strong>Phone:</strong> '+(o.phone||'Not provided')+'</p><p><strong>Amount:</strong> Rs '+(o.price||0)+' · <span class="badge">'+(o.status||'New')+'</span></p><p><strong>Order time:</strong> '+(o.time||'')+'</p><div class="order-address"><strong>📦 Delivery address</strong><p>'+(o.address||'Address not provided')+'</p>'+(o.landmark?'<p><strong>Landmark:</strong> '+o.landmark+'</p>':'')+'</div>';
-        if(o.location){const link=document.createElement('a');link.href='https://www.google.com/maps?q='+encodeURIComponent(o.location.latitude+','+o.location.longitude);link.target='_blank';link.rel='noopener';link.textContent='Open location in Maps';link.style.cssText='display:inline-block;color:var(--mint-glow);margin-top:10px;font-weight:700';card.appendChild(link);}
+        const card=document.createElement('article');card.className='admin-order-card';
+        const title=document.createElement('h3');title.textContent='🧾 '+(o.id||'Order')+' · '+(o.status||'New');card.appendChild(title);
+        const customer=document.createElement('p');customer.textContent='Customer: '+(o.customer||'Customer');card.appendChild(customer);
+        const phone=document.createElement('p');phone.appendChild(document.createTextNode('Phone: '));if(o.phone){const tel=document.createElement('a');tel.href='tel:'+o.phone;tel.textContent=o.phone;tel.style.color='var(--mint-glow)';phone.appendChild(tel);}else phone.appendChild(document.createTextNode('Not provided'));card.appendChild(phone);
+        const items=document.createElement('div');items.className='order-address';const itemsTitle=document.createElement('strong');itemsTitle.textContent='🍽️ Order items';items.appendChild(itemsTitle);
+        const itemList=document.createElement('ul');itemList.style.cssText='padding-left:20px;margin:8px 0';if(Array.isArray(o.items)&&o.items.length){o.items.forEach(it=>{const li=document.createElement('li');li.textContent=(it.name||'Item')+' × '+(it.qty||1)+' — Rs '+((Number(it.price)||0)*(Number(it.qty)||1));itemList.appendChild(li);});}else{const li=document.createElement('li');li.textContent=o.dish||'Order details unavailable';itemList.appendChild(li);}items.appendChild(itemList);
+        const amount=document.createElement('p');amount.style.cssText='font-weight:800;color:var(--accent-gold);margin-top:8px';amount.textContent='Total: Rs '+(o.price||0)+' · Time: '+(o.time||'');items.appendChild(amount);card.appendChild(items);
+        const address=document.createElement('div');address.className='order-address';address.style.marginTop='10px';const addressTitle=document.createElement('strong');addressTitle.textContent='📦 Delivery address';address.appendChild(addressTitle);const addr=document.createElement('p');addr.textContent=o.address||'Address not provided';address.appendChild(addr);if(o.landmark){const lm=document.createElement('p');lm.textContent='Landmark: '+o.landmark;address.appendChild(lm);}card.appendChild(address);
+        if(o.location){const link=document.createElement('a');link.href='https://www.google.com/maps?q='+encodeURIComponent(o.location.latitude+','+o.location.longitude);link.target='_blank';link.rel='noopener';link.textContent='📍 Open delivery location in Maps';link.style.cssText='display:inline-block;color:var(--mint-glow);margin-top:10px;font-weight:700';card.appendChild(link);}
         box.appendChild(card);
       });
     }
