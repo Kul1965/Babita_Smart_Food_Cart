@@ -66,7 +66,7 @@
     .chip.gold { background: rgba(244,180,26,0.15); color: var(--accent-gold); cursor: pointer; border-color: rgba(244,180,26,0.4); }
 
     /* NAVIGATION STRIP & DROPDOWN */
-    .top-nav-strip { background: #062620; padding: 8px 12px; display: flex; align-items: center; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--border-dark); position: sticky; top: 0; z-index: 40; scrollbar-width: none; }
+    .top-nav-strip { background: #062620; padding: 8px 12px; display: flex; align-items: center; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--border-dark); position: relative; top: auto; z-index: 40; scrollbar-width: none; }
     .top-nav-strip::-webkit-scrollbar { display: none; }
     .nav-pill { background: #0a362e; color: var(--text-light); border: 1.5px solid var(--border-dark); padding: 6px 12px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
     .nav-pill.active { background: var(--accent-gold); color: #061810; border-color: var(--accent-gold); box-shadow: 0 4px 12px rgba(244,180,26,0.4); }
@@ -78,6 +78,14 @@
 
     /* CONTAINER & CARDS */
     .container { max-width: 700px; margin: 14px auto; padding: 0 14px; }
+    /* Customer menu uses the available screen width; other admin pages keep their existing width. */
+    .container:has(#customerTab.active) { max-width: 1500px; width: 100%; padding-left: clamp(10px, 2vw, 28px); padding-right: clamp(10px, 2vw, 28px); }
+    #customerTab .menu-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: clamp(12px, 1.5vw, 22px); }
+    #customerTab .menu-card { min-width: 0; }
+    #customerTab .menu-card img { height: clamp(150px, 18vw, 230px) !important; }
+    @media (max-width: 599px) { #customerTab .menu-grid { grid-template-columns: 1fr; } }
+    @media (min-width: 600px) and (max-width: 899px) { #customerTab .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 900px) { #customerTab .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .section { display: none; animation: fadeIn 0.25s ease; }
     .section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
