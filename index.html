@@ -297,8 +297,9 @@
     <section id="userMgmtTab" class="card-3d hidden">
       <h2>🔑 Create User & Password</h2>
       <div class="form-group"><label>Full Name</label><input type="text" id="newLoginName" placeholder="Rahul Kumar" /></div>
+      <div class="form-group" id="customerMemberPicker" style="display:none"><label>Choose Member (Customer)</label><select id="newLoginMember" onchange="fillLoginNameFromMember()"><option value="">-- Member select karein --</option></select></div>
       <div class="row-2 form-group">
-        <div><label>Role</label><select id="newLoginRole"><option value="admin">Admin</option><option value="cook">Cook</option><option value="customer">Customer</option></select></div>
+        <div><label>Role</label><select id="newLoginRole" onchange="handleNewLoginRoleChange()"><option value="admin">Admin</option><option value="cook">Cook</option><option value="customer">Customer</option></select></div>
         <div><label>Username</label><input type="text" id="newLoginUser" placeholder="rahul123" /></div>
       </div>
       <div class="form-group"><label>Password</label><input type="text" id="newLoginPass" placeholder="secret99" /></div>
@@ -537,9 +538,41 @@
       ];
     }
 
-    async function createNewUserAccount() {
-      const name = document.getElementById('newLoginName').value.trim();
+    function handleNewLoginRoleChange() {
       const role = document.getElementById('newLoginRole').value;
+      const picker = document.getElementById('customerMemberPicker');
+      const nameInput = document.getElementById('newLoginName');
+      if (role === 'customer') {
+        picker.style.display = '';
+        nameInput.readOnly = true;
+        const select = document.getElementById('newLoginMember');
+        const members = Store.get('members', getDefaultMembers());
+        const previous = select.value;
+        select.innerHTML = '<option value="">-- Member select karein --</option>';
+        members.forEach(m => {
+          const option = document.createElement('option');
+          option.value = m.id;
+          option.textContent = m.name;
+          select.appendChild(option);
+        });
+        if (members.some(m => m.id === previous)) select.value = previous;
+        fillLoginNameFromMember();
+      } else {
+        picker.style.display = 'none';
+        nameInput.readOnly = false;
+      }
+    }
+
+    function fillLoginNameFromMember() {
+      const select = document.getElementById('newLoginMember');
+      const member = Store.get('members', getDefaultMembers()).find(m => m.id === select.value);
+      document.getElementById('newLoginName').value = member ? member.name : '';
+    }
+
+    async function createNewUserAccount() {
+      const role = document.getElementById('newLoginRole').value;
+      const selectedMember = role === 'customer' ? Store.get('members', getDefaultMembers()).find(m => m.id === document.getElementById('newLoginMember').value) : null;
+      const name = (selectedMember ? selectedMember.name : document.getElementById('newLoginName').value).trim();
       const user = document.getElementById('newLoginUser').value.trim().toLowerCase();
       const pass = document.getElementById('newLoginPass').value.trim();
 
@@ -560,6 +593,9 @@
       }
 
       document.getElementById('newLoginName').value = '';
+      if (document.getElementById('newLoginMember')) document.getElementById('newLoginMember').value = '';
+      document.getElementById('newLoginRole').value = 'admin';
+      handleNewLoginRoleChange();
       document.getElementById('newLoginUser').value = '';
       document.getElementById('newLoginPass').value = '';
       renderAccountsList();
