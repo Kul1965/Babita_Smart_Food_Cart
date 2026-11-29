@@ -122,8 +122,12 @@
     .badge { display: inline-block; background: var(--card-dark); color: var(--accent-gold); padding: 3px 8px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; border: 1px solid var(--border-dark); }
 
     /* MENU GRID */
-    .menu-grid { display: grid; grid-template-columns: repeat(1, 1fr); gap: 14px; }
-    @media(min-width: 550px) { .menu-grid { grid-template-columns: repeat(2, 1fr); } }
+    .menu-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; align-items: stretch; }
+    @media(min-width: 600px) { .menu-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    @media(min-width: 1000px) { .menu-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+    .menu-card { min-width:0; overflow:hidden; }
+    .menu-card h3, .menu-card p { overflow-wrap:anywhere; }
+    .menu-card img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; }
     .menu-card { background: linear-gradient(145deg, #0d3f36, #062620); border-radius: 15px; padding: 14px; border: 1px solid rgba(52,211,153,0.3); box-shadow: var(--shadow-3d); display: flex; flex-direction: column; justify-content: space-between; }
 
     /* MESSENGER & CHAT STORIES */
@@ -371,7 +375,7 @@
       <div id="customerProfileCard" style="margin-bottom:14px;"></div><h2>🛒 Fresh Menu & Order</h2>
       <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">Apne manpasand khane ka order yahan se place karein (Automatic stock deduction):</p>
       <div class="form-group"><label>Aapka Naam / Table No.</label><input type="text" id="custOrderName" placeholder="Naam likhein" /></div>
-      <div id="customerMenuContainer"></div>
+      <div id="customerMenuContainer" class="menu-grid"></div>
     </section>
 
     <!-- 6. COOK DASHBOARD -->
@@ -1063,7 +1067,7 @@
       const c=document.getElementById('customerMenuContainer'), recipes=Store.get('recipes',[{id:'rec1',name:'Special Veg Thali',sellPrice:90,ingredients:[]}]);
       const name=localStorage.getItem('babita_logged_user')||'', members=Store.get('members',getDefaultMembers()), member=members.find(m=>String(m.name).toLowerCase()===name.toLowerCase());
       const p=document.getElementById('customerProfileCard'); if(p) p.innerHTML='<div class="list-item" style="justify-content:flex-start;"><img src="'+(member?.photo||member?.image||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120')+'" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-gold)"><strong>'+name+'</strong></div>';
-      c.innerHTML=''; recipes.forEach(r=>{const card=document.createElement('div');card.className='menu-card';card.style.cssText='margin-bottom:14px;gap:10px;';card.innerHTML='<img src="'+(r.photo||'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700')+'" style="width:100%;height:190px;object-fit:cover;border-radius:12px"><h3 style="color:var(--accent-gold)">'+r.name+'</h3><span class="badge">Rs '+r.sellPrice+'</span><p>'+ (r.description||'Freshly prepared with care.')+'</p>'+(r.praise?'<p style="color:var(--mint-glow)">⭐ '+r.praise+'</p>':'')+(r.prepTime?'<p>⏱ '+r.prepTime+'</p>':'')+'<button class="btn-3d gold" onclick="placeOrder('+JSON.stringify(r.name)+','+(Number(r.sellPrice)||0)+','+JSON.stringify(r.id)+')">Order now →</button>';c.appendChild(card);});
+      c.innerHTML=''; recipes.forEach(r=>{const card=document.createElement('div');card.className='menu-card';card.style.cssText='gap:10px;height:100%;';card.innerHTML='<img src="'+(r.photo||'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700')+'" style="width:100%;height:190px;object-fit:cover;border-radius:12px"><h3 style="color:var(--accent-gold)">'+r.name+'</h3><span class="badge">Rs '+r.sellPrice+'</span><p>'+ (r.description||'Freshly prepared with care.')+'</p>'+(r.praise?'<p style="color:var(--mint-glow)">⭐ '+r.praise+'</p>':'')+(r.prepTime?'<p>⏱ '+r.prepTime+'</p>':'')+'<button class="btn-3d gold" onclick="placeOrder('+JSON.stringify(r.name)+','+(Number(r.sellPrice)||0)+','+JSON.stringify(r.id)+')">Order now →</button>';c.appendChild(card);});
     }
 
     function placeOrder(dish, price, recId) {
