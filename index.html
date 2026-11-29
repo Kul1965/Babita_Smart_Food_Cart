@@ -146,6 +146,14 @@
     .admin-order-card h3 { color:var(--accent-gold); margin-bottom:8px; }
     .admin-order-card p { margin:6px 0; color:var(--text-light); font-size:.88rem; }
     .admin-order-card .order-address { background:rgba(0,0,0,.2); border-radius:10px; padding:10px; color:var(--mint-soft); }
+    .order-address-form { background:linear-gradient(145deg,#0d473b,#062620); border:1px solid rgba(52,211,153,.35); border-radius:18px; padding:16px; margin:14px 0 20px; box-shadow:var(--shadow-3d); }
+    .order-address-form h3 { color:var(--accent-gold); margin-bottom:12px; }
+    .location-status { color:var(--text-muted); font-size:.76rem; margin-top:8px; }
+    .admin-orders-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:14px; }
+    .admin-order-card { background:linear-gradient(145deg,#0d473b,#062620); border:1px solid rgba(52,211,153,.35); border-left:4px solid var(--accent-gold); border-radius:16px; padding:16px; box-shadow:var(--shadow-3d); overflow-wrap:anywhere; }
+    .admin-order-card h3 { color:var(--accent-gold); margin-bottom:8px; }
+    .admin-order-card p { margin:6px 0; color:var(--text-light); font-size:.88rem; }
+    .admin-order-card .order-address { background:rgba(0,0,0,.2); border-radius:10px; padding:10px; color:var(--mint-soft); }
     /* MESSENGER & CHAT STORIES */
     .member-strip { display:flex; gap:12px; overflow-x:auto; padding:8px 2px 14px; margin-bottom:10px; scrollbar-width:none; }
     .m-card { flex:0 0 auto; text-align:center; cursor:pointer; padding:6px 8px; border-radius:14px; background:transparent; border:2px solid transparent; }
@@ -254,7 +262,7 @@
     <div class="dd-item" onclick="switchTab('recipeTab')"><i class="fa-solid fa-book-open-reader"></i> Recipe & Costing</div>
     <div class="dd-item" onclick="switchTab('customerTab')"><i class="fa-solid fa-cart-shopping"></i> Customer Menu</div>
     <div class="dd-item" onclick="switchTab('cookTab')"><i class="fa-solid fa-fire-burner"></i> Kitchen Queue</div>
-    <div class="dd-item" onclick="switchTab('adminOrdersTab')"><i class="fa-solid fa-truck-fast"></i> Admin Orders & Delivery</div>
+    <div class="dd-item" id="adminOrdersMenu" onclick="switchTab('adminOrdersTab')"><i class="fa-solid fa-truck-fast"></i> Admin Orders & Delivery</div>
     <div class="dd-item" onclick="switchTab('messengerTab')"><i class="fa-brands fa-whatsapp"></i> Messenger Chat</div>
     <div class="dd-item" onclick="switchTab('financeTab')"><i class="fa-solid fa-coins"></i> Capital & Ledger</div>
     <div class="dd-item" onclick="switchTab('backupTab')"><i class="fa-solid fa-database"></i> Backup & Restore</div>
@@ -719,6 +727,8 @@
       const topNav = document.getElementById('topNavStrip');
       const bottomNav = document.getElementById('bottomNav');
       const menuUserMgmt = document.getElementById('menuUserMgmt');
+      const adminOrdersMenu = document.getElementById('adminOrdersMenu');
+      if (adminOrdersMenu) adminOrdersMenu.style.display = role === 'admin' ? '' : 'none';
 
       if (role === 'customer') {
         if (menuUserMgmt) menuUserMgmt.style.display = 'none';
@@ -824,6 +834,7 @@
       if (tabId === 'recipeTab') initRecipeTab();
       if (tabId === 'customerTab') renderCustomerMenu();
       if (tabId === 'cookTab') renderCookOrders();
+      if (tabId === 'adminOrdersTab') renderAdminOrders();
       if (tabId === 'messengerTab') initMessenger();
       if (tabId === 'financeTab') renderFinance();
     }
@@ -1131,6 +1142,18 @@
       Store.set('orders', orders);
       customerGeo = null;
       alert(`✅ Order placed for ${dish}! Admin ko delivery details ke saath order dikh jayega.`);
+    }
+
+    function renderAdminOrders() {
+      const box=document.getElementById('adminOrdersContainer'); if(!box)return;
+      const orders=Store.get('orders',[]).slice().reverse(); box.innerHTML='';
+      if(!orders.length){box.innerHTML='<p class="list-item">Abhi koi order nahi hai.</p>';return;}
+      orders.forEach(o=>{
+        const card=document.createElement('article'); card.className='admin-order-card';
+        card.innerHTML='<h3>🧾 '+o.id+' · '+o.dish+'</h3><p><strong>Customer:</strong> '+(o.customer||'Customer')+'</p><p><strong>Phone:</strong> '+(o.phone||'Not provided')+'</p><p><strong>Amount:</strong> Rs '+(o.price||0)+' · <span class="badge">'+(o.status||'New')+'</span></p><p><strong>Order time:</strong> '+(o.time||'')+'</p><div class="order-address"><strong>📦 Delivery address</strong><p>'+(o.address||'Address not provided')+'</p>'+(o.landmark?'<p><strong>Landmark:</strong> '+o.landmark+'</p>':'')+'</div>';
+        if(o.location){const link=document.createElement('a');link.href='https://www.google.com/maps?q='+encodeURIComponent(o.location.latitude+','+o.location.longitude);link.target='_blank';link.rel='noopener';link.textContent='Open location in Maps';link.style.cssText='display:inline-block;color:var(--mint-glow);margin-top:10px;font-weight:700';card.appendChild(link);}
+        box.appendChild(card);
+      });
     }
 
     function renderCookOrders() {
