@@ -726,7 +726,7 @@
       return [{ id: 'm1', name: 'Kul Prasad Acharya', role: 'Admin', phone: '9800000001', photo: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120' }];
     }
 
-    function saveMemberData() {
+    async function saveMemberData() {
       const editId = document.getElementById('editMemId').value;
       const name = document.getElementById('memName').value.trim();
       const role = document.getElementById('memRole').value;
@@ -736,7 +736,36 @@
 
       const list = Store.get('members', getDefaultMembers());
 
-      const processSave = (photoData) => {
+      const compressMemberPhoto = (file) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Photo file read nahi ho paayi.'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Photo image open nahi ho paayi.'));
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxSide = 256;
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            if (!ctx) { reject(new Error('Photo compression supported nahi hai.')); return; }
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.5));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      try {
+        let photoData = null;
+        if (fileInput.files && fileInput.files[0]) {
+          const file = fileInput.files[0];
+          if (!file.type.startsWith('image/')) { alert('❌ Please select an image file.'); return; }
+          photoData = await compressMemberPhoto(file);
+        }
+
         if (editId) {
           const idx = list.findIndex(m => m.id === editId);
           if (idx !== -1) {
@@ -745,25 +774,25 @@
             list[idx].phone = phone;
             if (photoData) list[idx].photo = photoData;
           }
-          document.getElementById('editMemId').value = '';
         } else {
           list.push({ id: 'm_' + Date.now(), name, role, phone, photo: photoData || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120' });
         }
-        Store.set('members', list);
+
+        const saved = await Store.set('members', list);
+        if (saved !== true) {
+          const detail = typeof saved === 'string' ? saved : 'Supabase connection unavailable';
+          alert('❌ Member cloud save failed: ' + detail + '. Member/photo browser mein reh sakte hain, lekin Supabase save confirm nahi hua.');
+          return;
+        }
+
+        document.getElementById('editMemId').value = '';
         document.getElementById('memName').value = '';
         document.getElementById('memPhone').value = '';
         fileInput.value = '';
         renderMembers();
-        alert('✅ Member saved successfully!');
-      };
-
-      if (fileInput.files && fileInput.files[0]) {
-        const r = new FileReader();
-        r.onload = (e) => processSave(e.target.result);
-        r.readAsDataURL(fileInput.files[0]);
-      } else {
-        const existing = list.find(m => m.id === editId);
-        processSave(existing ? existing.photo : null);
+        alert('✅ Member and photo saved to Supabase!');
+      } catch (err) {
+        alert('❌ Member/photo save failed: ' + (err?.message || String(err)));
       }
     }
 
