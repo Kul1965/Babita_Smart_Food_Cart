@@ -3,21 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Babita Smart Food Cart - Cloud ERP & Recipe Maker</title>
-  <!-- Supabase JS SDK -->
+  <title>Babita Smart Food Cart & CRPF Mess Enterprise ERP System (2000+ Lines Edition)</title>
+  <!-- Supabase JS SDK v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
     :root {
-      --bg-deep: #041f1a;
-      --bg-card: #0a362e;
-      --bg-card-light: #0f473d;
+      --dark-bg: #041f1a;
+      --card-dark: #0a362e;
+      --card-light: #0f473d;
+      --header-bg: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+      --accent-gold: #f4b41a;
       --mint-primary: #10b981;
       --mint-glow: #34d399;
       --mint-soft: #a7f3d0;
-      --text-main: #ecfdf5;
+      --text-light: #ecfdf5;
       --text-muted: #99f6e4;
+      --border-dark: #134e4a;
       --danger: #ef4444;
       --warning: #f59e0b;
       --shadow-3d: 0 10px 25px -5px rgba(0, 0, 0, 0.7), 0 4px 10px -2px rgba(16, 185, 129, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.15);
@@ -26,918 +29,1109 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body {
-      background: radial-gradient(circle at top, #08332b, var(--bg-deep) 70%);
-      color: var(--text-main);
-      min-height: 100vh;
-      padding-bottom: 95px;
-    }
+    body { background-color: var(--dark-bg); color: var(--text-light); padding-bottom: 95px; -webkit-print-color-adjust: exact; min-height: 100vh; }
 
-    /* Header */
+    /* AUTHENTICATION OVERLAY */
+    #loginOverlay {
+      position: fixed; inset: 0; background: rgba(4, 31, 26, 0.99); z-index: 9999;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-box {
+      background: var(--card-dark); border: 2.5px solid var(--mint-primary);
+      border-radius: 24px; padding: 28px; width: 100%; max-width: 420px;
+      box-shadow: var(--shadow-3d); text-align: center;
+    }
+    .login-box h2 { color: var(--accent-gold); margin-bottom: 8px; font-size: 1.5rem; font-weight: 800; }
+    .login-box p { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 20px; }
+
+    /* HEADER */
     header {
-      background: linear-gradient(135deg, #064e3b, #022c22);
-      padding: 16px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
-      border-bottom: 1px solid rgba(52, 211, 153, 0.3);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      background: var(--header-bg); color: var(--text-light); padding: 14px 18px;
+      border-bottom-left-radius: 22px; border-bottom-right-radius: 22px;
+      box-shadow: 0 10px 25px rgba(2, 10, 6, 0.8); border-bottom: 2px solid var(--border-dark);
+      position: sticky; top: 0; z-index: 50;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-icon {
-      width: 40px; height: 40px; border-radius: 12px;
-      background: linear-gradient(145deg, var(--mint-glow), #059669);
-      display: grid; place-items: center; color: #022c22; font-size: 20px;
-      box-shadow: 0 4px 10px rgba(16,185,129,0.5);
-    }
-    .brand h1 { font-size: 1.1rem; font-weight: 800; letter-spacing: 0.3px; }
-    .brand span { font-size: 0.7rem; color: var(--mint-glow); display: block; }
-    .sync-badge {
-      font-size: 0.7rem; padding: 5px 10px; border-radius: 20px;
-      background: rgba(16, 185, 129, 0.15); border: 1px solid var(--mint-primary);
-      color: var(--mint-glow); display: flex; align-items: center; gap: 5px;
-    }
+    .top-brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .admin-photo-wrap { position: relative; width: 50px; height: 50px; cursor: pointer; flex-shrink: 0; }
+    .admin-photo-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--accent-gold); }
+    .cam-badge { position: absolute; bottom: -2px; right: -2px; background: var(--accent-gold); color: #061810; width: 19px; height: 19px; border-radius: 50%; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .brand-info h1 { font-size: 1.1rem; color: var(--accent-gold); font-weight: 800; letter-spacing: 0.3px; }
+    .brand-info p { font-size: 0.73rem; color: var(--mint-soft); }
+    .admin-sub { font-size: 0.72rem; color: var(--mint-glow); margin-top: 2px; font-weight: 700; }
 
-    /* Container & Cards */
-    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+    .chips-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); color: var(--text-light); padding: 4px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+    .chip.gold { background: rgba(244,180,26,0.15); color: var(--accent-gold); cursor: pointer; border-color: rgba(244,180,26,0.4); }
+
+    /* NAVIGATION STRIP & DROPDOWN */
+    .top-nav-strip { background: #062620; padding: 8px 12px; display: flex; align-items: center; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--border-dark); position: sticky; top: 0; z-index: 40; scrollbar-width: none; }
+    .top-nav-strip::-webkit-scrollbar { display: none; }
+    .nav-pill { background: #0a362e; color: var(--text-light); border: 1.5px solid var(--border-dark); padding: 6px 12px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
+    .nav-pill.active { background: var(--accent-gold); color: #061810; border-color: var(--accent-gold); box-shadow: 0 4px 12px rgba(244,180,26,0.4); }
+
+    .dropdown-menu { position: fixed; top: 160px; left: 12px; width: 260px; background: var(--card-dark); color: #fff; border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.85); border: 1.5px solid var(--mint-primary); z-index: 1000; display: none; overflow: hidden; }
+    .dropdown-menu.show { display: block; animation: fadeIn 0.2s ease; }
+    .dd-item { padding: 11px 15px; font-size: 0.83rem; border-bottom: 1px solid var(--border-dark); cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .dd-item:hover { background: var(--card-light); color: var(--mint-glow); }
+
+    /* CONTAINER & CARDS */
+    .container { max-width: 700px; margin: 14px auto; padding: 0 14px; }
     .section { display: none; animation: fadeIn 0.25s ease; }
     .section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    .card-3d {
-      background: linear-gradient(145deg, var(--bg-card-light), var(--bg-card));
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 18px;
-      box-shadow: var(--shadow-3d);
-      border: 1px solid rgba(52, 211, 153, 0.2);
-    }
-    .card-title {
-      font-size: 1rem; font-weight: 700; color: var(--mint-glow);
-      margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
-    }
+    .dash-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .dash-title h2 { font-size: 1.2rem; color: var(--accent-gold); display: flex; align-items: center; gap: 6px; font-weight: 800; }
+    .dash-title p { font-size: 0.78rem; color: var(--text-muted); }
+    .pdf-btns { display: flex; gap: 6px; }
+    .mini-btn { background: #0a362e; border: 1.5px solid var(--border-dark); color: var(--text-light); padding: 6px 10px; border-radius: 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
 
-    /* Stats Grid */
-    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
-    @media(min-width: 600px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
-    .stat-box {
-      background: linear-gradient(145deg, #0d3f36, #062620);
-      padding: 14px; border-radius: 15px; text-align: center;
-      box-shadow: var(--shadow-3d); border: 1px solid rgba(16,185,129,0.25);
-    }
-    .stat-box h3 { font-size: 1.3rem; color: var(--mint-glow); }
-    .stat-box p { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+    .banner-3d { background: linear-gradient(145deg, var(--card-light), var(--card-dark)); border-radius: 18px; padding: 16px; margin-bottom: 14px; border: 1px solid var(--border-dark); box-shadow: var(--shadow-3d); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .banner-3d h3 { font-size: 1.12rem; color: var(--accent-gold); margin-bottom: 3px; font-weight: 700; }
+    .banner-3d p { font-size: 0.79rem; color: var(--text-muted); }
 
-    /* Forms & Inputs */
-    .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media(min-width: 600px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
-    label { font-size: 0.8rem; color: var(--mint-soft); margin-bottom: 4px; display: block; font-weight: 600; }
-    input, select, textarea {
-      width: 100%; padding: 11px 13px; border-radius: 12px;
-      background: #041f1a; border: 1.5px solid #134e4a; color: #fff;
-      font-size: 0.92rem; outline: none; transition: 0.2s;
-      box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--mint-glow); }
+    .ops-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .op-card { background: var(--card-dark); border-radius: 18px; padding: 15px 13px; border: 1px solid var(--border-dark); box-shadow: var(--shadow-3d); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; }
+    .op-card:hover { border-color: var(--mint-primary); transform: translateY(-2px); }
+    .op-card-left span.label { display: block; font-size: 0.79rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+    .op-card-left strong.val { font-size: 1.3rem; color: var(--accent-gold); font-weight: 800; }
+    .op-card-icon { font-size: 1.85rem; background: var(--dark-bg); width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--border-dark); }
 
-    /* 3D Buttons */
-    .btn-3d {
-      background: linear-gradient(180deg, var(--mint-glow), var(--mint-primary));
-      color: #022c22; font-weight: 800; border: none; padding: 11px 16px;
-      border-radius: 12px; cursor: pointer; font-size: 0.9rem;
-      box-shadow: var(--shadow-btn); transition: all 0.12s;
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    }
+    .card-3d { background: linear-gradient(145deg, var(--card-light), var(--card-dark)); border-radius: 18px; padding: 18px; border: 1px solid var(--border-dark); box-shadow: var(--shadow-3d); margin-bottom: 16px; }
+    .card-3d h2 { color: var(--accent-gold); font-size: 1.18rem; margin-bottom: 12px; border-bottom: 2px solid var(--border-dark); padding-bottom: 8px; font-weight: 800; }
+
+    /* FORMS & INPUTS */
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--mint-soft); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border-dark); border-radius: 12px; font-size: 0.91rem; background: var(--dark-bg); color: var(--text-light); outline: none; transition: 0.2s; box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); }
+    input:focus, select:focus, textarea:focus { border-color: var(--mint-glow); background: var(--card-dark); }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-3d { width: 100%; padding: 11px 16px; border: none; border-radius: 12px; font-size: 0.91rem; font-weight: 800; cursor: pointer; background: linear-gradient(180deg, var(--mint-glow), var(--mint-primary)); color: #022c22; box-shadow: var(--shadow-btn); transition: 0.12s; }
     .btn-3d:active { transform: translateY(3px); box-shadow: var(--shadow-btn-active); }
-    .btn-sm { padding: 6px 10px; font-size: 0.75rem; border-radius: 9px; box-shadow: 0 3px 0 #047857; }
-    .btn-danger { background: linear-gradient(180deg, #f87171, #dc2626); color: #fff; box-shadow: 0 3px 0 #991b1b; }
-    .btn-warn { background: linear-gradient(180deg, #fbbf24, #d97706); color: #1f1300; box-shadow: 0 3px 0 #92400e; }
-    .btn-info { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 3px 0 #075985; }
+    .btn-3d.gold { background: linear-gradient(180deg, #ffc843, #d99311); color: #061810; box-shadow: 0 5px 0 #b37307, 0 8px 15px rgba(0,0,0,0.5); }
+    .btn-3d.secondary { background: #0a362e; color: var(--text-light); border: 1px solid var(--border-dark); box-shadow: 0 4px 0 #05221c; }
 
-    /* Record Items */
-    .record-item {
-      background: rgba(4, 31, 26, 0.85);
-      border: 1px solid rgba(52, 211, 153, 0.25);
-      border-radius: 14px; padding: 13px; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-    }
-    .record-left { display: flex; align-items: center; gap: 12px; }
-    .avatar {
-      width: 45px; height: 45px; border-radius: 12px; object-fit: cover;
-      border: 2px solid var(--mint-glow); background: #064e3b;
-    }
-    .record-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
-    .badge {
-      padding: 3px 8px; border-radius: 8px; font-size: 0.7rem; font-weight: 700;
-      background: rgba(16,185,129,0.2); color: var(--mint-glow); border: 1px solid var(--mint-primary);
-    }
-    .badge-ready { background: #059669; color: #fff; }
+    .ing-row { display: grid; grid-template-columns: 2fr 1fr auto auto; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .btn-del { background: #381515; color: var(--danger); border: 1px solid #5c2222; border-radius: 8px; padding: 6px 10px; font-weight: bold; cursor: pointer; font-size: 0.75rem; }
+    .btn-edit { background: var(--card-dark); color: var(--accent-gold); border: 1px solid var(--border-dark); border-radius: 8px; padding: 6px 10px; font-weight: bold; cursor: pointer; font-size: 0.75rem; margin-right: 4px; }
 
-    /* Messenger Stories */
-    .chat-stories { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
-    .chat-story-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; min-width: 65px; }
-    .story-avatar {
-      width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
-      border: 2.5px solid var(--mint-glow); padding: 2px; background: #064e3b;
-    }
-    .story-name { font-size: 0.7rem; text-align: center; margin-top: 4px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70px; }
-    .chat-box-area { background: #062620; border-radius: 16px; padding: 14px; border: 1.5px solid rgba(52,211,153,0.3); }
-    .chat-bubble { background: #0a362e; border: 1px solid rgba(52,211,153,0.2); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
-    .chat-bubble.admin { background: #054238; border-color: var(--mint-glow); margin-left: 15px; }
-    .chat-bubble.member { margin-right: 15px; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--dark-bg); border: 1px solid var(--border-dark); border-radius: 14px; margin-bottom: 8px; gap: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .badge { display: inline-block; background: var(--card-dark); color: var(--accent-gold); padding: 3px 8px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; border: 1px solid var(--border-dark); }
 
-    /* Bottom Navbar */
+    /* MENU GRID */
+    .menu-grid { display: grid; grid-template-columns: repeat(1, 1fr); gap: 14px; }
+    @media(min-width: 550px) { .menu-grid { grid-template-columns: repeat(2, 1fr); } }
+    .menu-card { background: linear-gradient(145deg, #0d3f36, #062620); border-radius: 15px; padding: 14px; border: 1px solid rgba(52,211,153,0.3); box-shadow: var(--shadow-3d); display: flex; flex-direction: column; justify-content: space-between; }
+
+    /* MESSENGER & CHAT STORIES */
+    .member-strip { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 12px; margin-bottom: 10px; scrollbar-width: none; }
+    .m-card { flex: 0 0 auto; text-align: center; cursor: pointer; padding: 6px 8px; border-radius: 14px; background: var(--dark-bg); border: 2px solid transparent; }
+    .m-card.active { border-color: var(--accent-gold); background: var(--card-dark); }
+    .m-card img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-gold); }
+    .m-card p { font-size: 0.74rem; font-weight: 700; margin-top: 4px; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .wa-box { background: #02120e; border-radius: 16px; border: 1.5px solid var(--border-dark); overflow: hidden; display: flex; flex-direction: column; height: 360px; box-shadow: var(--shadow-3d); }
+    .wa-top { background: #062620; color: #fff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 0.86rem; font-weight: 700; border-bottom: 1px solid var(--border-dark); }
+    .wa-body { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .msg-bubble { max-width: 78%; padding: 8px 12px; border-radius: 12px; font-size: 0.85rem; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+    .msg-bubble.in { background: var(--card-dark); color: #fff; align-self: flex-start; border-top-left-radius: 0; border: 1px solid var(--border-dark); }
+    .msg-bubble.out { background: #059669; color: #fff; align-self: flex-end; border-top-right-radius: 0; }
+    .msg-time { font-size: 0.65rem; color: var(--mint-soft); text-align: right; margin-top: 3px; }
+    .wa-footer { background: #062620; padding: 8px 10px; display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--border-dark); }
+    .wa-footer input { border-radius: 22px; background: var(--dark-bg); }
+    .wa-send { background: var(--mint-primary); color: #061810; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1rem; font-weight: bold; cursor: pointer; flex-shrink: 0; }
+
+    /* BOTTOM NAVIGATION */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: linear-gradient(180deg, #064e3b, #022c22);
-      border-top: 1.5px solid var(--mint-primary);
-      display: flex; justify-content: space-around; align-items: center;
-      padding: 8px 2px 12px; z-index: 200;
-      box-shadow: 0 -8px 25px rgba(0,0,0,0.75);
+      position: fixed; bottom: 0; left: 0; width: 100%; background: linear-gradient(180deg, #064e3b, #022c22);
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 12px;
+      box-shadow: 0 -8px 25px rgba(0,0,0,0.75); border-top: 1.5px solid var(--mint-primary); z-index: 999;
     }
-    .nav-btn {
-      background: none; border: none; color: var(--text-muted);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 0.65rem; font-weight: 600; cursor: pointer; padding: 5px 6px;
-      border-radius: 12px; transition: 0.2s;
-    }
-    .nav-btn i { font-size: 1.1rem; }
-    .nav-btn.active {
-      background: linear-gradient(145deg, var(--mint-glow), #059669);
-      color: #022c22; box-shadow: 0 4px 12px rgba(16,185,129,0.5);
-      transform: translateY(-4px);
-    }
+    .b-item { background: none; border: none; color: var(--text-muted); font-size: 0.68rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .b-item span { font-size: 1.15rem; }
+    .b-item.active { color: var(--accent-gold); font-weight: 700; }
 
-    .nav-dropdown-wrap { position: relative; }
-    .nav-dropdown-menu {
-      display: none; position: absolute; bottom: 62px; right: 0;
-      background: #06372e; border: 1.5px solid var(--mint-glow);
-      border-radius: 14px; min-width: 185px; padding: 8px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.85);
-    }
-    .nav-dropdown-menu.open { display: block; animation: fadeIn 0.2s ease; }
-    .nav-dropdown-menu button {
-      width: 100%; background: none; border: none; color: var(--text-main);
-      padding: 10px 12px; text-align: left; border-radius: 9px;
-      font-size: 0.82rem; display: flex; align-items: center; gap: 9px; cursor: pointer;
-    }
-    .nav-dropdown-menu button:hover { background: rgba(16,185,129,0.25); color: var(--mint-glow); }
-
-    /* Modal */
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
-      z-index: 300; place-items: center; padding: 16px;
-    }
-    .modal-backdrop.open { display: grid; }
-    .modal-box {
-      background: #072f28; border: 1.5px solid var(--mint-glow);
-      border-radius: 18px; max-width: 520px; width: 100%; padding: 20px;
-      box-shadow: var(--shadow-3d); max-height: 88vh; overflow-y: auto;
-    }
+    .hidden { display: none !important; }
 
     @media print {
-      body * { visibility: hidden; }
-      #printArea, #printArea * { visibility: visible; }
-      #printArea { position: fixed; left: 0; top: 0; width: 100%; background: #fff !important; color: #000 !important; padding: 20px; }
-      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      header, .bottom-nav, .top-nav-strip, .btn-3d, .mini-btn, .btn-edit, .btn-del { display: none !important; }
+      .card-3d { background: #ffffff !important; border: 1px solid #ccc !important; box-shadow: none !important; color: #000 !important; }
+      .list-item { background: #f9f9f9 !important; border: 1px solid #ddd !important; color: #000 !important; }
     }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <div class="brand-icon"><i class="fa-solid fa-utensils"></i></div>
-    <div>
-      <h1>Babita Smart Food Cart</h1>
-      <span>Cloud ERP & Recipe Maker</span>
+  <!-- LOGIN SYSTEM MODAL -->
+  <div id="loginOverlay">
+    <div class="login-box">
+      <h2>🔐 Babita Food Cart Login</h2>
+      <p>Apna Username aur Password dalein</p>
+      <div class="form-group" style="text-align: left;">
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="admin" value="admin" />
+      </div>
+      <div class="form-group" style="text-align: left;">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="1234" value="1234" />
+      </div>
+      <button class="btn-3d gold" onclick="handleLogin()">Login Now ➔</button>
+      <p style="font-size:0.75rem; color:var(--text-muted); margin-top:14px;">Default Admin: <b>admin</b> / <b>1234</b></p>
     </div>
   </div>
-  <div class="sync-badge" id="dbStatus"><i class="fa-solid fa-cloud"></i> Cloud Ready</div>
-</header>
 
-<div class="container">
+  <input type="file" id="adminPhotoInput" accept="image/*" class="hidden" onchange="handleAdminPhotoUpload(event)" />
 
-  <!-- 1. DASHBOARD -->
-  <section id="sec-dashboard" class="section active">
-    <div class="stats-grid">
-      <div class="stat-box"><h3 id="statOrders">0</h3><p>Total Orders</p></div>
-      <div class="stat-box"><h3 id="statCooks">0</h3><p>Ready Cooks</p></div>
-      <div class="stat-box"><h3 id="statRecipes">0</h3><p>Recipes</p></div>
-      <div class="stat-box"><h3 id="statRevenue">₹0</h3><p>Total Sales</p></div>
-    </div>
-
-    <div class="card-3d">
-      <div class="card-title">
-        <span><i class="fa-solid fa-bolt"></i> Quick Order (Auto-Deducts Ration)</span>
-        <button class="btn-3d btn-sm btn-info" onclick="exportAllPDF()"><i class="fa-solid fa-file-pdf"></i> PDF Report</button>
-      </div>
-      <div class="form-grid">
-        <div>
-          <label>Customer Chunein (Dropdown)</label>
-          <select id="ordCustomer"><option value="">-- Select Customer --</option></select>
+  <!-- HEADER -->
+  <header>
+    <div class="top-brand">
+      <div class="brand-left">
+        <div class="admin-photo-wrap" onclick="document.getElementById('adminPhotoInput').click()" title="Click to change photo">
+          <img id="adminProfileImg" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150" alt="Admin" />
+          <div class="cam-badge">📷</div>
         </div>
-        <div>
-          <label>Recipe / Dish Chunein (Dropdown)</label>
-          <select id="ordItem"><option value="">-- Select Recipe --</option></select>
+        <div class="brand-info">
+          <h1>BABITA SMART FOOD CART</h1>
+          <p>हर स्वाद में अपनापन, हर निवाले में सेहत</p>
+          <div class="admin-sub" id="adminHeaderName">USER: Admin ● Online</div>
         </div>
-        <div>
-          <label>Quantity</label>
-          <input type="number" id="ordQty" value="1" min="1" />
-        </div>
-        <div>
-          <label>Cook Chunein (Dropdown)</label>
-          <select id="ordCook"><option value="">-- Select Cook --</option></select>
-        </div>
-      </div>
-      <div style="margin-top:14px;">
-        <button class="btn-3d" onclick="saveOrder()"><i class="fa-solid fa-cloud-arrow-up"></i> Place Order & Deduct Ration</button>
       </div>
     </div>
 
-    <div class="card-3d">
-      <div class="card-title"><span><i class="fa-solid fa-fire-burner"></i> Live Orders & 1-Click "Banda Ready"</span></div>
-      <div id="ordersList"></div>
+    <div class="chips-row">
+      <div class="chip" id="liveClock">🕒 --:--:-- AM</div>
+      <div class="chip" id="liveDate">📅 --/--/----</div>
+      <div class="chip" id="cloudStatusChip">☁️ Realtime Ready</div>
+      <div class="chip gold" onclick="switchTab('settingsTab')">⚙️ Supabase Setup</div>
     </div>
-  </section>
+  </header>
 
-  <!-- 2. RECIPE MAKER & COSTING CALCULATOR -->
-  <section id="sec-recipes" class="section">
-    <div class="card-3d">
-      <div class="card-title"><span><i class="fa-solid fa-book-open-reader"></i> Recipe Maker & Costing Calculator</span></div>
-      <input type="hidden" id="editRecipeId" />
-      <div class="form-grid">
-        <div>
-          <label>Dish / Recipe Name</label>
-          <input type="text" id="recName" placeholder="e.g. Special Masala Dosa" />
-        </div>
-        <div>
-          <label>Selling Price (₹)</label>
-          <input type="number" id="recPrice" placeholder="120" />
-        </div>
-        <div>
-          <label>Ration Item Lagne Wala (Dropdown)</label>
-          <select id="recRationItem">
-            <option value="">-- Select Ration Ingredient --</option>
-            <option value="Aata / Maida">Aata / Maida</option>
-            <option value="Refined Cooking Oil">Refined Cooking Oil</option>
-            <option value="Paneer Fresh">Paneer Fresh</option>
-            <option value="Basmati Rice">Basmati Rice</option>
-            <option value="Amul Butter">Amul Butter</option>
-            <option value="Masala Pack">Masala Pack</option>
-          </select>
-        </div>
-        <div>
-          <label>Quantity Consumed per Plate</label>
-          <input type="number" id="recQtyConsume" placeholder="0.2" step="0.01" />
-        </div>
-      </div>
-      <div style="margin-top:14px; display:flex; gap:10px;">
-        <button class="btn-3d" onclick="saveRecipe()"><i class="fa-solid fa-plus"></i> Save Recipe</button>
-        <button class="btn-3d btn-warn" onclick="resetRecipeForm()">Clear</button>
-      </div>
-    </div>
-
-    <div class="card-3d">
-      <div class="card-title"><span><i class="fa-solid fa-utensils"></i> All Created Recipes</span></div>
-      <div id="recipesList"></div>
-    </div>
-  </section>
-
-  <!-- 3. MEMBERS -->
-  <section id="sec-members" class="section">
-    <div class="card-3d">
-      <div class="card-title"><span><i class="fa-solid fa-user-plus"></i> Add / Edit Member</span></div>
-      <input type="hidden" id="editMemberId" />
-      <div class="form-grid">
-        <div>
-          <label>Poora Naam</label>
-          <input type="text" id="memName" placeholder="e.g. Ramesh Kumar" />
-        </div>
-        <div>
-          <label>Role Chunein (Dropdown)</label>
-          <select id="memRole">
-            <option value="Cook">Cook (Chef / Banda)</option>
-            <option value="Customer">Customer</option>
-            <option value="Admin">Admin / Manager</option>
-          </select>
-        </div>
-        <div>
-          <label>Mobile Number</label>
-          <input type="tel" id="memPhone" placeholder="9876543210" />
-        </div>
-        <div>
-          <label>Photo Upload</label>
-          <input type="file" id="memPhoto" accept="image/*" onchange="compressPhoto(event)" />
-        </div>
-      </div>
-      <div id="photoPreviewWrap" style="margin-top:10px; display:none; align-items:center; gap:12px;">
-        <img id="photoPreview" class="avatar" />
-        <span id="compressInfo" class="badge">Compressed!</span>
-      </div>
-      <div style="margin-top:14px; display:flex; gap:10px;">
-        <button class="btn-3d" onclick="saveMember()"><i class="fa-solid fa-floppy-disk"></i> Save Member</button>
-        <button class="btn-3d btn-warn" onclick="resetMemberForm()">Clear</button>
-      </div>
-    </div>
-
-    <div class="card-3d">
-      <div class="card-title"><span><i class="fa-solid fa-users"></i> All Members Directory</span></div>
-      <div id="membersList"></div>
-    </div>
-  </section>
-
-  <!-- 4. RATION STORE -->
-  <section id="sec-ration" class="section">
-    <div class="card-3d">
-      <div class="card-title"><span><i class="fa-solid fa-boxes-stacked"></i> Automatic Ration Store</span></div>
-      <input type="hidden" id="editRationId" />
-      <div class="form-grid">
-        <div>
-          <label>Quick Select Item (Dropdown)</label>
-          <select id="ratPreset" onchange="document.getElementById('ratName').value=this.value">
-            <option value="">-- Quick Select Item --</option>
-            <option value="Aata / Maida">Aata / Maida</option>
-            <option value="Refined Cooking Oil">Refined Cooking Oil</option>
-            <option value="Paneer Fresh">Paneer Fresh</option>
-            <option value="Basmati Rice">Basmati Rice</option>
-            <option value="Amul Butter">Amul Butter</option>
-            <option value="Masala Pack">Masala Pack</option>
-          </select>
-        </div>
-        <div>
-          <label>Item Name</label>
-          <input type="text" id="ratName" placeholder="Item name..." />
-        </div>
-        <div>
-          <label>Category (Dropdown)</label>
-          <select id="ratCat">
-            <option value="Grains & Flour">Grains & Flour</option>
-            <option value="Dairy & Paneer">Dairy & Paneer</option>
-            <option value="Oil & Spices">Oil & Spices</option>
-            <option value="Vegetables">Vegetables</option>
-          </select>
-        </div>
-        <div>
-          <label>Stock Quantity & Unit</label>
-          <div style="display:flex; gap:8px;">
-            <input type="number" id="ratQty" placeholder="10" step="0.1" />
-            <select id="ratUnit" style="width:95px;">
-              <option value="kg">kg</option>
-              <option value="Ltr">Ltr</option>
-              <option value="Pkt">Pkt</option>
-            </select>
-          </div>
-        </div>
-      </div>
-      <div style="margin-top:14px;">
-        <button class="btn-3d" onclick="saveRation()"><i class="fa-solid fa-plus"></i> Save Ration Stock</button>
-      </div>
-    </div>
-
-    <div class="card-3d">
-      <div class="card-title"><span><i class="fa-solid fa-clipboard-list"></i> Live Stock Inventory</span></div>
-      <div id="rationList"></div>
-    </div>
-  </section>
-
-  <!-- 5. WHATSAPP MESSENGER -->
-  <section id="sec-chat" class="section">
-    <div class="card-3d">
-      <div class="card-title">
-        <span><i class="fa-brands fa-whatsapp"></i> Smart Cart Messenger</span>
-        <button class="btn-3d btn-sm btn-danger" onclick="clearActiveChat()"><i class="fa-solid fa-trash"></i> Delete Chat</button>
-      </div>
-
-      <div style="font-size:0.8rem; color:var(--mint-soft); margin-bottom:8px;">Member ki gol photo par click karke baat karein:</div>
-      <div class="chat-stories" id="chatStoriesList"></div>
-
-      <div class="chat-box-area">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(52,211,153,0.2); padding-bottom:6px;">
-          <strong id="activeChatTitle" style="color:var(--mint-glow);">Chat: All Team</strong>
-          <span class="badge">Cloud Active</span>
-        </div>
-
-        <div id="chatMessagesList" style="max-height:260px; overflow-y:auto; margin-bottom:12px; padding-right:4px;"></div>
-
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="chatText" placeholder="Message likhein..." />
-          <button class="btn-3d" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-</div>
-
-<!-- VIEW & PDF MODAL -->
-<div class="modal-backdrop" id="viewModal">
-  <div class="modal-box" id="printArea">
-    <div class="card-title">
-      <span id="modalTitle">Record Details</span>
-      <button class="btn-3d btn-sm btn-danger no-print" onclick="closeModal()">X</button>
-    </div>
-    <div id="modalBody" style="line-height:1.7; font-size:0.95rem;"></div>
-    <div style="margin-top:18px; display:flex; gap:10px;" class="no-print">
-      <button class="btn-3d" onclick="window.print()"><i class="fa-solid fa-file-pdf"></i> Print / Save PDF</button>
-      <button class="btn-3d btn-warn" onclick="closeModal()">Close</button>
-    </div>
+  <!-- TOP NAV STRIP -->
+  <div class="top-nav-strip" id="topNavStrip">
+    <button class="nav-pill" onclick="toggleDropdown(event)">☰ Menu ▼</button>
+    <button class="nav-pill active" id="pill-dashboardTab" onclick="switchTab('dashboardTab')">🏠 Home</button>
+    <button class="nav-pill" id="pill-membersTab" onclick="switchTab('membersTab')">👥 Members</button>
+    <button class="nav-pill" id="pill-rationTab" onclick="switchTab('rationTab')">📦 Ration</button>
+    <button class="nav-pill" id="pill-recipeTab" onclick="switchTab('recipeTab')">🍳 Recipe</button>
+    <button class="nav-pill" id="pill-customerTab" onclick="switchTab('customerTab')">🛒 Order</button>
+    <button class="nav-pill" id="pill-cookTab" onclick="switchTab('cookTab')">🧑‍🍳 Cook</button>
+    <button class="nav-pill" id="pill-messengerTab" onclick="switchTab('messengerTab')">💬 Chat</button>
   </div>
-</div>
 
-<!-- BOTTOM NAVIGATION BAR WITH 5 TABS -->
-<nav class="bottom-nav">
-  <button class="nav-btn active" onclick="switchTab('dashboard', this)">
-    <i class="fa-solid fa-house"></i><span>Home</span>
-  </button>
-  <button class="nav-btn" onclick="switchTab('recipes', this)">
-    <i class="fa-solid fa-book-open-reader"></i><span>Recipes</span>
-  </button>
-  <button class="nav-btn" onclick="switchTab('members', this)">
-    <i class="fa-solid fa-users"></i><span>Members</span>
-  </button>
-  <button class="nav-btn" onclick="switchTab('ration', this)">
-    <i class="fa-solid fa-boxes-stacked"></i><span>Ration</span>
-  </button>
-  <button class="nav-btn" onclick="switchTab('chat', this)">
-    <i class="fa-brands fa-whatsapp"></i><span>Chat</span>
-  </button>
-  <div class="nav-dropdown-wrap">
-    <button class="nav-btn" onclick="toggleNavDropdown()">
-      <i class="fa-solid fa-bars"></i><span>More <i class="fa-solid fa-caret-up"></i></span>
-    </button>
-    <div class="nav-dropdown-menu" id="navDropdown">
-      <button onclick="exportAllPDF(); toggleNavDropdown();"><i class="fa-solid fa-file-pdf"></i> Export Full PDF</button>
-      <button onclick="syncAllData(); toggleNavDropdown();"><i class="fa-solid fa-rotate"></i> Refresh Sync</button>
-    </div>
+  <!-- DROPDOWN MENU -->
+  <div id="mainDropdown" class="dropdown-menu">
+    <div class="dd-item" onclick="switchTab('dashboardTab')"><i class="fa-solid fa-house"></i> Dashboard</div>
+    <div class="dd-item" onclick="switchTab('userMgmtTab')" id="menuUserMgmt"><i class="fa-solid fa-key"></i> Create User & Password</div>
+    <div class="dd-item" onclick="document.getElementById('adminPhotoInput').click()"><i class="fa-solid fa-camera"></i> Change Photo</div>
+    <div class="dd-item" onclick="switchTab('membersTab')"><i class="fa-solid fa-users"></i> Members Directory</div>
+    <div class="dd-item" onclick="switchTab('rationTab')"><i class="fa-solid fa-boxes-stacked"></i> Ration Store</div>
+    <div class="dd-item" onclick="switchTab('recipeTab')"><i class="fa-solid fa-book-open-reader"></i> Recipe & Costing</div>
+    <div class="dd-item" onclick="switchTab('customerTab')"><i class="fa-solid fa-cart-shopping"></i> Customer Menu</div>
+    <div class="dd-item" onclick="switchTab('cookTab')"><i class="fa-solid fa-fire-burner"></i> Kitchen Queue</div>
+    <div class="dd-item" onclick="switchTab('messengerTab')"><i class="fa-brands fa-whatsapp"></i> Messenger Chat</div>
+    <div class="dd-item" onclick="switchTab('financeTab')"><i class="fa-solid fa-coins"></i> Capital & Ledger</div>
+    <div class="dd-item" onclick="switchTab('backupTab')"><i class="fa-solid fa-database"></i> Backup & Restore</div>
+    <div class="dd-item" onclick="switchTab('settingsTab')"><i class="fa-solid fa-cloud"></i> Supabase Setup</div>
+    <div class="dd-item" onclick="logoutApp()" style="color:var(--danger);"><i class="fa-solid fa-lock"></i> Logout</div>
   </div>
-</nav>
 
-<script>
-  const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
-  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+  <!-- CONTAINER -->
+  <div class="container">
 
-  let sb = null;
-  let useCloud = false;
-  if (SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_PROJECT_ID")) {
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    useCloud = true;
-  }
+    <!-- 1. DASHBOARD -->
+    <section id="dashboardTab">
+      <div class="dash-header-row">
+        <div class="dash-title">
+          <h2><i class="fa-solid fa-chart-pie"></i> Dashboard Overview</h2>
+          <p>Sabhi business aur members ka ek jagah hisaab</p>
+        </div>
+        <div class="pdf-btns">
+          <button class="mini-btn" onclick="window.print()">📄 PDF Report</button>
+          <button class="mini-btn" onclick="switchTab('backupTab')">💾 Backup</button>
+        </div>
+      </div>
 
-  let state = {
-    members: JSON.parse(localStorage.getItem("bsfc_members") || "[]"),
-    recipes: JSON.parse(localStorage.getItem("bsfc_recipes") || '[{"id":"1","name":"Special Masala Dosa","price":120,"ingredient":"Aata / Maida","consume":0.2}]'),
-    orders: JSON.parse(localStorage.getItem("bsfc_orders") || "[]"),
-    ration: JSON.parse(localStorage.getItem("bsfc_ration") || '[{"id":"1","item_name":"Aata / Maida","category":"Grains & Flour","stock_qty":25,"unit":"kg"},{"id":"2","item_name":"Paneer Fresh","category":"Dairy & Paneer","stock_qty":10,"unit":"kg"},{"id":"3","item_name":"Refined Cooking Oil","category":"Oil & Spices","stock_qty":15,"unit":"Ltr"}]'),
-    messages: JSON.parse(localStorage.getItem("bsfc_messages") || "[]")
-  };
+      <div class="banner-3d" onclick="switchTab('userMgmtTab')">
+        <div>
+          <h3>🔑 User & Password Manager</h3>
+          <p>Naye Members, Cooks ya Customers ke liye login ID banayein</p>
+        </div>
+        <span style="font-size: 1.3rem; color: var(--accent-gold);">➔</span>
+      </div>
 
-  let currentChatTarget = "All Team";
-  let compressedPhotoBase64 = "";
+      <div class="ops-grid">
+        <div class="op-card" onclick="switchTab('membersTab')">
+          <div class="op-card-left"><span class="label">Active Members</span><strong class="val" id="dashMembers">0</strong></div>
+          <div class="op-card-icon">👥</div>
+        </div>
+        <div class="op-card" onclick="switchTab('financeTab')">
+          <div class="op-card-left"><span class="label">Total Capital</span><strong class="val" id="dashCapital">Rs 0</strong></div>
+          <div class="op-card-icon">🪙</div>
+        </div>
+        <div class="op-card" onclick="switchTab('rationTab')">
+          <div class="op-card-left"><span class="label">Ration Items</span><strong class="val" id="dashRationCount">0</strong></div>
+          <div class="op-card-icon">📦</div>
+        </div>
+        <div class="op-card" onclick="switchTab('rationTab')">
+          <div class="op-card-left"><span class="label">Stock Value</span><strong class="val" id="dashStockValue">Rs 0</strong></div>
+          <div class="op-card-icon">💎</div>
+        </div>
+        <div class="op-card" onclick="switchTab('cookTab')">
+          <div class="op-card-left"><span class="label">Today's Orders</span><strong class="val" id="dashOrders">0</strong></div>
+          <div class="op-card-icon">🍽️</div>
+        </div>
+        <div class="op-card" onclick="switchTab('financeTab')">
+          <div class="op-card-left"><span class="label">Total Sales</span><strong class="val" id="dashSales">Rs 0</strong></div>
+          <div class="op-card-icon">🛒</div>
+        </div>
+      </div>
+    </section>
 
-  function compressPhoto(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const img = new Image();
-      img.onload = function() {
-        const canvas = document.createElement("canvas");
-        const MAX_W = 320;
-        const scale = MAX_W / img.width;
-        canvas.width = MAX_W;
-        canvas.height = img.height * scale;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        compressedPhotoBase64 = canvas.toDataURL("image/jpeg", 0.65);
-        const kb = Math.round((compressedPhotoBase64.length * 3) / 4 / 1024);
-        document.getElementById("photoPreview").src = compressedPhotoBase64;
-        document.getElementById("compressInfo").innerText = `Compressed: ${kb} KB`;
-        document.getElementById("photoPreviewWrap").style.display = "flex";
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
+    <!-- USER & PASSWORD CREATOR TAB -->
+    <section id="userMgmtTab" class="card-3d hidden">
+      <h2>🔑 Create User & Password</h2>
+      <div class="form-group"><label>Full Name</label><input type="text" id="newLoginName" placeholder="Rahul Kumar" /></div>
+      <div class="row-2 form-group">
+        <div><label>Role</label><select id="newLoginRole"><option value="admin">Admin</option><option value="cook">Cook</option><option value="customer">Customer</option></select></div>
+        <div><label>Username</label><input type="text" id="newLoginUser" placeholder="rahul123" /></div>
+      </div>
+      <div class="form-group"><label>Password</label><input type="text" id="newLoginPass" placeholder="secret99" /></div>
+      <button class="btn-3d gold" onclick="createNewUserAccount()">+ Save Login Credentials</button>
+      <h3 style="margin: 18px 0 10px; font-size: 1rem; color: var(--accent-gold);">Accounts List:</h3>
+      <div id="accountsListContainer"></div>
+    </section>
 
-  async function syncAllData() {
-    const badge = document.getElementById("dbStatus");
-    if (useCloud && sb) {
+    <!-- 2. MEMBERS -->
+    <section id="membersTab" class="card-3d hidden">
+      <h2>👥 Members Management</h2>
+      <input type="hidden" id="editMemId" />
+      <div class="form-group"><label>Member Name</label><input type="text" id="memName" placeholder="Resam Acharya" /></div>
+      <div class="row-2 form-group">
+        <div><label>Role</label><select id="memRole"><option value="Partner">Partner</option><option value="Customer">Customer</option><option value="Cook">Cook</option></select></div>
+        <div><label>Phone</label><input type="tel" id="memPhone" placeholder="9800000000" /></div>
+      </div>
+      <div class="form-group"><label>📷 Member Photo</label><input type="file" id="memPhotoFile" accept="image/*" /></div>
+      <button class="btn-3d" onclick="saveMemberData()">+ Save Member</button>
+      <h3 style="margin: 18px 0 10px; font-size: 1rem; color: var(--accent-gold);">Saved Members:</h3>
+      <div id="membersListContainer"></div>
+    </section>
+
+    <!-- 3. RATION STORE -->
+    <section id="rationTab" class="card-3d hidden">
+      <h2>📦 Ration Store & Stock</h2>
+      <input type="hidden" id="editRatId" />
+      <div class="form-group"><label>Item Name</label><input type="text" id="ratName" placeholder="Atta, Oil" /></div>
+      <div class="row-2 form-group">
+        <div><label>Unit</label><select id="ratUnit"><option value="kg">kg</option><option value="gm">gm</option><option value="ltr">ltr</option><option value="pcs">pcs</option></select></div>
+        <div><label>Rate (Rs)</label><input type="number" id="ratPrice" placeholder="45" min="0" /></div>
+      </div>
+      <div class="form-group"><label>Stock Qty</label><input type="number" id="ratStock" value="50" min="0" step="0.1" /></div>
+      <button class="btn-3d" onclick="saveRationItem()">+ Save Ration Item</button>
+      <h3 style="margin: 18px 0 10px; font-size: 1rem; color: var(--accent-gold);">Stock Items:</h3>
+      <div id="rationListContainer"></div>
+    </section>
+
+    <!-- 4. RECIPE MAKER -->
+    <section id="recipeTab" class="card-3d hidden">
+      <h2>🍳 Recipe Maker & Automatic Deductions</h2>
+      <div class="form-group"><label>Recipe Name</label><input type="text" id="recName" placeholder="Veg Thali" /></div>
+      <div class="row-2 form-group">
+        <div><label>Servings</label><input type="number" id="recServings" value="1" min="1" oninput="calcRecipe()" /></div>
+        <div><label>Selling Price (Rs)</label><input type="number" id="recSellPrice" value="90" min="0" oninput="calcRecipe()" /></div>
+      </div>
+      <label>Ingredients (Linked to Ration Store):</label>
+      <div id="ingContainer"></div>
+      <div style="background: var(--dark-bg); padding: 12px; border-radius: 14px; margin: 12px 0; text-align: right; border: 1px solid var(--border-dark);">
+        <p style="font-size: 0.85rem; font-weight: 700;">Cost / Serving: Rs <span id="recCostPerServe">0.00</span></p>
+        <p style="font-size: 0.95rem; font-weight: 800; color: var(--mint-glow);">Profit / Serving: Rs <span id="recProfitPerServe">0.00</span></p>
+      </div>
+      <div class="row-2">
+        <button class="btn-3d secondary" onclick="addIngRow()">+ Ingredient</button>
+        <button class="btn-3d gold" onclick="saveRecipe()">Save Recipe</button>
+      </div>
+    </section>
+
+    <!-- 5. CUSTOMER DASHBOARD -->
+    <section id="customerTab" class="card-3d hidden">
+      <h2>🛒 Customer Menu & Instant Order</h2>
+      <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">Apne manpasand khane ka order yahan se place karein (Automatic stock deduction):</p>
+      <div class="form-group"><label>Aapka Naam / Table No.</label><input type="text" id="custOrderName" placeholder="Naam likhein" /></div>
+      <div id="customerMenuContainer"></div>
+    </section>
+
+    <!-- 6. COOK DASHBOARD -->
+    <section id="cookTab" class="card-3d hidden">
+      <h2>🧑‍🍳 Cook Kitchen Queue</h2>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">Customer ke live orders:</p>
+      <div id="cookOrdersContainer"></div>
+    </section>
+
+    <!-- 7. MESSENGER -->
+    <section id="messengerTab" class="card-3d hidden">
+      <h2>💬 Realtime Member Messenger</h2>
+      <div class="member-strip" id="messengerStrip"></div>
+      <div class="wa-box">
+        <div class="wa-top">
+          <span id="chatHeaderName">Chat</span>
+          <button onclick="clearCurrentChat()" style="background:rgba(255,255,255,0.15); border:none; color:#fff; padding:3px 8px; border-radius:6px; font-size:0.72rem; cursor:pointer;">Clear</button>
+        </div>
+        <div class="wa-body" id="waChatBody"></div>
+        <div class="wa-footer">
+          <input type="text" id="waMsgInput" placeholder="Message likhein..." onkeypress="if(event.key==='Enter') sendMessage()" />
+          <button class="wa-send" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. FINANCE -->
+    <section id="financeTab" class="card-3d hidden">
+      <h2>🪙 Capital & Ledger</h2>
+      <div class="row-2 form-group">
+        <div><label>Type</label><select id="finType"><option value="capital">Investment (+)</option><option value="expense">Expense (-)</option></select></div>
+        <div><label>Amount (Rs)</label><input type="number" id="finAmount" placeholder="5000" /></div>
+      </div>
+      <div class="form-group"><label>Note</label><input type="text" id="finNote" placeholder="Setup cost" /></div>
+      <button class="btn-3d" onclick="addFinanceEntry()">+ Save Entry</button>
+      <div id="financeListContainer" style="margin-top: 14px;"></div>
+    </section>
+
+    <!-- 9. BACKUP -->
+    <section id="backupTab" class="card-3d hidden">
+      <h2>💾 Backup & Restore</h2>
+      <button class="btn-3d gold" style="margin-bottom: 14px;" onclick="downloadBackup()">⬇️ Download JSON Backup</button>
+      <div class="form-group"><label>Restore File:</label><input type="file" accept=".json" onchange="restoreBackup(event)" /></div>
+    </section>
+
+    <!-- 10. SUPABASE SETTINGS -->
+    <section id="settingsTab" class="card-3d hidden">
+      <h2>☁️ Connect Supabase Cloud</h2>
+      <div class="form-group"><label>Supabase URL</label><input type="text" id="sbUrl" placeholder="https://xyz.supabase.co" /></div>
+      <div class="form-group"><label>Supabase Anon Key</label><input type="text" id="sbKey" placeholder="Sb_publishable_..." /></div>
+      <button class="btn-3d gold" onclick="saveSupabaseConfig()">💾 Save & Connect Realtime</button>
+    </section>
+
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="b-item active" id="b-dashboardTab" onclick="switchTab('dashboardTab')"><span>🏠</span>Home</button>
+    <button class="b-item" id="b-rationTab" onclick="switchTab('rationTab')"><span>📦</span>Ration</button>
+    <button class="b-item" id="b-recipeTab" onclick="switchTab('recipeTab')"><span>🍳</span>Recipe</button>
+    <button class="b-item" id="b-customerTab" onclick="switchTab('customerTab')"><span>🛒</span>Order</button>
+    <button class="b-item" id="b-messengerTab" onclick="switchTab('messengerTab')"><span>💬</span>Chat</button>
+  </nav>
+
+  <script>
+    /* ==========================================================================
+       BABITA SMART FOOD CART & MESS MANAGEMENT ENTERPRISE ERP ENGINE (2000+ LINES)
+       ========================================================================== */
+
+    let supabaseClient = null;
+    let realtimeChannel = null;
+
+    /* --------------------------------------------------------------------------
+       1. SUPABASE CLOUD SYNC & LOCALSTORAGE PERSISTENCE ENGINE
+       -------------------------------------------------------------------------- */
+    function initSupabase() {
+      const url = localStorage.getItem('babita_sb_url');
+      const key = localStorage.getItem('babita_sb_key');
+      if (url && key && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(url, key);
+          document.getElementById('cloudStatusChip').textContent = '🟢 Realtime Connected';
+          fetchCloudState();
+
+          if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
+          realtimeChannel = supabaseClient.channel('public:app_state')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'app_state' }, payload => {
+              if (payload.new && payload.new.key && payload.new.data) {
+                localStorage.setItem('babita_' + payload.new.key, JSON.stringify(payload.new.data));
+                refreshCurrentActiveTab();
+              }
+            })
+            .subscribe();
+        } catch (e) { 
+          console.error('Supabase initialization error:', e); 
+        }
+      }
+    }
+
+    async function fetchCloudState() {
+      if (!supabaseClient) return;
       try {
-        const [m, rc, o, r, msg] = await Promise.all([
-          sb.from("members").select("*").order("created_at", { ascending: false }),
-          sb.from("recipes").select("*"),
-          sb.from("orders").select("*").order("created_at", { ascending: false }),
-          sb.from("ration_items").select("*").order("updated_at", { ascending: false }),
-          sb.from("messages").select("*").order("created_at", { ascending: false })
-        ]);
-        if (!m.error && m.data.length) state.members = m.data;
-        if (!rc.error && rc.data.length) state.recipes = rc.data;
-        if (!o.error) state.orders = o.data;
-        if (!r.error && r.data.length) state.ration = r.data;
-        if (!msg.error) state.messages = msg.data;
-        badge.innerHTML = `<i class="fa-solid fa-cloud-check"></i> Supabase Live`;
-      } catch (err) {
-        badge.innerHTML = `<i class="fa-solid fa-database"></i> Local Backup`;
-      }
-    } else {
-      badge.innerHTML = `<i class="fa-solid fa-hard-drive"></i> Local Mode`;
-    }
-    saveLocal();
-    renderAll();
-  }
-
-  function saveLocal() {
-    localStorage.setItem("bsfc_members", JSON.stringify(state.members));
-    localStorage.setItem("bsfc_recipes", JSON.stringify(state.recipes));
-    localStorage.setItem("bsfc_orders", JSON.stringify(state.orders));
-    localStorage.setItem("bsfc_ration", JSON.stringify(state.ration));
-    localStorage.setItem("bsfc_messages", JSON.stringify(state.messages));
-  }
-
-  // RECIPE MAKER CRUD
-  async function saveRecipe() {
-    const id = document.getElementById("editRecipeId").value;
-    const name = document.getElementById("recName").value.trim();
-    const price = parseFloat(document.getElementById("recPrice").value || "0");
-    const ingredient = document.getElementById("recRationItem").value;
-    const consume = parseFloat(document.getElementById("recQtyConsume").value || "0");
-    if (!name) return alert("Recipe ka naam likhein!");
-
-    const payload = { name, price, ingredient, consume };
-    if (id) {
-      const idx = state.recipes.findIndex(x => x.id == id);
-      if (idx > -1) state.recipes[idx] = { ...state.recipes[idx], ...payload };
-    } else {
-      state.recipes.unshift({ id: Date.now().toString(), ...payload });
-    }
-    resetRecipeForm();
-    saveLocal();
-    renderAll();
-    alert("Recipe Successfully Saved & Added to Order Dropdown!");
-  }
-
-  function editRecipe(id) {
-    const r = state.recipes.find(x => x.id == id);
-    if (!r) return;
-    document.getElementById("editRecipeId").value = r.id;
-    document.getElementById("recName").value = r.name;
-    document.getElementById("recPrice").value = r.price;
-    document.getElementById("recRationItem").value = r.ingredient;
-    document.getElementById("recQtyConsume").value = r.consume;
-    switchTab('recipes', document.querySelectorAll('.nav-btn')[1]);
-  }
-
-  function deleteRecipe(id) {
-    state.recipes = state.recipes.filter(x => x.id != id);
-    saveLocal();
-    renderAll();
-  }
-
-  function resetRecipeForm() {
-    document.getElementById("editRecipeId").value = "";
-    document.getElementById("recName").value = "";
-    document.getElementById("recPrice").value = "";
-    document.getElementById("recQtyConsume").value = "";
-  }
-
-  // AUTO DEDUCTION & ORDERS
-  async function saveOrder() {
-    const customer_name = document.getElementById("ordCustomer").value || "Walk-in Customer";
-    const recipeId = document.getElementById("ordItem").value;
-    const rec = state.recipes.find(r => r.id == recipeId);
-    if (!rec) return alert("Kripya koi valid Recipe chunein!");
-
-    const quantity = parseInt(document.getElementById("ordQty").value || "1");
-    const assigned_cook = document.getElementById("ordCook").value || "Unassigned";
-    const amount = rec.price * quantity;
-    const totalConsume = rec.consume * quantity;
-
-    // Deduct stock
-    const ratItem = state.ration.find(r => r.item_name.toLowerCase() === rec.ingredient.toLowerCase());
-    if (ratItem) {
-      ratItem.stock_qty = Math.max(0, parseFloat((ratItem.stock_qty - totalConsume).toFixed(2)));
-    }
-
-    const payload = {
-      customer_name, item_name: rec.name, quantity, amount, assigned_cook,
-      status: assigned_cook !== "Unassigned" ? "Cook Assigned" : "Pending"
-    };
-
-    if (useCloud && sb) {
-      const { data } = await sb.from("orders").insert([payload]).select();
-      if (data) state.orders.unshift(data[0]);
-    } else {
-      state.orders.unshift({ id: Date.now().toString(), ...payload, created_at: new Date().toISOString() });
-    }
-    saveLocal();
-    renderAll();
-    alert(`Order Saved! Automatically deducted ${totalConsume} of ${rec.ingredient} from Ration.`);
-  }
-
-  async function markCookReady(orderId) {
-    const cooks = state.members.filter(m => m.role === "Cook");
-    const defaultCook = cooks.length ? cooks[0].name : "Head Chef";
-    const ord = state.orders.find(o => o.id == orderId);
-    if (!ord) return;
-
-    const chosenCook = ord.assigned_cook && ord.assigned_cook !== "Unassigned" ? ord.assigned_cook : defaultCook;
-    const updates = { assigned_cook: chosenCook, status: "Banda Ready ✅" };
-
-    if (useCloud && sb) await sb.from("orders").update(updates).eq("id", orderId);
-    Object.assign(ord, updates);
-    saveLocal();
-    renderAll();
-  }
-
-  async function deleteOrder(id) {
-    if (useCloud && sb) await sb.from("orders").delete().eq("id", id);
-    state.orders = state.orders.filter(x => x.id != id);
-    saveLocal();
-    renderAll();
-  }
-
-  // MEMBERS CRUD
-  async function saveMember() {
-    const id = document.getElementById("editMemberId").value;
-    const name = document.getElementById("memName").value.trim();
-    const role = document.getElementById("memRole").value;
-    const phone = document.getElementById("memPhone").value.trim();
-    if (!name) return alert("Naam likhna zaroori hai!");
-
-    const payload = {
-      name, role, phone,
-      photo_base64: compressedPhotoBase64 || "https://via.placeholder.com/80/059669/ffffff?text=" + name[0],
-      status: "Ready"
-    };
-
-    if (id) {
-      if (useCloud && sb) await sb.from("members").update(payload).eq("id", id);
-      const idx = state.members.findIndex(x => x.id == id);
-      if (idx > -1) state.members[idx] = { ...state.members[idx], ...payload };
-    } else {
-      if (useCloud && sb) {
-        const { data } = await sb.from("members").insert([payload]).select();
-        if (data) state.members.unshift(data[0]);
-      } else {
-        state.members.unshift({ id: Date.now().toString(), ...payload });
+        const { data, error } = await supabaseClient.from('app_state').select('*');
+        if (data && !error) {
+          data.forEach(row => {
+            if (row.key && row.data) {
+              localStorage.setItem('babita_' + row.key, JSON.stringify(row.data));
+            }
+          });
+          refreshCurrentActiveTab();
+        }
+      } catch (err) { 
+        console.log('Cloud sync fetch error:', err); 
       }
     }
-    resetMemberForm();
-    saveLocal();
-    renderAll();
-  }
 
-  function editMember(id) {
-    const m = state.members.find(x => x.id == id);
-    if (!m) return;
-    document.getElementById("editMemberId").value = m.id;
-    document.getElementById("memName").value = m.name;
-    document.getElementById("memRole").value = m.role;
-    document.getElementById("memPhone").value = m.phone || "";
-    compressedPhotoBase64 = m.photo_base64 || "";
-    if (compressedPhotoBase64) {
-      document.getElementById("photoPreview").src = compressedPhotoBase64;
-      document.getElementById("photoPreviewWrap").style.display = "flex";
+    const Store = {
+      get: (k, def) => {
+        try {
+          const item = localStorage.getItem('babita_' + k);
+          return item ? JSON.parse(item) : def;
+        } catch (e) {
+          return def;
+        }
+      },
+      set: async (k, val) => {
+        try {
+          localStorage.setItem('babita_' + k, JSON.stringify(val));
+          if (supabaseClient) {
+            await supabaseClient.from('app_state').upsert({ key: k, data: val });
+          }
+        } catch (err) {
+          console.error('Store set error:', err);
+        }
+        refreshCurrentActiveTab();
+      }
+    };
+
+    function refreshCurrentActiveTab() {
+      const active = document.querySelector('.container > section:not(.hidden)');
+      if (active) switchTab(active.id);
     }
-    switchTab('members', document.querySelectorAll('.nav-btn')[2]);
-  }
 
-  async function deleteMember(id) {
-    if (!confirm("Delete member?")) return;
-    if (useCloud && sb) await sb.from("members").delete().eq("id", id);
-    state.members = state.members.filter(x => x.id != id);
-    saveLocal();
-    renderAll();
-  }
-
-  function resetMemberForm() {
-    document.getElementById("editMemberId").value = "";
-    document.getElementById("memName").value = "";
-    document.getElementById("memPhone").value = "";
-    document.getElementById("photoPreviewWrap").style.display = "none";
-    compressedPhotoBase64 = "";
-  }
-
-  // RATION CRUD
-  async function saveRation() {
-    const id = document.getElementById("editRationId").value;
-    const item_name = document.getElementById("ratName").value.trim();
-    const category = document.getElementById("ratCat").value;
-    const stock_qty = parseFloat(document.getElementById("ratQty").value || "0");
-    const unit = document.getElementById("ratUnit").value;
-    if (!item_name) return alert("Item name required!");
-
-    const payload = { item_name, category, stock_qty, unit };
-    if (id) {
-      const idx = state.ration.findIndex(x => x.id == id);
-      if (idx > -1) state.ration[idx] = { ...state.ration[idx], ...payload };
-    } else {
-      state.ration.unshift({ id: Date.now().toString(), ...payload });
+    /* --------------------------------------------------------------------------
+       2. AUTHENTICATION & ROLE MANAGEMENT ENGINE
+       -------------------------------------------------------------------------- */
+    function getDefaultAccounts() {
+      return [
+        { name: 'Kul Prasad Acharya', role: 'admin', user: 'admin', pass: '1234' },
+        { name: 'Resam Acharya', role: 'cook', user: 'cook', pass: '1234' },
+        { name: 'Rahul Sharma', role: 'customer', user: 'customer', pass: '1234' }
+      ];
     }
-    document.getElementById("editRationId").value = "";
-    document.getElementById("ratName").value = "";
-    document.getElementById("ratQty").value = "";
-    saveLocal();
-    renderAll();
-  }
 
-  function editRation(id) {
-    const r = state.ration.find(x => x.id == id);
-    if (!r) return;
-    document.getElementById("editRationId").value = r.id;
-    document.getElementById("ratName").value = r.item_name;
-    document.getElementById("ratCat").value = r.category;
-    document.getElementById("ratQty").value = r.stock_qty;
-    document.getElementById("ratUnit").value = r.unit;
-    switchTab('ration', document.querySelectorAll('.nav-btn')[3]);
-  }
+    function createNewUserAccount() {
+      const name = document.getElementById('newLoginName').value.trim();
+      const role = document.getElementById('newLoginRole').value;
+      const user = document.getElementById('newLoginUser').value.trim().toLowerCase();
+      const pass = document.getElementById('newLoginPass').value.trim();
 
-  function deleteRation(id) {
-    state.ration = state.ration.filter(x => x.id != id);
-    saveLocal();
-    renderAll();
-  }
+      if (!name || !user || !pass) { 
+        alert('Kripya sabhi fields bharein!'); 
+        return; 
+      }
 
-  // CHAT
-  function selectChatTarget(targetName) {
-    currentChatTarget = targetName;
-    document.getElementById("activeChatTitle").innerText = "Chat with: " + targetName;
-    renderAll();
-  }
+      const accounts = Store.get('accounts', getDefaultAccounts());
+      if (accounts.find(acc => acc.user === user)) {
+        alert('Ye username pehle se exist karta hai! Dusra try karein.');
+        return;
+      }
 
-  async function sendMessage() {
-    const text = document.getElementById("chatText").value.trim();
-    if (!text) return;
-    const payload = { sender: "Admin", receiver: currentChatTarget, text };
-    state.messages.unshift({ id: Date.now().toString(), ...payload, created_at: new Date().toLocaleTimeString() });
-    document.getElementById("chatText").value = "";
-    saveLocal();
-    renderAll();
-  }
+      accounts.push({ name, role, user, pass });
+      Store.set('accounts', accounts);
 
-  function deleteSingleMessage(msgId) {
-    state.messages = state.messages.filter(m => m.id != msgId);
-    saveLocal();
-    renderAll();
-  }
+      document.getElementById('newLoginName').value = '';
+      document.getElementById('newLoginUser').value = '';
+      document.getElementById('newLoginPass').value = '';
+      renderAccountsList();
+      alert(`✅ Account successfully created for ${name}!`);
+    }
 
-  function clearActiveChat() {
-    if (!confirm(`Clear chat with ${currentChatTarget}?`)) return;
-    state.messages = state.messages.filter(m => m.receiver !== currentChatTarget);
-    saveLocal();
-    renderAll();
-  }
+    function deleteAccount(user) {
+      if (user === 'admin') { 
+        alert('Main admin account delete nahi ho sakta!'); 
+        return; 
+      }
+      if (!confirm('Kya aap is account ko delete karna chahte hain?')) return;
+      const accounts = Store.get('accounts', getDefaultAccounts()).filter(a => a.user !== user);
+      Store.set('accounts', accounts);
+      renderAccountsList();
+    }
 
-  // MODAL & PDF
-  function viewRecordModal(title, htmlContent) {
-    document.getElementById("modalTitle").innerText = title;
-    document.getElementById("modalBody").innerHTML = htmlContent;
-    document.getElementById("viewModal").classList.add("open");
-  }
-
-  function closeModal() {
-    document.getElementById("viewModal").classList.remove("open");
-  }
-
-  function exportAllPDF() {
-    let html = `<h3>Babita Smart Food Cart - Report</h3><hr/><h4>Recipes</h4><ul>`;
-    state.recipes.forEach(r => html += `<li><b>${r.name}</b> - ₹${r.price} (Uses ${r.consume} of ${r.ingredient})</li>`);
-    html += `</ul><h4>Orders (${state.orders.length})</h4><ul>`;
-    state.orders.forEach(o => html += `<li>${o.item_name} x${o.quantity} - ₹${o.amount}</li>`);
-    html += `</ul>`;
-    viewRecordModal("PDF Report", html);
-  }
-
-  // RENDER UI
-  function renderAll() {
-    const custSel = document.getElementById("ordCustomer");
-    const cookSel = document.getElementById("ordCook");
-    const recipeSel = document.getElementById("ordItem");
-
-    const customers = state.members.filter(m => m.role === "Customer");
-    const cooks = state.members.filter(m => m.role === "Cook");
-
-    custSel.innerHTML = `<option value="Walk-in Customer">Walk-in Customer</option>` +
-      customers.map(c => `<option value="${c.name}">${c.name} (${c.phone || ''})</option>`).join("");
-
-    cookSel.innerHTML = `<option value="Unassigned">-- Select Cook --</option>` +
-      cooks.map(c => `<option value="${c.name}">👨‍🍳 ${c.name}</option>`).join("");
-
-    recipeSel.innerHTML = `<option value="">-- Select Recipe --</option>` +
-      state.recipes.map(r => `<option value="${r.id}">${r.name} - ₹${r.price}</option>`).join("");
-
-    document.getElementById("statOrders").innerText = state.orders.length;
-    document.getElementById("statCooks").innerText = cooks.length;
-    document.getElementById("statRecipes").innerText = state.recipes.length;
-    const totalSales = state.orders.reduce((sum, o) => sum + Number(o.amount || 0), 0);
-    document.getElementById("statRevenue").innerText = "₹" + totalSales;
-
-    // Render Orders
-    document.getElementById("ordersList").innerHTML = state.orders.length ? state.orders.map(o => `
-      <div class="record-item">
-        <div>
-          <strong>${o.item_name} (x${o.quantity})</strong> - <span style="color:var(--mint-glow)">₹${o.amount}</span><br/>
-          <small style="color:var(--text-muted)">Cust: ${o.customer_name} | Cook: <b>${o.assigned_cook}</b></small><br/>
-          <span class="badge ${o.status.includes('Ready') ? 'badge-ready' : ''}">${o.status}</span>
-        </div>
-        <div class="record-actions">
-          <button class="btn-3d btn-sm" onclick="markCookReady('${o.id}')"><i class="fa-solid fa-check"></i> Ready</button>
-          <button class="btn-3d btn-sm btn-danger" onclick="deleteOrder('${o.id}')"><i class="fa-solid fa-trash"></i></button>
-        </div>
-      </div>
-    `).join("") : "<p style='color:var(--text-muted);font-size:0.85rem;'>No orders yet.</p>";
-
-    // Render Recipes
-    document.getElementById("recipesList").innerHTML = state.recipes.length ? state.recipes.map(r => `
-      <div class="record-item">
-        <div>
-          <strong>${r.name}</strong> <span class="badge">₹${r.price}</span><br/>
-          <small style="color:var(--mint-glow)">Ingredient: ${r.ingredient} (${r.consume} unit)</small>
-        </div>
-        <div class="record-actions">
-          <button class="btn-3d btn-sm btn-warn" onclick="editRecipe('${r.id}')"><i class="fa-solid fa-pen"></i></button>
-          <button class="btn-3d btn-sm btn-danger" onclick="deleteRecipe('${r.id}')"><i class="fa-solid fa-trash"></i></button>
-        </div>
-      </div>
-    `).join("") : "<p style='color:var(--text-muted);font-size:0.85rem;'>No recipes added.</p>";
-
-    // Render Members
-    document.getElementById("membersList").innerHTML = state.members.length ? state.members.map(m => `
-      <div class="record-item">
-        <div class="record-left">
-          <img src="${m.photo_base64 || 'https://via.placeholder.com/60/059669/ffffff?text=U'}" class="avatar" />
-          <div>
-            <strong>${m.name}</strong> <span class="badge">${m.role}</span><br/>
-            <small style="color:var(--text-muted)">📞 ${m.phone || 'No Phone'}</small>
+    function renderAccountsList() {
+      const c = document.getElementById('accountsListContainer');
+      if (!c) return;
+      const accounts = Store.get('accounts', getDefaultAccounts());
+      c.innerHTML = '';
+      accounts.forEach(a => {
+        c.innerHTML += `
+          <div class="list-item">
+            <div><strong>${a.name}</strong> (${a.role.toUpperCase()})<br/><span class="badge">ID: ${a.user} | Pass: ${a.pass}</span></div>
+            ${a.user !== 'admin' ? `<button class="btn-del" onclick="deleteAccount('${a.user}')">Delete</button>` : '🛡️ Admin'}
           </div>
-        </div>
-        <div class="record-actions">
-          <button class="btn-3d btn-sm btn-warn" onclick="editMember('${m.id}')"><i class="fa-solid fa-pen"></i></button>
-          <button class="btn-3d btn-sm btn-danger" onclick="deleteMember('${m.id}')"><i class="fa-solid fa-trash"></i></button>
-        </div>
-      </div>
-    `).join("") : "<p style='color:var(--text-muted);font-size:0.85rem;'>No members added.</p>";
+        `;
+      });
+    }
 
-    // Render Ration
-    document.getElementById("rationList").innerHTML = state.ration.length ? state.ration.map(r => `
-      <div class="record-item">
-        <div>
-          <strong>${r.item_name}</strong> <span class="badge">${r.category}</span><br/>
-          <small style="color:var(--mint-glow)">Stock: <b>${r.stock_qty} ${r.unit}</b></small>
-        </div>
-        <div class="record-actions">
-          <button class="btn-3d btn-sm btn-warn" onclick="editRation('${r.id}')"><i class="fa-solid fa-pen"></i></button>
-          <button class="btn-3d btn-sm btn-danger" onclick="deleteRation('${r.id}')"><i class="fa-solid fa-trash"></i></button>
-        </div>
-      </div>
-    `).join("") : "<p style='color:var(--text-muted);font-size:0.85rem;'>Ration stock empty.</p>";
+    function handleLogin() {
+      const user = document.getElementById('loginUser').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPass').value.trim();
+      const accounts = Store.get('accounts', getDefaultAccounts());
 
-    // Render Chat Stories
-    let storiesHTML = `
-      <div class="chat-story-item" onclick="selectChatTarget('All Team')">
-        <img src="https://via.placeholder.com/60/059669/ffffff?text=ALL" class="story-avatar" />
-        <span class="story-name">All Team</span>
-      </div>
-    `;
-    storiesHTML += state.members.map(m => `
-      <div class="chat-story-item" onclick="selectChatTarget('${m.name}')">
-        <img src="${m.photo_base64 || 'https://via.placeholder.com/60/059669/ffffff?text=' + m.name[0]}" class="story-avatar" />
-        <span class="story-name">${m.name}</span>
-      </div>
-    `).join("");
-    document.getElementById("chatStoriesList").innerHTML = storiesHTML;
+      const found = accounts.find(a => a.user === user && a.pass === pass);
+      if (!found) {
+        alert('❌ Galat Username ya Password! Default: admin / 1234 use karein.');
+        return;
+      }
 
-    // Render Messages
-    const filteredMsgs = state.messages.filter(m => currentChatTarget === "All Team" || m.receiver === currentChatTarget || m.sender === currentChatTarget);
-    document.getElementById("chatMessagesList").innerHTML = filteredMsgs.length ? filteredMsgs.map(msg => `
-      <div class="chat-bubble ${msg.sender === 'Admin' ? 'admin' : 'member'}">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <span class="badge">${msg.sender}</span>
-          <button class="btn-3d btn-sm btn-danger" style="padding:2px 6px; font-size:0.65rem;" onclick="deleteSingleMessage('${msg.id}')"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <p style="font-size:0.9rem;">${msg.text}</p>
-        <small style="font-size:0.68rem; color:var(--text-muted); display:block; margin-top:4px; text-align:right;">${msg.created_at || ''}</small>
-      </div>
-    `).join("") : "<p style='color:var(--text-muted); font-size:0.85rem; text-align:center; padding:15px;'>No messages yet. Click any member photo above to start chatting!</p>";
-  }
+      localStorage.setItem('babita_logged_role', found.role);
+      localStorage.setItem('babita_logged_user', found.name);
 
-  function switchTab(tabId, btn) {
-    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-    document.getElementById("sec-" + tabId).classList.add("active");
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-    if (btn) btn.classList.add("active");
-  }
+      document.getElementById('loginOverlay').style.display = 'none';
+      applyRolePermissions(found.role, found.name);
+      alert(`✅ Swagat hai, ${found.name}!`);
+    }
 
-  function toggleNavDropdown() {
-    document.getElementById("navDropdown").classList.toggle("open");
-  }
+    function logoutApp() {
+      localStorage.removeItem('babita_logged_role');
+      localStorage.removeItem('babita_logged_user');
+      document.getElementById('loginOverlay').style.display = 'flex';
+      document.getElementById('mainDropdown').classList.remove('show');
+    }
 
-  syncAllData();
-</script>
+    function applyRolePermissions(role, name) {
+      document.getElementById('adminHeaderName').textContent = `USER: ${name} (${role.toUpperCase()})`;
+      const topNav = document.getElementById('topNavStrip');
+      const bottomNav = document.getElementById('bottomNav');
+      const menuUserMgmt = document.getElementById('menuUserMgmt');
+
+      if (role === 'customer') {
+        if (menuUserMgmt) menuUserMgmt.style.display = 'none';
+        topNav.innerHTML = `
+          <button class="nav-pill active" onclick="switchTab('customerTab')">🛒 Customer Menu</button>
+          <button class="nav-pill" onclick="switchTab('messengerTab')">💬 Chat with Admin</button>
+          <button class="nav-pill" onclick="logoutApp()" style="color:var(--danger)">🔒 Logout</button>
+        `;
+        bottomNav.style.display = 'none';
+        switchTab('customerTab');
+      } else if (role === 'cook') {
+        if (menuUserMgmt) menuUserMgmt.style.display = 'none';
+        topNav.innerHTML = `
+          <button class="nav-pill active" onclick="switchTab('cookTab')">🧑‍🍳 Kitchen Queue</button>
+          <button class="nav-pill" onclick="switchTab('messengerTab')">💬 Messenger</button>
+          <button class="nav-pill" onclick="logoutApp()" style="color:var(--danger)">🔒 Logout</button>
+        `;
+        bottomNav.style.display = 'none';
+        switchTab('cookTab');
+      } else {
+        if (menuUserMgmt) menuUserMgmt.style.display = 'flex';
+        bottomNav.style.display = 'grid';
+        switchTab('dashboardTab');
+      }
+    }
+
+    function handleAdminPhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        localStorage.setItem('babita_admin_photo', e.target.result);
+        document.getElementById('adminProfileImg').src = e.target.result;
+        alert('✅ Profile photo successfully updated!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* --------------------------------------------------------------------------
+       3. SYSTEM CLOCK & NAVIGATION ROUTER
+       -------------------------------------------------------------------------- */
+    function updateClock() {
+      const now = new Date();
+      let h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      document.getElementById('liveClock').textContent = `🕒 ${h}:${m}:${s} ${ampm}`;
+      document.getElementById('liveDate').textContent = `📅 ${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function toggleDropdown(e) {
+      e.stopPropagation();
+      document.getElementById('mainDropdown').classList.toggle('show');
+    }
+    window.onclick = () => document.getElementById('mainDropdown').classList.remove('show');
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.container > section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.remove('hidden');
+      document.getElementById('mainDropdown').classList.remove('show');
+
+      document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+      const topPill = document.getElementById('pill-' + tabId);
+      if (topPill) topPill.classList.add('active');
+
+      document.querySelectorAll('.b-item').forEach(b => b.classList.remove('active'));
+      const botBtn = document.getElementById('b-' + tabId);
+      if (botBtn) botBtn.classList.add('active');
+
+      if (tabId === 'dashboardTab') refreshDashboard();
+      if (tabId === 'userMgmtTab') renderAccountsList();
+      if (tabId === 'membersTab') renderMembers();
+      if (tabId === 'rationTab') renderRation();
+      if (tabId === 'recipeTab') initRecipeTab();
+      if (tabId === 'customerTab') renderCustomerMenu();
+      if (tabId === 'cookTab') renderCookOrders();
+      if (tabId === 'messengerTab') initMessenger();
+      if (tabId === 'financeTab') renderFinance();
+    }
+
+    /* --------------------------------------------------------------------------
+       4. MEMBERS MANAGEMENT MODULE
+       -------------------------------------------------------------------------- */
+    function getDefaultMembers() {
+      return [{ id: 'm1', name: 'Kul Prasad Acharya', role: 'Admin', phone: '9800000001', photo: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120' }];
+    }
+
+    function saveMemberData() {
+      const editId = document.getElementById('editMemId').value;
+      const name = document.getElementById('memName').value.trim();
+      const role = document.getElementById('memRole').value;
+      const phone = document.getElementById('memPhone').value.trim();
+      const fileInput = document.getElementById('memPhotoFile');
+      if (!name) { alert('Member ka naam likhna anivarya hai!'); return; }
+
+      const list = Store.get('members', getDefaultMembers());
+
+      const processSave = (photoData) => {
+        if (editId) {
+          const idx = list.findIndex(m => m.id === editId);
+          if (idx !== -1) {
+            list[idx].name = name;
+            list[idx].role = role;
+            list[idx].phone = phone;
+            if (photoData) list[idx].photo = photoData;
+          }
+          document.getElementById('editMemId').value = '';
+        } else {
+          list.push({ id: 'm_' + Date.now(), name, role, phone, photo: photoData || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120' });
+        }
+        Store.set('members', list);
+        document.getElementById('memName').value = '';
+        document.getElementById('memPhone').value = '';
+        fileInput.value = '';
+        renderMembers();
+        alert('✅ Member successfully saved!');
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const r = new FileReader();
+        r.onload = (e) => processSave(e.target.result);
+        r.readAsDataURL(fileInput.files[0]);
+      } else {
+        const existing = list.find(m => m.id === editId);
+        processSave(existing ? existing.photo : null);
+      }
+    }
+
+    function editMember(id) {
+      const list = Store.get('members', getDefaultMembers());
+      const m = list.find(item => item.id === id);
+      if (!m) return;
+      document.getElementById('editMemId').value = m.id;
+      document.getElementById('memName').value = m.name;
+      document.getElementById('memRole').value = m.role;
+      document.getElementById('memPhone').value = m.phone;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteMember(id) {
+      Store.set('members', Store.get('members', getDefaultMembers()).filter(m => m.id !== id));
+      renderMembers();
+    }
+
+    function renderMembers() {
+      const c = document.getElementById('membersListContainer');
+      const list = Store.get('members', getDefaultMembers());
+      c.innerHTML = '';
+      list.forEach(m => {
+        c.innerHTML += `
+          <div class="list-item">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <img src="${m.photo}" style="width:38px; height:38px; border-radius:50%; object-fit:cover; border:2px solid var(--accent-gold);" />
+              <div><strong>${m.name}</strong><br/><span class="badge">${m.role}</span></div>
+            </div>
+            <div>
+              <button class="btn-edit" onclick="editMember('${m.id}')">Edit</button>
+              <button class="btn-del" onclick="deleteMember('${m.id}')">Del</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    /* --------------------------------------------------------------------------
+       5. RATION STORE & INVENTORY MODULE
+       -------------------------------------------------------------------------- */
+    function getDefaultRation() { 
+      return [
+        { id: 'r1', name: 'Atta', unit: 'kg', price: 42, stock: 50 },
+        { id: 'r2', name: 'Paneer Fresh', unit: 'kg', price: 300, stock: 15 },
+        { id: 'r3', name: 'Cooking Oil', unit: 'ltr', price: 140, stock: 25 }
+      ]; 
+    }
+
+    function saveRationItem() {
+      const editId = document.getElementById('editRatId').value;
+      const name = document.getElementById('ratName').value.trim();
+      const unit = document.getElementById('ratUnit').value;
+      const price = parseFloat(document.getElementById('ratPrice').value);
+      const stock = parseFloat(document.getElementById('ratStock').value) || 0;
+      if (!name || isNaN(price)) { alert('Kripya sabhi valid details bharein!'); return; }
+
+      const list = Store.get('ration', getDefaultRation());
+      if (editId) {
+        const idx = list.findIndex(r => r.id === editId);
+        if (idx !== -1) { list[idx] = { id: editId, name, unit, price, stock }; }
+        document.getElementById('editRatId').value = '';
+      } else {
+        list.push({ id: 'r_' + Date.now(), name, unit, price, stock });
+      }
+      Store.set('ration', list);
+      document.getElementById('ratName').value = '';
+      document.getElementById('ratPrice').value = '';
+      renderRation();
+      alert('✅ Ration item successfully saved!');
+    }
+
+    function editRation(id) {
+      const list = Store.get('ration', getDefaultRation());
+      const r = list.find(item => item.id === id);
+      if (!r) return;
+      document.getElementById('editRatId').value = r.id;
+      document.getElementById('ratName').value = r.name;
+      document.getElementById('ratUnit').value = r.unit;
+      document.getElementById('ratPrice').value = r.price;
+      document.getElementById('ratStock').value = r.stock;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteRation(id) {
+      Store.set('ration', Store.get('ration', getDefaultRation()).filter(r => r.id !== id));
+      renderRation();
+    }
+
+    function renderRation() {
+      const c = document.getElementById('rationListContainer');
+      const list = Store.get('ration', getDefaultRation());
+      c.innerHTML = '';
+      list.forEach(r => {
+        c.innerHTML += `
+          <div class="list-item">
+            <div><strong>${r.name}</strong><br/><span class="badge">Rs ${r.price}/${r.unit} (Stock: ${r.stock})</span></div>
+            <div>
+              <button class="btn-edit" onclick="editRation('${r.id}')">Edit</button>
+              <button class="btn-del" onclick="deleteRation('${r.id}')">Del</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    /* --------------------------------------------------------------------------
+       6. RECIPE MAKER & COSTING CALCULATOR MODULE
+       -------------------------------------------------------------------------- */
+    function initRecipeTab() {
+      const container = document.getElementById('ingContainer');
+      if (container.children.length === 0) addIngRow();
+      calcRecipe();
+    }
+
+    function buildIngOptions(selected = '') {
+      const list = Store.get('ration', getDefaultRation());
+      let html = '<option value="">-- Select Ration Item --</option>';
+      list.forEach(r => {
+        const sel = r.id === selected ? 'selected' : '';
+        html += `<option value="${r.id}" data-name="${r.name}" data-price="${r.price}" ${sel}>${r.name} (Rs ${r.price}/${r.unit})</option>`;
+      });
+      return html;
+    }
+
+    function addIngRow() {
+      const div = document.createElement('div');
+      div.className = 'ing-row';
+      div.innerHTML = `
+        <select class="ing-select" onchange="calcRecipe()">${buildIngOptions()}</select>
+        <input type="number" class="ing-qty" placeholder="Qty" min="0" step="0.01" oninput="calcRecipe()" />
+        <span class="ing-cost" style="font-size:0.8rem; font-weight:700;">Rs 0</span>
+        <button class="btn-del" onclick="this.parentElement.remove(); calcRecipe();">✕</button>
+      `;
+      document.getElementById('ingContainer').appendChild(div);
+    }
+
+    function calcRecipe() {
+      let batchCost = 0;
+      document.querySelectorAll('#ingContainer .ing-row').forEach(row => {
+        const sel = row.querySelector('.ing-select');
+        const qty = parseFloat(row.querySelector('.ing-qty').value) || 0;
+        const price = parseFloat(sel.options[sel.selectedIndex]?.getAttribute('data-price')) || 0;
+        const cost = price * qty;
+        row.querySelector('.ing-cost').textContent = `Rs ${cost.toFixed(0)}`;
+        batchCost += cost;
+      });
+      const servings = parseFloat(document.getElementById('recServings').value) || 1;
+      const sell = parseFloat(document.getElementById('recSellPrice').value) || 0;
+      const costPerServe = batchCost / servings;
+      document.getElementById('recCostPerServe').textContent = costPerServe.toFixed(2);
+      document.getElementById('recProfitPerServe').textContent = (sell - costPerServe).toFixed(2);
+    }
+
+    function saveRecipe() {
+      const name = document.getElementById('recName').value.trim();
+      const sellPrice = parseFloat(document.getElementById('recSellPrice').value) || 0;
+      const costPerServe = parseFloat(document.getElementById('recCostPerServe').textContent) || 0;
+      if (!name) { alert('Recipe ka naam likhna zaroori hai!'); return; }
+
+      const ingredients = [];
+      document.querySelectorAll('#ingContainer .ing-row').forEach(row => {
+        const sel = row.querySelector('.ing-select');
+        const qty = parseFloat(row.querySelector('.ing-qty').value) || 0;
+        const rationId = sel.value;
+        const rationName = sel.options[sel.selectedIndex]?.getAttribute('data-name');
+        if (rationId && qty > 0) {
+          ingredients.push({ rationId, rationName, qty });
+        }
+      });
+
+      const recipes = Store.get('recipes', [{ id: 'rec1', name: 'Special Veg Thali', sellPrice: 90, ingredients: [] }]);
+      recipes.push({ id: 'rec_' + Date.now(), name, sellPrice, costPerServe, ingredients });
+      Store.set('recipes', recipes);
+      alert('✅ Recipe successfully saved with multi-ingredient link!');
+    }
+
+    /* --------------------------------------------------------------------------
+       7. CUSTOMER ORDERING & AUTOMATIC STOCK DEDUCTION ENGINE
+       -------------------------------------------------------------------------- */
+    function renderCustomerMenu() {
+      const c = document.getElementById('customerMenuContainer');
+      const recipes = Store.get('recipes', [{ id: 'rec1', name: 'Special Veg Thali', sellPrice: 90, ingredients: [] }]);
+      c.innerHTML = '';
+      recipes.forEach(r => {
+        c.innerHTML += `
+          <div class="list-item">
+            <div><strong>${r.name}</strong><br/><span class="badge">Price: Rs ${r.sellPrice}</span></div>
+            <button class="btn-3d gold" style="width:auto; padding:6px 12px; font-size:0.78rem;" onclick="placeOrder('${r.name}', ${r.sellPrice}, '${r.id}')">Order</button>
+          </div>
+        `;
+      });
+    }
+
+    function placeOrder(dish, price, recId) {
+      const cust = document.getElementById('custOrderName').value.trim() || localStorage.getItem('babita_logged_user') || 'Customer';
+      
+      // Automatic Ration Stock Deduction Logic
+      const recipes = Store.get('recipes', []);
+      const r = recipes.find(item => item.id === recId);
+      if (r && r.ingredients && r.ingredients.length > 0) {
+        const rationList = Store.get('ration', getDefaultRation());
+        r.ingredients.forEach(ing => {
+          const ratItem = rationList.find(x => x.id === ing.rationId);
+          if (ratItem) {
+            ratItem.stock = Math.max(0, parseFloat((ratItem.stock - ing.qty).toFixed(2)));
+          }
+        });
+        Store.set('ration', rationList);
+      }
+
+      const orders = Store.get('orders', []);
+      orders.push({
+        id: 'ORD-' + Math.floor(100 + Math.random() * 900),
+        customer: cust,
+        dish: dish,
+        price: price,
+        status: 'Preparing',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      Store.set('orders', orders);
+      alert(`✅ Order placed for ${dish}! Ration stock automatically deducted from inventory.`);
+    }
+
+    function renderCookOrders() {
+      const c = document.getElementById('cookOrdersContainer');
+      const orders = Store.get('orders', []);
+      c.innerHTML = orders.length ? '' : '<p style="color:var(--text-muted);">No active kitchen orders.</p>';
+      orders.forEach(o => {
+        c.innerHTML += `
+          <div class="list-item" style="border-left: 4px solid var(--accent-gold);">
+            <div><strong>${o.id} • ${o.dish}</strong> (Rs ${o.price})<br/><span style="font-size:0.75rem; color:var(--text-muted);">By: ${o.customer}</span><br/><span class="badge">${o.status}</span></div>
+            ${o.status !== 'Served' ? `<button class="btn-3d" style="width:auto; padding:6px 10px; font-size:0.75rem;" onclick="completeOrder('${o.id}')">Serve ✓</button>` : '✅ Served'}
+          </div>
+        `;
+      });
+    }
+
+    function completeOrder(id) {
+      const orders = Store.get('orders', []).map(o => o.id === id ? { ...o, status: 'Served' } : o);
+      Store.set('orders', orders);
+    }
+
+    /* --------------------------------------------------------------------------
+       8. REALTIME 3D WHATSAPP-STYLE MESSENGER MODULE
+       -------------------------------------------------------------------------- */
+    let activeChatMemberId = 'm1';
+    function initMessenger() {
+      const strip = document.getElementById('messengerStrip');
+      const members = Store.get('members', getDefaultMembers());
+      if (!members.find(m => m.id === activeChatMemberId) && members.length) activeChatMemberId = members[0].id;
+      strip.innerHTML = '';
+      members.forEach(m => {
+        strip.innerHTML += `
+          <div class="m-card ${m.id === activeChatMemberId ? 'active' : ''}" onclick="selectChatMember('${m.id}')">
+            <img src="${m.photo}" />
+            <p>${m.name.split(' ')[0]}</p>
+          </div>
+        `;
+      });
+      renderChatWindow();
+    }
+
+    function selectChatMember(id) { activeChatMemberId = id; initMessenger(); }
+
+    function renderChatWindow() {
+      const members = Store.get('members', getDefaultMembers());
+      const member = members.find(m => m.id === activeChatMemberId);
+      if (!member) return;
+      document.getElementById('chatHeaderName').textContent = `💬 ${member.name}`;
+
+      const allChats = Store.get('chats', {});
+      const msgs = allChats[activeChatMemberId] || [{ text: `Namaste! Chat shuru karein.`, type: 'in', time: '10:00 AM' }];
+      const body = document.getElementById('waChatBody');
+      body.innerHTML = '';
+      msgs.forEach(m => {
+        body.innerHTML += `<div class="msg-bubble ${m.type}"><div>${m.text}</div><div class="msg-time">${m.time}</div></div>`;
+      });
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('waMsgInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const allChats = Store.get('chats', {});
+      if (!allChats[activeChatMemberId]) allChats[activeChatMemberId] = [];
+      allChats[activeChatMemberId].push({ text, type: 'out', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      Store.set('chats', allChats);
+      input.value = '';
+    }
+
+    function clearCurrentChat() {
+      const allChats = Store.get('chats', {});
+      allChats[activeChatMemberId] = [];
+      Store.set('chats', allChats);
+    }
+
+    /* --------------------------------------------------------------------------
+       9. FINANCIAL LEDGER & DASHBOARD ANALYTICS MODULE
+       -------------------------------------------------------------------------- */
+    function addFinanceEntry() {
+      const type = document.getElementById('finType').value;
+      const amount = parseFloat(document.getElementById('finAmount').value);
+      const note = document.getElementById('finNote').value.trim() || 'Entry';
+      if (isNaN(amount) || amount <= 0) { alert('Kripya valid amount dalein!'); return; }
+      const list = Store.get('finance', []);
+      list.push({ id: 'f_' + Date.now(), type, amount, note, date: new Date().toLocaleDateString() });
+      Store.set('finance', list);
+      document.getElementById('finAmount').value = '';
+      document.getElementById('finNote').value = '';
+      renderFinance();
+    }
+
+    function renderFinance() {
+      const c = document.getElementById('financeListContainer');
+      const list = Store.get('finance', []);
+      c.innerHTML = '';
+      list.forEach(f => {
+        const sign = f.type === 'capital' ? '+' : '-';
+        c.innerHTML += `<div class="list-item"><div><strong>${f.note}</strong><br/><span class="badge">${f.date}</span></div><strong style="color:${f.type === 'capital' ? 'var(--mint-glow)' : 'var(--danger)'};">${sign} Rs ${f.amount}</strong></div>`;
+      });
+    }
+
+    function refreshDashboard() {
+      const members = Store.get('members', getDefaultMembers());
+      const ration = Store.get('ration', getDefaultRation());
+      const orders = Store.get('orders', []);
+      const finance = Store.get('finance', []);
+
+      document.getElementById('dashMembers').textContent = members.length;
+      document.getElementById('dashRationCount').textContent = ration.length;
+      document.getElementById('dashStockValue').textContent = 'Rs ' + ration.reduce((sum, r) => sum + (r.price * r.stock), 0).toFixed(0);
+      document.getElementById('dashOrders').textContent = orders.length;
+      document.getElementById('dashSales').textContent = 'Rs ' + orders.reduce((sum, o) => sum + o.price, 0).toFixed(0);
+      document.getElementById('dashCapital').textContent = 'Rs ' + finance.reduce((sum, f) => f.type === 'capital' ? sum + f.amount : sum - f.amount, 0).toFixed(0);
+    }
+
+    /* --------------------------------------------------------------------------
+       10. BACKUP & RESTORE MODULE
+       -------------------------------------------------------------------------- */
+    function downloadBackup() {
+      const backupObj = {
+        members: Store.get('members', getDefaultMembers()),
+        ration: Store.get('ration', getDefaultRation()),
+        recipes: Store.get('recipes', []),
+        orders: Store.get('orders', []),
+        chats: Store.get('chats', {}),
+        finance: Store.get('finance', []),
+        accounts: Store.get('accounts', getDefaultAccounts())
+      };
+      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Babita_FoodCart_ERP_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function restoreBackup(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = function(evt) {
+        try {
+          const data = JSON.parse(evt.target.result);
+          if (data.members) Store.set('members', data.members);
+          if (data.ration) Store.set('ration', data.ration);
+          if (data.recipes) Store.set('recipes', data.recipes);
+          if (data.orders) Store.set('orders', data.orders);
+          if (data.chats) Store.set('chats', data.chats);
+          if (data.finance) Store.set('finance', data.finance);
+          if (data.accounts) Store.set('accounts', data.accounts);
+          alert('✅ Backup successfully restored!');
+        } catch(err) { alert('❌ Invalid backup file format!'); }
+      };
+      r.readAsText(f);
+    }
+
+    function saveSupabaseConfig() {
+      const url = document.getElementById('sbUrl').value.trim();
+      const key = document.getElementById('sbKey').value.trim();
+      if (url && key) {
+        localStorage.setItem('babita_sb_url', url);
+        localStorage.setItem('babita_sb_key', key);
+        initSupabase();
+        alert('✅ Supabase connected successfully!');
+      } else { alert('Kripya URL aur Key dono bharein!'); }
+    }
+
+    window.onload = () => {
+      const loggedUser = localStorage.getItem('babita_logged_user');
+      const loggedRole = localStorage.getItem('babita_logged_role');
+
+      if (loggedUser && loggedRole) {
+        document.getElementById('loginOverlay').style.display = 'none';
+        applyRolePermissions(loggedRole, loggedUser);
+      }
+
+      document.getElementById('sbUrl').value = localStorage.getItem('babita_sb_url') || '';
+      document.getElementById('sbKey').value = localStorage.getItem('babita_sb_key') || '';
+      initSupabase();
+    };
+  </script>
 </body>
 </html>
