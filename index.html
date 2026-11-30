@@ -1545,7 +1545,9 @@
           return;
         }
         activeChatMemberId = linked.id;
-        strip.innerHTML = '';
+        const adminPhoto=Store.get('admin_photo',localStorage.getItem('babita_admin_photo')||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150');
+        const adminCount=(Store.get('chats',{})[linked.id]||[]).length;
+        strip.innerHTML=`<div class="m-card active" style="cursor:default"><img src="${adminPhoto}" alt="Admin photo" /><p>Admin</p><small style="color:var(--text-muted)">${adminCount} संदेश</small></div>`;
       } else {
         const visibleMembers=isStaffRole(role)?members.filter(m=>{const r=String(m.role||'').trim().toLowerCase();return role==='cook'?r==='delivery porter':r==='cook';}):members;
         if(isStaffRole(role)&&!['ADMIN_CHAT',...visibleMembers.map(m=>String(m.id))].includes(String(activeChatMemberId)))activeChatMemberId='ADMIN_CHAT';
