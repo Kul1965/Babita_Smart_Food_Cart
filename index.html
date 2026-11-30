@@ -1167,9 +1167,17 @@
     function filterIngOptions(input) {
       const row=input.closest('.ing-row'), select=row?.querySelector('.ing-select');
       if(!select)return;
-      const selected=select.value;
-      select.innerHTML=buildIngOptions(selected,input.value);
-      if(selected && !Array.from(select.options).some(o=>o.value===selected)) select.value='';
+      const query=String(input.value||'').trim().toLowerCase();
+      const list=Store.get('ration',getDefaultRation()).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),undefined,{sensitivity:'base'}));
+      const matches=list.filter(r=>String(r.name||'').toLowerCase().includes(query));
+      const previous=select.value;
+      select.innerHTML=buildIngOptions(previous,input.value);
+      if(query && matches.length){
+        const exact=matches.find(r=>String(r.name||'').toLowerCase()===query);
+        const prefix=matches.find(r=>String(r.name||'').toLowerCase().startsWith(query));
+        select.value=String((exact||prefix||matches[0]).id);
+      } else if(previous && Array.from(select.options).some(o=>o.value===previous)) select.value=previous;
+      else select.value='';
       syncIngSelected(select);
       calcRecipe();
     }
