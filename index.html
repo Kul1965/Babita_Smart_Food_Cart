@@ -1583,7 +1583,7 @@
       const body = document.getElementById('waChatBody');
       body.innerHTML = '';
       msgs.forEach(m => {
-        const sender = m.sender || (m.type === 'out' ? 'ADMIN' : member.name), loggedName=String(localStorage.getItem('babita_logged_user')||'').trim().toLowerCase(), outgoing=isCustomer ? String(sender).trim().toLowerCase()===loggedName : staffRole ? String(sender).trim().toLowerCase()===loggedName : (role==='admin'?m.type==='out':false);
+        const sender = m.sender || (m.type === 'out' ? 'ADMIN' : member.name), loggedName=String(localStorage.getItem('babita_logged_user')||'').trim().toLowerCase(), senderName=String(sender).trim().toLowerCase(), outgoing=isCustomer ? senderName===loggedName : staffRole ? senderName===loggedName : (role==='admin'?senderName==='admin':false);
         const row=document.createElement('div');row.className='msg-row '+(outgoing?'out':'in');
         const avatar=document.createElement('img');avatar.className='msg-avatar';avatar.alt=sender+' photo';
         const members=Store.get('members',getDefaultMembers()),senderMember=members.find(x=>String(x.name||'').toLowerCase()===String(sender||'').toLowerCase())||member;
