@@ -729,16 +729,27 @@
       });
     }
 
+    window.accountPassVisible = window.accountPassVisible || {};
+    function toggleAccountPassword(user) {
+      window.accountPassVisible[user] = !window.accountPassVisible[user];
+      renderAccountsList();
+    }
+
     function renderAccountsList() {
       const c = document.getElementById('accountsListContainer');
       if (!c) return;
       const accounts = Store.get('accounts', getDefaultAccounts());
       c.innerHTML = '';
       accounts.forEach(a => {
+        const visible = !!window.accountPassVisible[a.user];
+        const passwordText = visible ? a.pass : '••••••••';
         c.innerHTML += `
-          <div class="list-item">
-            <div><strong>${a.name}</strong> (${a.role.toUpperCase()})<br/><span class="badge">Username: ${a.user} | Password: ••••••••</span></div>
-            <button class="mini-btn" onclick="changeAccountPassword('${a.user}')">Change Password</button> ${a.user !== 'admin' ? `<button class="btn-del" onclick="deleteAccount('${a.user}')">Delete</button>` : '🛡️'}
+          <div class="list-item" style="flex-wrap:wrap;">
+            <div style="min-width:0;flex:1 1 150px;"><strong>${a.name}</strong> (${a.role.toUpperCase()})<br/><span class="badge">Username: ${a.user} | Password: ${passwordText}</span></div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button class="mini-btn" onclick="toggleAccountPassword('${a.user}')">${visible ? '🙈 Hide' : '👁 Show'}</button>
+              <button class="mini-btn" onclick="changeAccountPassword('${a.user}')">Change Password</button> ${a.user !== 'admin' ? `<button class="btn-del" onclick="deleteAccount('${a.user}')">Delete</button>` : '🛡️'}
+            </div>
           </div>
         `;
       });
