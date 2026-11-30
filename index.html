@@ -1311,7 +1311,7 @@
           <select class="ing-select" onchange="syncIngSelected(this);calcRecipe()">${buildIngOptions()}</select>
           <span class="ing-selected-label">No ingredient selected</span>
         </div>
-        <input type="number" class="ing-qty" placeholder="Qty" min="0" step="0.01" oninput="calcRecipe()" />
+        <input type="number" class="ing-qty" placeholder="Qty (e.g. 0.5)" min="0" step="any" inputmode="decimal" title="Decimal quantity allowed, e.g. 0.5 gram" oninput="calcRecipe()" />
         <span class="ing-cost" style="font-size:0.8rem; font-weight:700;">Rs 0</span>
         <button class="btn-del" onclick="this.parentElement.remove(); calcRecipe();">✕</button>
       `;
@@ -1325,7 +1325,7 @@
         const qty = parseFloat(row.querySelector('.ing-qty').value) || 0;
         const price = parseFloat(sel.options[sel.selectedIndex]?.getAttribute('data-price')) || 0;
         const cost = price * qty;
-        row.querySelector('.ing-cost').textContent = `Rs ${cost.toFixed(0)}`;
+        row.querySelector('.ing-cost').textContent = `Rs ${cost.toFixed(2)}`;
         batchCost += cost;
       });
       const servings = parseFloat(document.getElementById('recServings').value) || 1;
