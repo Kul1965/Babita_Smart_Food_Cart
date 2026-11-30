@@ -1698,12 +1698,16 @@ Babita Food Cart से जुड़े, खुशियों के रिश�
 
     window.onload = () => {
       renderRecipeList();
-      localStorage.removeItem('babita_logged_user');
-      localStorage.removeItem('babita_logged_role');
+      const savedRole = localStorage.getItem('babita_logged_role');
+      const savedUser = localStorage.getItem('babita_logged_user');
       document.getElementById('loginOverlay').style.display = 'none';
-      document.getElementById('topNavStrip').style.display = 'none';
-      document.getElementById('bottomNav').style.display = 'none';
-      switchTab('foodWelcomeTab');
+      if (savedRole && savedUser) {
+        applyRolePermissions(savedRole, savedUser);
+      } else {
+        document.getElementById('topNavStrip').style.display = 'none';
+        document.getElementById('bottomNav').style.display = 'none';
+        switchTab('foodWelcomeTab');
+      }
       const hour = new Date().getHours();
       const greeting = hour < 12 ? 'Good Morning ☀️' : hour < 17 ? 'Good Afternoon 🌼' : 'Good Evening 🌙';
       const greetingEl = document.getElementById('welcomeGreeting');
