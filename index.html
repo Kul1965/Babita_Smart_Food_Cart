@@ -100,6 +100,8 @@
     .section { display: none; animation: fadeIn 0.25s ease; }
     .section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .update-spin { display:inline-block; animation: update-spin 1.2s linear infinite; transform-origin:50% 50%; }
+    @keyframes update-spin { to { transform: rotate(360deg); } }
 
     .dash-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
     .dash-title h2 { font-size: 1.2rem; color: var(--accent-gold); display: flex; align-items: center; gap: 6px; font-weight: 800; }
@@ -311,7 +313,7 @@
         <div class="pdf-btns">
           <button class="mini-btn" onclick="window.print()">📄 PDF Report</button>
           <button class="mini-btn" onclick="switchTab('backupTab')">💾 Backup</button>
-          <button class="mini-btn" onclick="updateApp()">🔄 Update App</button>
+          <button class="mini-btn" onclick="updateApp()"><span class="update-spin" aria-hidden="true">⟳</span> Update App</button>
         </div>
       </div>
 
@@ -1547,7 +1549,6 @@
     }
 
     function updateApp() {
-      if (!confirm('App ko refresh karke latest published version load karein?')) return;
       window.location.reload();
     }
 
