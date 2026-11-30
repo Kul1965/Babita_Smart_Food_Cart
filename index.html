@@ -133,7 +133,10 @@
     .btn-3d.gold { background: linear-gradient(180deg, #ffc843, #d99311); color: #061810; box-shadow: 0 5px 0 #b37307, 0 8px 15px rgba(0,0,0,0.5); }
     .btn-3d.secondary { background: #0a362e; color: var(--text-light); border: 1px solid var(--border-dark); box-shadow: 0 4px 0 #05221c; }
 
-    .ing-row { display: grid; grid-template-columns: 2fr 1fr auto auto; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .ing-row { display: grid; grid-template-columns: minmax(0,2fr) minmax(70px,1fr) auto auto; gap: 6px; align-items: center; margin-bottom: 10px; padding: 9px; border: 1px solid rgba(110,231,183,.28); border-radius: 12px; background: linear-gradient(135deg,rgba(16,185,129,.10),rgba(244,180,26,.06)); box-shadow: 0 3px 8px rgba(0,0,0,.16); }
+    .ing-picker { min-width:0; display:flex; flex-direction:column; gap:4px; }
+    .ing-search { width:100%; min-width:0; padding:7px 9px; border:1px solid rgba(110,231,183,.45); border-radius:9px; background:#07382c; color:#d1fae5; font-size:.82rem; }
+    .ing-select { width:100%; min-width:0; padding:8px; border:1px solid #b99a48; border-radius:9px; background:linear-gradient(135deg,#e9fff5,#fff8df); color:#123d2e; font-size:.84rem; }
     .btn-del { background: #381515; color: var(--danger); border: 1px solid #5c2222; border-radius: 8px; padding: 6px 10px; font-weight: bold; cursor: pointer; font-size: 0.75rem; }
     .btn-edit { background: linear-gradient(180deg, #145746, #082f27); color: var(--accent-gold); border: 1px solid #24715a; border-radius: 9px; padding: 7px 12px; font-weight: 800; cursor: pointer; font-size: 0.78rem; box-shadow: 0 4px 0 #041d17, 0 5px 10px rgba(0,0,0,.35); margin: 0; }
     .btn-del { background: linear-gradient(180deg, #632626, #351313); color: #ff7777; border: 1px solid #874040; border-radius: 9px; padding: 7px 12px; font-weight: 800; cursor: pointer; font-size: 0.78rem; box-shadow: 0 4px 0 #210b0b, 0 5px 10px rgba(0,0,0,.35); }
@@ -1143,21 +1146,34 @@
       calcRecipe();
     }
 
-    function buildIngOptions(selected = '') {
-      const list = Store.get('ration', getDefaultRation());
+    function buildIngOptions(selected = '', search = '') {
+      const list = Store.get('ration', getDefaultRation()).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),undefined,{sensitivity:'base'}));
+      const q = String(search||'').trim().toLowerCase();
       let html = '<option value="">-- Select Item --</option>';
-      list.forEach(r => {
-        const sel = r.id === selected ? 'selected' : '';
+      list.filter(r=>!q||String(r.name||'').toLowerCase().includes(q)).forEach(r => {
+        const sel = String(r.id) === String(selected) ? 'selected' : '';
         html += `<option value="${r.id}" data-name="${r.name}" data-price="${r.price}" ${sel}>${r.name} (Rs ${r.price}/${r.unit})</option>`;
       });
       return html;
+    }
+
+    function filterIngOptions(input) {
+      const row=input.closest('.ing-row'), select=row?.querySelector('.ing-select');
+      if(!select)return;
+      const selected=select.value;
+      select.innerHTML=buildIngOptions(selected,input.value);
+      if(selected && !Array.from(select.options).some(o=>o.value===selected)) select.value='';
+      calcRecipe();
     }
 
     function addIngRow() {
       const div = document.createElement('div');
       div.className = 'ing-row';
       div.innerHTML = `
-        <select class="ing-select" onchange="calcRecipe()">${buildIngOptions()}</select>
+        <div class="ing-picker">
+          <input class="ing-search" type="search" placeholder="Search ingredient (type first letter…)" aria-label="Search ingredient" oninput="filterIngOptions(this)" />
+          <select class="ing-select" onchange="calcRecipe()">${buildIngOptions()}</select>
+        </div>
         <input type="number" class="ing-qty" placeholder="Qty" min="0" step="0.01" oninput="calcRecipe()" />
         <span class="ing-cost" style="font-size:0.8rem; font-weight:700;">Rs 0</span>
         <button class="btn-del" onclick="this.parentElement.remove(); calcRecipe();">✕</button>
