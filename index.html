@@ -413,6 +413,8 @@
     <!-- 4. RECIPE MAKER -->
     <section id="recipeTab" class="card-3d hidden">
       <h2>🍳 Recipe Maker & Automatic Deductions</h2>
+      <button class="btn-3d gold" id="toggleRecipeFormBtn" type="button" onclick="toggleRecipeForm()">＋ Add Recipe</button>
+      <div id="recipeFormPanel" class="hidden">
       <div class="form-group"><label>Recipe Name</label><input type="text" id="recName" placeholder="Veg Thali" /></div><div class="form-group"><label>Dish Photo</label><input type="file" id="recPhoto" accept="image/*" /></div><div class="form-group"><label>Dish Details</label><textarea id="recDescription" rows="3" placeholder="Ingredients, taste, special details"></textarea></div><div class="form-group"><label>Chef Recommendation</label><input id="recPraise" placeholder="Fresh, ghar jaisa swaad..." /></div><div class="form-group"><label>Preparation Time</label><input id="recPrepTime" placeholder="15-20 minutes" /></div>
       <div class="row-2 form-group">
         <div><label>Servings</label><input type="number" id="recServings" value="1" min="1" oninput="calcRecipe()" /></div>
@@ -427,6 +429,7 @@
       <div class="row-2">
         <button class="btn-3d secondary" onclick="addIngRow()">+ Ingredient</button>
         <button class="btn-3d gold" onclick="saveRecipe()">Save Recipe</button>
+      </div>
       </div>
       <hr style="margin:18px 0;border-color:var(--border-dark)">
       <h3 style="color:var(--accent-gold)">📋 Saved Recipe List <span id="recipeListCount" class="badge">0</span></h3>
@@ -1217,6 +1220,13 @@
       document.getElementById('recProfitPerServe').textContent = (sell - costPerServe).toFixed(2);
     }
 
+    function toggleRecipeForm(open) {
+      const panel=document.getElementById('recipeFormPanel'),btn=document.getElementById('toggleRecipeFormBtn');if(!panel||!btn)return;
+      const show=typeof open==='boolean'?open:panel.classList.contains('hidden');panel.classList.toggle('hidden',!show);btn.textContent=show?'− Close Recipe Form':'＋ Add Recipe';
+      if(show)panel.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    function resetRecipeForm(){['recName','recDescription','recPraise','recPrepTime'].forEach(id=>document.getElementById(id).value='');document.getElementById('recPhoto').value='';document.getElementById('recServings').value=1;document.getElementById('recSellPrice').value=90;document.getElementById('ingContainer').innerHTML='';addIngRow();calcRecipe();}
+
     function saveRecipe() {
       const name = document.getElementById('recName').value.trim();
       const sellPrice = parseFloat(document.getElementById('recSellPrice').value) || 0;
@@ -1235,7 +1245,7 @@
       });
 
       const recipes = Store.get('recipes', [{ id: 'rec1', name: 'Special Veg Thali', sellPrice: 90, ingredients: [] }]);
-      const servings=parseFloat(document.getElementById('recServings').value)||1; const finish = photo => { recipes.push({id:'rec_'+Date.now(),name,sellPrice,costPerServe,servings,ingredients,photo,description:document.getElementById('recDescription').value.trim(),praise:document.getElementById('recPraise').value.trim(),prepTime:document.getElementById('recPrepTime').value.trim()}); Store.set('recipes',recipes); renderRecipeList(); const dc=document.getElementById('dashRecipeCount'); if(dc)dc.textContent=recipes.length; alert('✅ Recipe menu card saved! Ingredient quantities aur per-serving cost bhi save hue.'); };
+      const servings=parseFloat(document.getElementById('recServings').value)||1; const finish = photo => { recipes.push({id:'rec_'+Date.now(),name,sellPrice,costPerServe,servings,ingredients,photo,description:document.getElementById('recDescription').value.trim(),praise:document.getElementById('recPraise').value.trim(),prepTime:document.getElementById('recPrepTime').value.trim()}); Store.set('recipes',recipes); renderRecipeList(); const dc=document.getElementById('dashRecipeCount'); if(dc)dc.textContent=recipes.length; resetRecipeForm(); toggleRecipeForm(false); alert('✅ Recipe menu card saved! Ingredient quantities aur per-serving cost bhi save hue.'); };
       const file=document.getElementById('recPhoto').files[0];
       if(!file){finish('');return;} if(!file.type.startsWith('image/')){alert('Image file select karein');return;}
       const reader=new FileReader(); reader.onload=e=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas'),sc=Math.min(1,720/Math.max(img.width,img.height));cv.width=Math.max(1,Math.round(img.width*sc));cv.height=Math.max(1,Math.round(img.height*sc));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);finish(cv.toDataURL('image/jpeg',.7));};img.src=e.target.result;};reader.readAsDataURL(file);
@@ -1248,7 +1258,7 @@
       if(!recipes.length){box.innerHTML='<p class="list-item">Abhi koi recipe save nahi hai. Upar form se recipe add karein.</p>';return;}
       recipes.forEach((r,i)=>{const item=document.createElement('div');item.className='list-item';item.style.cssText='display:flex;align-items:center;gap:12px;margin:8px 0;';
         item.innerHTML='<img src="'+(r.photo||'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=160')+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px"><div style="flex:1"><strong>'+(i+1)+'. '+r.name+'</strong><br><span class="badge">Rs '+(Number(r.sellPrice)||0)+'</span><small style="display:block">'+(r.prepTime||'')+'</small></div><button class="mini-btn" type="button">View</button>';
-        item.querySelector('button').onclick=()=>{document.getElementById('recName').value=r.name||'';document.getElementById('recSellPrice').value=r.sellPrice||0;document.getElementById('recDescription').value=r.description||'';document.getElementById('recPraise').value=r.praise||'';document.getElementById('recPrepTime').value=r.prepTime||'';document.getElementById('recServings').value=r.servings||1;document.getElementById('ingContainer').innerHTML='';(r.ingredients||[]).forEach(ing=>{addIngRow();const row=document.querySelector('#ingContainer .ing-row:last-child');if(row){row.querySelector('.ing-select').value=ing.rationId||'';syncIngSelected(row.querySelector('.ing-select'));row.querySelector('.ing-qty').value=ing.qty||'';}});calcRecipe();alert('Recipe details form mein load ho gaye. Save karne par nayi recipe banegi.');};
+        item.querySelector('button').onclick=()=>{toggleRecipeForm(true);document.getElementById('recName').value=r.name||'';document.getElementById('recSellPrice').value=r.sellPrice||0;document.getElementById('recDescription').value=r.description||'';document.getElementById('recPraise').value=r.praise||'';document.getElementById('recPrepTime').value=r.prepTime||'';document.getElementById('recServings').value=r.servings||1;document.getElementById('ingContainer').innerHTML='';(r.ingredients||[]).forEach(ing=>{addIngRow();const row=document.querySelector('#ingContainer .ing-row:last-child');if(row){row.querySelector('.ing-select').value=ing.rationId||'';syncIngSelected(row.querySelector('.ing-select'));row.querySelector('.ing-qty').value=ing.qty||'';}});calcRecipe();alert('Recipe details form mein load ho gaye. Save karne par nayi recipe banegi.');};
         const del=document.createElement('button');del.className='btn-del';del.textContent='Delete';del.onclick=()=>confirmAction('Recipe delete karein?',(r.name||'Yeh recipe')+' menu se hat jayegi. Kya aap sure hain?',()=>{const updated=Store.get('recipes',[]).filter(x=>x.id!==r.id);Store.set('recipes',updated);renderRecipeList();renderCustomerMenu();});item.appendChild(del);
         box.appendChild(item);
       });
