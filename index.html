@@ -241,6 +241,14 @@
     .welcome-login-front .food-login{font-size:1rem;padding:11px 30px;box-shadow:0 4px 0 #b98208,0 6px 12px #0006}
     @media(max-width:480px){.food-welcome .recipe-photo-slide,.food-welcome .recipe-text-slide{flex-basis:calc(100vw - 20px);max-width:calc(100vw - 20px)}.food-welcome .recipe-text-slide{min-height:0}.food-welcome .text-slider .recipe-copy{padding:9px}.food-welcome .text-slider .recipe-text-slide p{font-size:.8rem}}
 
+  
+    /* Give the welcome text cards more height on phones so the lower area isn't wasted. */
+    .food-welcome .text-slider .recipe-text-slide{min-height:300px;display:flex}
+    .food-welcome .text-slider .recipe-copy{width:100%;padding:18px 14px}
+    .food-welcome .text-slider .recipe-text-slide h3{font-size:1.05rem;margin-bottom:10px}
+    .food-welcome .text-slider .recipe-text-slide p{font-size:.95rem;line-height:1.55}
+    @media(min-width:600px){.food-welcome .text-slider .recipe-text-slide{min-height:230px}}
+
   </style>
 </head>
 <body>
