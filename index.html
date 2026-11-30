@@ -280,7 +280,7 @@
   </header>
 
   <!-- TOP NAV STRIP -->
-  <div class="top-nav-strip" id="topNavStrip">
+  <div class="top-nav-strip" id="topNavStrip" style="display:none">
     <button class="nav-pill" onclick="toggleDropdown(event)">☰ Menu ▼</button>
     <button class="nav-pill" id="pill-foodWelcomeTab" onclick="switchTab('foodWelcomeTab')">🍲 Food Stories</button>
     <button class="nav-pill active" id="pill-dashboardTab" onclick="switchTab('dashboardTab')">🏠 Home</button>
@@ -315,8 +315,8 @@
   <!-- CONTAINER -->
   <div class="container">
 
-    <section id="foodWelcomeTab" class="food-welcome hidden">
-      <div class="food-hero"><h2>स्वाद जो दिल से जुड़ जाए ❤️</h2><p>Babita Smart Food Cart में आपका स्वागत है। ताज़ा स्वाद, घर जैसा अपनापन और हर निवाले में खुशियों की छोटी-सी कहानी।</p><button class="food-login" onclick="openLoginOverlay()">🔐 Login</button></div>
+    <section id="foodWelcomeTab" class="food-welcome">
+      <div class="food-hero"><h2 id="welcomeGreeting">स्वाद जो दिल से जुड़ जाए ❤️</h2><p>Babita Smart Food Cart में आपका स्वागत है। ताज़ा स्वाद, घर जैसा अपनापन और हर निवाले में खुशियों की छोटी-सी कहानी।</p><button class="food-login" onclick="openLoginOverlay()">🔐 Login</button></div>
       <h2 class="food-section-title">आज की स्वादिष्ट रेसिपी 🍲</h2>
       <div class="recipe-slider" id="foodRecipeSlider">
         <article class="recipe-slide"><img src="https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=80" alt="Masala dosa"><div class="recipe-copy"><h3>मसाला डोसा</h3><p>करारा डोसा, मसालेदार आलू और नारियल चटनी—दक्षिण भारत का लाजवाब स्वाद।</p></div></article>
@@ -330,7 +330,7 @@
 Babita Food Cart से जुड़े, खुशियों के रिश्तेदार।</p></div>
     </section>
     <!-- 1. DASHBOARD -->
-    <section id="dashboardTab">
+    <section id="dashboardTab" class="hidden">
       <div class="dash-header-row">
         <div class="dash-title">
           <h2><i class="fa-solid fa-chart-pie"></i> Dashboard Overview</h2>
@@ -608,9 +608,6 @@ Babita Food Cart से जुड़े, खुशियों के रिश�
               if (row.key === 'admin_photo') applyAdminPhoto(row.data);
             }
           });
-          const savedRole = localStorage.getItem('babita_logged_role');
-          const savedName = localStorage.getItem('babita_logged_user');
-          if (savedRole && savedName) applyRolePermissions(savedRole, savedName);
           refreshCurrentActiveTab();
         }
       } catch (err) {
@@ -848,11 +845,15 @@ Babita Food Cart से जुड़े, खुशियों के रिश�
     function logoutApp() {
       localStorage.removeItem('babita_logged_role');
       localStorage.removeItem('babita_logged_user');
-      document.getElementById('loginOverlay').style.display = 'flex';
+      document.getElementById('loginOverlay').style.display = 'none';
+      document.getElementById('topNavStrip').style.display = 'none';
+      document.getElementById('bottomNav').style.display = 'none';
+      switchTab('foodWelcomeTab');
       document.getElementById('mainDropdown').classList.remove('show');
     }
 
     function applyRolePermissions(role, name) {
+      document.getElementById('topNavStrip').style.display = '';
       document.getElementById('adminHeaderName').textContent = `USER: ${name} (${role.toUpperCase()})`;
       const headerImg=document.getElementById('adminProfileImg');
       if(headerImg){
@@ -1700,13 +1701,16 @@ Babita Food Cart से जुड़े, खुशियों के रिश�
 
     window.onload = () => {
       renderRecipeList();
-      const loggedUser = localStorage.getItem('babita_logged_user');
-      const loggedRole = localStorage.getItem('babita_logged_role');
-
-      if (loggedUser && loggedRole) {
-        document.getElementById('loginOverlay').style.display = 'none';
-        applyRolePermissions(loggedRole, loggedUser);
-      }
+      localStorage.removeItem('babita_logged_user');
+      localStorage.removeItem('babita_logged_role');
+      document.getElementById('loginOverlay').style.display = 'none';
+      document.getElementById('topNavStrip').style.display = 'none';
+      document.getElementById('bottomNav').style.display = 'none';
+      switchTab('foodWelcomeTab');
+      const hour = new Date().getHours();
+      const greeting = hour < 12 ? 'Good Morning ☀️' : hour < 17 ? 'Good Afternoon 🌼' : 'Good Evening 🌙';
+      const greetingEl = document.getElementById('welcomeGreeting');
+      if (greetingEl) greetingEl.textContent = greeting + ' — स्वाद जो दिल से जुड़ जाए ❤️';
 
       // Pre-fill fields with hardcoded defaults if empty
       document.getElementById('sbUrl').value = DEFAULT_SB_URL;
