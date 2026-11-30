@@ -292,6 +292,7 @@
         <div class="pdf-btns">
           <button class="mini-btn" onclick="window.print()">📄 PDF Report</button>
           <button class="mini-btn" onclick="switchTab('backupTab')">💾 Backup</button>
+          <button class="mini-btn" onclick="updateApp()">🔄 Update App</button>
         </div>
       </div>
 
@@ -468,7 +469,6 @@
       <h2>💾 Backup & Restore</h2>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
         <button class="btn-3d gold" style="flex:1;min-width:190px" onclick="downloadBackup()">⬇️ Download JSON Backup</button>
-        <button class="btn-3d secondary" style="flex:1;min-width:150px" onclick="updateApp()">🔄 Update App</button>
       </div>
       <div class="form-group"><label>Restore File:</label><input type="file" accept=".json" onchange="restoreBackup(event)" /></div>
     </section>
