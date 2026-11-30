@@ -230,6 +230,17 @@
       .card-3d { background: #ffffff !important; border: 1px solid #ccc !important; box-shadow: none !important; color: #000 !important; }
       .list-item { background: #f9f9f9 !important; border: 1px solid #ddd !important; color: #000 !important; }
     }
+  
+    .food-welcome{padding:4px 0 8px!important;margin:0!important}
+    .food-welcome .food-section-title{margin:8px 0 6px!important}
+    .food-welcome .recipe-slider{gap:8px;padding:2px 0 5px!important;margin:0!important}
+    .food-welcome .recipe-photo-slide,.food-welcome .recipe-text-slide{flex-basis:calc(100vw - 24px);max-width:calc(100vw - 24px)}
+    .food-welcome .recipe-photo-slide img{height:clamp(105px,34vw,180px)}
+    .food-welcome .food-slider-controls{margin:3px 0 6px!important}
+    .welcome-login-front{display:flex;justify-content:center;margin:4px 0 6px}
+    .welcome-login-front .food-login{font-size:1rem;padding:11px 30px;box-shadow:0 4px 0 #b98208,0 6px 12px #0006}
+    @media(max-width:480px){.food-welcome .recipe-photo-slide,.food-welcome .recipe-text-slide{flex-basis:calc(100vw - 20px);max-width:calc(100vw - 20px)}.food-welcome .recipe-text-slide{min-height:0}.food-welcome .text-slider .recipe-copy{padding:9px}.food-welcome .text-slider .recipe-text-slide p{font-size:.8rem}}
+
   </style>
 </head>
 <body>
@@ -315,6 +326,7 @@
   <div class="container">
 
     <section id="foodWelcomeTab" class="food-welcome">
+      <div class="welcome-login-front"><button class="food-login" onclick="openLoginOverlay()">🔐 Login / प्रवेश करें</button></div>
       <h2 class="food-section-title">🍲 हमारे स्वाद की झलक</h2>
       <div class="recipe-slider photo-slider" id="foodRecipeSlider">
         <div class="recipe-photo-slide"><img src="https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=80" alt="Masala dosa"></div>
