@@ -36,6 +36,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background-color: var(--dark-bg); color: var(--text-light); padding-bottom: 95px; -webkit-print-color-adjust: exact; min-height: 100vh; }
 
+    .food-welcome{padding:16px 0 30px}.food-hero{background:linear-gradient(135deg,#064e3b,#0f766e);border:1px solid #d6ad35;border-radius:22px;padding:24px 18px;margin:12px 0 20px;text-align:center;box-shadow:var(--shadow-3d)}.food-hero h2{color:#ffe477;font-size:clamp(24px,6vw,38px);margin-bottom:10px}.food-hero p{color:#e2fff2;max-width:680px;margin:0 auto 14px;line-height:1.7}.food-login{border:0;border-radius:999px;background:linear-gradient(135deg,#ffe477,#eab308);color:#12352d;font-weight:800;padding:11px 22px;cursor:pointer}.food-section-title{text-align:center;color:#ffe477;margin:24px 0 14px;font-size:clamp(20px,5vw,28px)}.recipe-slider{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 16px}.recipe-slide{flex:0 0 min(82%,320px);scroll-snap-align:center;background:var(--card-dark);border:1px solid #23735b;border-radius:18px;overflow:hidden;box-shadow:var(--shadow-3d)}.recipe-slide img{width:100%;height:180px;object-fit:cover;display:block}.recipe-slide .recipe-copy{padding:15px}.recipe-slide h3{color:#ffe477;margin-bottom:7px}.recipe-slide p{color:#c7f9e5;line-height:1.55;font-size:.92rem}.food-about,.food-poem{background:var(--card-dark);border:1px solid var(--border-dark);border-radius:18px;padding:18px;margin:12px 0;line-height:1.75}.food-about h3,.food-poem h3{color:#ffe477;margin-bottom:8px}.food-poem{text-align:center;color:#d1fae5;font-style:italic}.food-poem p{white-space:pre-line}.food-slider-controls{display:flex;justify-content:center;gap:10px;margin-top:8px}.food-slider-controls button{border:1px solid #d6ad35;background:#0f473d;color:#ffe477;border-radius:50%;width:42px;height:42px;font-size:20px}
     /* AUTHENTICATION OVERLAY */
     #loginOverlay {
       position: fixed; inset: 0; background: rgba(4, 31, 26, 0.99); z-index: 9999;
@@ -310,6 +311,20 @@
   <!-- CONTAINER -->
   <div class="container">
 
+    <section id="foodWelcomeTab" class="food-welcome hidden">
+      <div class="food-hero"><h2>स्वाद जो दिल से जुड़ जाए ❤️</h2><p>Babita Smart Food Cart में आपका स्वागत है। ताज़ा स्वाद, घर जैसा अपनापन और हर निवाले में खुशियों की छोटी-सी कहानी।</p><button class="food-login" onclick="openLoginOverlay()">🔐 Login</button></div>
+      <h2 class="food-section-title">आज की स्वादिष्ट रेसिपी 🍲</h2>
+      <div class="recipe-slider" id="foodRecipeSlider">
+        <article class="recipe-slide"><img src="https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=80" alt="Masala dosa"><div class="recipe-copy"><h3>मसाला डोसा</h3><p>करारा डोसा, मसालेदार आलू और नारियल चटनी—दक्षिण भारत का लाजवाब स्वाद।</p></div></article>
+        <article class="recipe-slide"><img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80" alt="Indian meal"><div class="recipe-copy"><h3>घर जैसा थाली भोजन</h3><p>दाल, सब्ज़ी, रोटी और चावल का संतुलित मेल—सादगी में भरपूर स्वाद।</p></div></article>
+        <article class="recipe-slide"><img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80" alt="Samosa"><div class="recipe-copy"><h3>गरमा-गरम समोसा</h3><p>मसालेदार भरावन और कुरकुरी परत—चाय के साथ हर बार खास।</p></div></article>
+      </div><div class="food-slider-controls"><button onclick="moveFoodSlider(-1)" aria-label="Previous recipe">‹</button><button onclick="moveFoodSlider(1)" aria-label="Next recipe">›</button></div>
+      <h2 class="food-section-title">हमारे बारे में 🌿</h2><div class="food-about"><h3>खाने में स्वाद, सेवा में अपनापन</h3><p>Babita Smart Food Cart का मकसद है हर ग्राहक तक स्वादिष्ट, साफ-सुथरा और प्यार से तैयार भोजन पहुँचाना। हमारी कोशिश—आपके रोज़ के खाने में ताज़गी, भरोसा और घर जैसा एहसास जोड़ना।</p></div>
+      <div class="food-poem"><h3>स्वाद की छोटी-सी कविता ✨</h3><p>गरम रोटी की खुशबू, दाल में प्यार घुला,
+हर एक निवाले में, अपनापन सा मिला।
+मुस्कान के संग परोसें, स्वाद नया हर बार,
+Babita Food Cart से जुड़े, खुशियों के रिश्तेदार।</p></div>
+    </section>
     <!-- 1. DASHBOARD -->
     <section id="dashboardTab">
       <div class="dash-header-row">
