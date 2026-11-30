@@ -295,7 +295,6 @@
   <!-- DROPDOWN MENU -->
   <div id="mainDropdown" class="dropdown-menu">
     <div class="dd-item" onclick="switchTab('dashboardTab')"><i class="fa-solid fa-house"></i> Dashboard</div>
-    <div class="dd-item" onclick="switchTab('foodWelcomeTab')">🍲 Food Stories & Recipes</div>
     <div class="dd-item" onclick="switchTab('userMgmtTab')" id="menuUserMgmt"><i class="fa-solid fa-key"></i> Create User & Password</div>
     <div class="dd-item" onclick="document.getElementById('adminPhotoInput').click()"><i class="fa-solid fa-camera"></i> Change Photo</div>
     <div class="dd-item" onclick="switchTab('membersTab')"><i class="fa-solid fa-users"></i> Members Directory</div>
@@ -885,7 +884,6 @@ Babita Food Cart से जुड़े, खुशियों के रिश�
       if (role === 'customer') {
         if (menuUserMgmt) menuUserMgmt.style.display = 'none';
         topNav.innerHTML = `
-          <button class="nav-pill" onclick="switchTab('foodWelcomeTab')">🍲 Food Stories</button>
           <button class="nav-pill active" onclick="switchTab('customerTab')">🛒 Customer Menu</button>
           <button class="nav-pill" onclick="switchTab('messengerTab')">💬 Chat with Admin</button>
           <button class="nav-pill" onclick="logoutApp()" style="color:var(--danger)">🔒 Logout</button>
@@ -912,7 +910,6 @@ Babita Food Cart से जुड़े, खुशियों के रिश�
         switchTab('cookTab');
       } else {
         if (menuUserMgmt) menuUserMgmt.style.display = 'flex';
-        if(role==='admin' && topNav && !topNav.querySelector('[data-food-welcome]')) topNav.insertAdjacentHTML('afterbegin', '<button class="nav-pill" data-food-welcome onclick="switchTab(\'foodWelcomeTab\')">🍲 Food Stories</button>');
         bottomNav.style.display = 'grid';
         switchTab('dashboardTab');
       }
