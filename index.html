@@ -124,6 +124,9 @@
     .op-card:hover { border-color: var(--mint-primary); transform: translateY(-2px); }
     .op-card-left span.label { display: block; font-size: 0.79rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
     .op-card-left strong.val { font-size: 1.3rem; color: var(--accent-gold); font-weight: 800; }
+    .recipe-op-card { padding: 11px 13px; }
+    .recipe-op-card .op-card-left .recipe-count-line { display:flex; align-items:baseline; gap:5px; flex-wrap:wrap; }
+    .recipe-op-card .op-card-left small { font-size:.78rem; line-height:1.2; color:var(--text-light); }
     .op-card-icon { font-size: 1.85rem; background: var(--dark-bg); width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--border-dark); }
 
     .card-3d { background: linear-gradient(145deg, var(--card-light), var(--card-dark)); border-radius: 18px; padding: 18px; border: 1px solid var(--border-dark); box-shadow: var(--shadow-3d); margin-bottom: 16px; }
@@ -445,8 +448,8 @@
         <div class="op-card" onclick="switchTab('recordsTab')"><div class="op-card-left"><span class="label">Ration Cost (estimate)</span><strong class="val" id="dashRationCost">Rs 0</strong></div><div class="op-card-icon">🧾</div></div>
         <div class="op-card" onclick="switchTab('recordsTab')"><div class="op-card-left"><span class="label">Gross Profit (estimate)</span><strong class="val" id="dashGrossProfit">Rs 0</strong></div><div class="op-card-icon">📈</div></div>
         <div class="op-card" onclick="switchTab('recordsTab')"><div class="op-card-left"><span class="label">Business Records</span><strong class="val" id="dashRecordCount">0</strong><small>Ration, recipe usage & PDF</small></div><div class="op-card-icon">🗂️</div></div>
-        <div class="op-card" onclick="switchTab('recipeTab'); renderRecipeList();" style="cursor:pointer;">
-          <div class="op-card-left"><span class="label">Saved Recipes</span><strong class="val" id="dashRecipeCount">0</strong><small>Tap to view recipes</small></div>
+        <div class="op-card recipe-op-card" onclick="switchTab('recipeTab'); renderRecipeList();" style="cursor:pointer;">
+          <div class="op-card-left"><span class="label">Saved Recipes</span><div class="recipe-count-line"><strong class="val" id="dashRecipeCount">0</strong><small>Tap to view recipes</small></div></div>
           <div class="op-card-icon">🍳</div>
         </div>
       </div>
