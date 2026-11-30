@@ -633,15 +633,6 @@
           select.appendChild(option);
         });
       } else if (role === 'porter') {
-        if (menuUserMgmt) menuUserMgmt.style.display = 'none';
-        topNav.innerHTML = `
-          <button class="nav-pill active" onclick="switchTab('porterTab')">🚚 Porter Dashboard</button>
-          <button class="nav-pill" onclick="switchTab('messengerTab')">💬 Messenger</button>
-          <button class="nav-pill" onclick="logoutApp()" style="color:var(--danger)">🔒 Logout</button>
-        `;
-        bottomNav.style.display = 'none';
-        switchTab('porterTab');
-      } else if (role === 'porter') {
         label.textContent = 'Choose Delivery Porter Name';
         Store.get('members', getDefaultMembers()).filter(m => String(m.role || '').trim().toLowerCase() === 'delivery porter').forEach(m => { const option=document.createElement('option'); option.value='member:'+m.id; option.textContent=m.name; select.appendChild(option); });
       } else if (role === 'cook') {
@@ -818,6 +809,15 @@
         `;
         bottomNav.style.display = 'none';
         switchTab('customerTab');
+      } else if (role === 'porter') {
+        if (menuUserMgmt) menuUserMgmt.style.display = 'none';
+        topNav.innerHTML = `
+          <button class="nav-pill active" onclick="switchTab('porterTab')">🚚 Porter Dashboard</button>
+          <button class="nav-pill" onclick="switchTab('messengerTab')">💬 Messenger</button>
+          <button class="nav-pill" onclick="logoutApp()" style="color:var(--danger)">🔒 Logout</button>
+        `;
+        bottomNav.style.display = 'none';
+        switchTab('porterTab');
       } else if (role === 'cook') {
         if (menuUserMgmt) menuUserMgmt.style.display = 'none';
         topNav.innerHTML = `
@@ -1250,13 +1250,29 @@
         const amount=document.createElement('p');amount.style.cssText='font-weight:800;color:var(--accent-gold);margin-top:8px';amount.textContent='Total: Rs '+(o.price||0)+' · Time: '+(o.time||'');items.appendChild(amount);card.appendChild(items);
         const address=document.createElement('div');address.className='order-address';address.style.marginTop='10px';const addressTitle=document.createElement('strong');addressTitle.textContent='📦 Delivery address';address.appendChild(addressTitle);const addr=document.createElement('p');addr.textContent=o.address||'Address not provided';address.appendChild(addr);if(o.landmark){const lm=document.createElement('p');lm.textContent='Landmark: '+o.landmark;address.appendChild(lm);}card.appendChild(address);
         if(o.location){const link=document.createElement('a');link.href='https://www.google.com/maps?q='+encodeURIComponent(o.location.latitude+','+o.location.longitude);link.target='_blank';link.rel='noopener';link.textContent='📍 Open delivery location in Maps';link.style.cssText='display:inline-block;color:var(--mint-glow);margin-top:10px;font-weight:700';card.appendChild(link);}
+        if(localStorage.getItem('babita_logged_role')==='admin'){
+          const assign=document.createElement('div');assign.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px';
+          const select=document.createElement('select');select.className='form-control';select.style.cssText='flex:1;min-width:180px';select.innerHTML='<option value="">— Porter assign karein —</option>';
+          Store.get('accounts',getDefaultAccounts()).filter(a=>a.role==='porter').forEach(a=>{const opt=document.createElement('option');opt.value=a.user;opt.textContent=a.name;select.appendChild(opt);});
+          select.value=o.porterUser||'';const assignBtn=document.createElement('button');assignBtn.className='btn-3d gold';assignBtn.style.cssText='width:auto;padding:8px 12px';assignBtn.textContent='Assign';assignBtn.onclick=()=>assignOrderToPorter(o.id,select.value);assign.append(select,assignBtn);card.appendChild(assign);
+        }
         box.appendChild(card);
       });
     }
 
+    async function assignOrderToPorter(orderId,user){
+      if(localStorage.getItem('babita_logged_role')!=='admin')return;
+      if(!user){alert('Pehle Porter select karein.');return;}
+      const accounts=Store.get('accounts',getDefaultAccounts()),porter=accounts.find(a=>a.user===user&&a.role==='porter');if(!porter){alert('Porter account nahi mila.');return;}
+      const orders=Store.get('orders',[]).map(o=>String(o.id)===String(orderId)?{...o,porterUser:user,porter:porter.name,porterAssignedAt:Date.now()}:o);
+      const saved=await Store.set('orders',orders);if(saved!==true){alert('Assignment cloud par save nahi hua.');return;}renderAdminOrders();renderPorterPage();
+    }
+
     function porterDutyState(){return Store.get('porter_duty',{});}
     async function togglePorterDuty(user){if(localStorage.getItem('babita_logged_role')!=='admin'){alert('Duty ON/OFF sirf Admin karega.');return;}const all=porterDutyState(),rec=all[user]||{shifts:[]};if(rec.startedAt){const end=Date.now();rec.shifts.push({start:rec.startedAt,end,duration:end-rec.startedAt});delete rec.startedAt;}else rec.startedAt=Date.now();all[user]=rec;const ok=await Store.set('porter_duty',all);if(ok!==true){alert('Porter duty cloud par save nahi hui.');return;}renderPorterPage();}
-    function renderPorterPage(){const box=document.getElementById('porterDutyProfiles'),activity=document.getElementById('porterActivityList');if(!box||!activity)return;const role=localStorage.getItem('babita_logged_role'),logged=localStorage.getItem('babita_logged_user'),accounts=Store.get('accounts',getDefaultAccounts()).filter(a=>a.role==='porter'),all=porterDutyState();box.innerHTML='';const shown=role==='admin'?accounts:accounts.filter(a=>String(a.name||'').toLowerCase()===String(logged||'').toLowerCase()||String(a.user||'').toLowerCase()===String(logged||'').toLowerCase());if(!shown.length)box.textContent='Porter account nahi mila. Admin User & Password Manager se Delivery Porter login banayein.';shown.forEach(a=>{const rec=all[a.user]||{shifts:[]},card=document.createElement('div');card.className='list-item';const info=document.createElement('div');info.innerHTML='<strong></strong><br><span class="badge"></span>';info.querySelector('strong').textContent=a.name;info.querySelector('.badge').textContent=rec.startedAt?'🟢 Duty ON':'🔴 Duty OFF';card.appendChild(info);if(role==='admin'){const btn=document.createElement('button');btn.className='btn-3d '+(rec.startedAt?'':'gold');btn.style.cssText='width:auto;padding:8px 14px';btn.textContent=rec.startedAt?'Duty OFF':'Duty ON';btn.onclick=()=>togglePorterDuty(a.user);card.appendChild(btn);}box.appendChild(card);});activity.innerHTML='';const orders=Store.get('orders',[]).filter(o=>o.porter||o.deliveryPorter);if(!orders.length)activity.textContent='Abhi koi porter-assigned delivery activity nahi hai.';orders.forEach(o=>{const row=document.createElement('div');row.className='list-item';row.textContent=(o.id||'Order')+' · '+(o.porter||o.deliveryPorter)+' · '+(o.status||'Pending');activity.appendChild(row);});}
+    function renderPorterPage(){const box=document.getElementById('porterDutyProfiles'),activity=document.getElementById('porterActivityList');if(!box||!activity)return;const role=localStorage.getItem('babita_logged_role'),logged=localStorage.getItem('babita_logged_user'),accounts=Store.get('accounts',getDefaultAccounts()).filter(a=>a.role==='porter'),all=porterDutyState();box.innerHTML='';const shown=role==='admin'?accounts:accounts.filter(a=>String(a.name||'').toLowerCase()===String(logged||'').toLowerCase()||String(a.user||'').toLowerCase()===String(logged||'').toLowerCase());if(!shown.length)box.textContent='Porter account nahi mila. Admin User & Password Manager se Delivery Porter login banayein.';shown.forEach(a=>{const rec=all[a.user]||{shifts:[]},card=document.createElement('div');card.className='list-item';const info=document.createElement('div');info.innerHTML='<strong></strong><br><span class="badge"></span>';info.querySelector('strong').textContent=a.name;info.querySelector('.badge').textContent=rec.startedAt?'🟢 Duty ON':'🔴 Duty OFF';card.appendChild(info);if(role==='admin'){const btn=document.createElement('button');btn.className='btn-3d '+(rec.startedAt?'':'gold');btn.style.cssText='width:auto;padding:8px 14px';btn.textContent=rec.startedAt?'Duty OFF':'Duty ON';btn.onclick=()=>togglePorterDuty(a.user);card.appendChild(btn);}box.appendChild(card);});activity.innerHTML='';const orders=Store.get('orders',[]).filter(o=>role==='admin'?(o.porterUser||o.porter||o.deliveryPorter):(o.porterUser===logged||String(o.porter||o.deliveryPorter||'').toLowerCase()===String(logged||'').toLowerCase()));if(!orders.length)activity.textContent='Abhi koi assigned delivery nahi hai.';orders.forEach(o=>{const row=document.createElement('div');row.className='list-item';const details=document.createElement('div');details.innerHTML='<strong></strong><p></p><p></p><p></p>';const ps=details.querySelectorAll('p');details.querySelector('strong').textContent=(o.id||'Order')+' · '+(o.status||'Pending');ps[0].textContent='Customer: '+(o.customer||'')+' | Phone: '+(o.phone||'');ps[1].textContent='Address: '+(o.address||'Not provided')+(o.landmark?' | Landmark: '+o.landmark:'');ps[2].textContent='Items: '+(Array.isArray(o.items)?o.items.map(i=>(i.name||'Item')+' × '+(i.qty||1)).join(', '):(o.dish||'Order details unavailable'));row.appendChild(details);if(o.location){const link=document.createElement('a');link.href='https://www.google.com/maps?q='+encodeURIComponent(o.location.latitude+','+o.location.longitude);link.target='_blank';link.rel='noopener';link.textContent='📍 Map';row.appendChild(link);}if(role!=='admin'){const sel=document.createElement('select');sel.className='form-control';['Assigned','Picked Up','Delivered'].forEach(s=>{const op=document.createElement('option');op.value=s;op.textContent=s;sel.appendChild(op);});sel.value=o.porterStatus||'Assigned';sel.onchange=()=>updatePorterOrderStatus(o.id,sel.value);row.appendChild(sel);}else{const status=document.createElement('span');status.className='badge';status.textContent='Porter: '+(o.porterStatus||'Assigned');row.appendChild(status);}activity.appendChild(row);});}
+
+    async function updatePorterOrderStatus(orderId,status){const logged=localStorage.getItem('babita_logged_user'),orders=Store.get('orders',[]);const target=orders.find(o=>String(o.id)===String(orderId));if(!target||!(target.porterUser===logged||String(target.porter||'').toLowerCase()===String(logged||'').toLowerCase())){alert('Yeh delivery aapko assign nahi hai.');return;}const saved=await Store.set('orders',orders.map(o=>String(o.id)===String(orderId)?{...o,porterStatus:status,porterUpdatedAt:Date.now()}:o));if(saved!==true){alert('Status cloud par save nahi hua.');return;}renderPorterPage();}
 
     function cookDutyState(){return Store.get('cook_duty',{});}
     function cookElapsed(rec){return (Number(rec?.totalMs)||0)+(rec?.startedAt?Math.max(0,Date.now()-Number(rec.startedAt)):0);}
