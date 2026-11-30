@@ -274,12 +274,14 @@
       <div class="chip" id="liveDate">📅 --/--/----</div>
       <div class="chip" id="cloudStatusChip">☁️ Connecting Cloud...</div>
       <div class="chip gold" onclick="switchTab('settingsTab')">⚙️ Supabase Setup</div>
+      <button class="food-login" onclick="openLoginOverlay()">🔐 Login</button>
     </div>
   </header>
 
   <!-- TOP NAV STRIP -->
   <div class="top-nav-strip" id="topNavStrip">
     <button class="nav-pill" onclick="toggleDropdown(event)">☰ Menu ▼</button>
+    <button class="nav-pill" id="pill-foodWelcomeTab" onclick="switchTab('foodWelcomeTab')">🍲 Food Stories</button>
     <button class="nav-pill active" id="pill-dashboardTab" onclick="switchTab('dashboardTab')">🏠 Home</button>
     <button class="nav-pill" id="pill-membersTab" onclick="switchTab('membersTab')">👥 Members</button>
     <button class="nav-pill" id="pill-rationTab" onclick="switchTab('rationTab')">📦 Ration</button>
@@ -292,6 +294,7 @@
   <!-- DROPDOWN MENU -->
   <div id="mainDropdown" class="dropdown-menu">
     <div class="dd-item" onclick="switchTab('dashboardTab')"><i class="fa-solid fa-house"></i> Dashboard</div>
+    <div class="dd-item" onclick="switchTab('foodWelcomeTab')">🍲 Food Stories & Recipes</div>
     <div class="dd-item" onclick="switchTab('userMgmtTab')" id="menuUserMgmt"><i class="fa-solid fa-key"></i> Create User & Password</div>
     <div class="dd-item" onclick="document.getElementById('adminPhotoInput').click()"><i class="fa-solid fa-camera"></i> Change Photo</div>
     <div class="dd-item" onclick="switchTab('membersTab')"><i class="fa-solid fa-users"></i> Members Directory</div>
@@ -838,6 +841,9 @@ Babita Food Cart से जुड़े, खुशियों के रिश�
 
     (function prefillShareLogin(){const u=new URLSearchParams(location.search).get('login');if(u){const field=document.getElementById('loginUser');if(field)field.value=u;const pass=document.getElementById('loginPass');if(pass)pass.focus();}})();
 
+    function openLoginOverlay(){const overlay=document.getElementById('loginOverlay');if(overlay)overlay.style.display='flex';}
+    function moveFoodSlider(direction){const slider=document.getElementById('foodRecipeSlider');if(slider){const card=slider.querySelector('.recipe-slide');slider.scrollBy({left:direction*(card?card.getBoundingClientRect().width+14:300),behavior:'smooth'});}}
+
     function logoutApp() {
       localStorage.removeItem('babita_logged_role');
       localStorage.removeItem('babita_logged_user');
@@ -877,6 +883,7 @@ Babita Food Cart से जुड़े, खुशियों के रिश�
       if (role === 'customer') {
         if (menuUserMgmt) menuUserMgmt.style.display = 'none';
         topNav.innerHTML = `
+          <button class="nav-pill" onclick="switchTab('foodWelcomeTab')">🍲 Food Stories</button>
           <button class="nav-pill active" onclick="switchTab('customerTab')">🛒 Customer Menu</button>
           <button class="nav-pill" onclick="switchTab('messengerTab')">💬 Chat with Admin</button>
           <button class="nav-pill" onclick="logoutApp()" style="color:var(--danger)">🔒 Logout</button>
@@ -903,6 +910,7 @@ Babita Food Cart से जुड़े, खुशियों के रिश�
         switchTab('cookTab');
       } else {
         if (menuUserMgmt) menuUserMgmt.style.display = 'flex';
+        if(role==='admin' && topNav && !topNav.querySelector('[data-food-welcome]')) topNav.insertAdjacentHTML('afterbegin', '<button class="nav-pill" data-food-welcome onclick="switchTab(\'foodWelcomeTab\')">🍲 Food Stories</button>');
         bottomNav.style.display = 'grid';
         switchTab('dashboardTab');
       }
