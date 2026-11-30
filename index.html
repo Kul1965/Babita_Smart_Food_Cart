@@ -62,9 +62,12 @@
     .admin-photo-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--accent-gold); }
     .cam-badge { position: absolute; bottom: -2px; right: -2px; background: var(--accent-gold); color: #061810; width: 19px; height: 19px; border-radius: 50%; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
     .brand-info h1 { font-size: 1.1rem; color: #ffe477; font-weight: 800; letter-spacing: 0.3px; text-shadow: 0 0 5px rgba(255,220,75,.55), 0 0 12px rgba(255,190,35,.3); animation: brand-light-glow 3s ease-in-out infinite alternate; }
-    header { border-bottom-color: rgba(70,255,180,.65); box-shadow: 0 0 12px rgba(38,255,166,.16), 0 10px 25px rgba(2,10,6,.8); }
+    header { border-bottom-color: rgba(70,255,180,.65); box-shadow: 0 0 12px rgba(38,255,166,.16), 0 10px 25px rgba(2,10,6,.8); animation: header-lamp-glow 4s ease-in-out infinite alternate; }
+    .admin-photo-wrap img { animation: photo-lamp-glow 3.5s ease-in-out infinite alternate; }
     @keyframes brand-light-glow { from { text-shadow: 0 0 4px rgba(255,220,75,.4), 0 0 8px rgba(255,190,35,.2); } to { text-shadow: 0 0 8px rgba(255,235,120,.85), 0 0 18px rgba(255,190,35,.5); } }
-    @media (prefers-reduced-motion: reduce) { .brand-info h1 { animation: none; } }
+    @keyframes header-lamp-glow { from { border-bottom-color: rgba(70,255,180,.35); box-shadow: 0 0 8px rgba(38,255,166,.10), 0 10px 25px rgba(2,10,6,.8); } to { border-bottom-color: rgba(70,255,180,.9); box-shadow: 0 0 20px rgba(38,255,166,.28), 0 10px 25px rgba(2,10,6,.8); } }
+    @keyframes photo-lamp-glow { from { box-shadow: 0 0 3px rgba(255,210,55,.25), 0 0 6px rgba(38,255,166,.12); } to { box-shadow: 0 0 9px rgba(255,220,75,.65), 0 0 16px rgba(38,255,166,.3); } }
+    @media (prefers-reduced-motion: reduce) { .brand-info h1, header, .admin-photo-wrap img { animation: none; } }
     .brand-info p { font-size: 0.73rem; color: var(--mint-soft); }
     .admin-sub { font-size: 0.72rem; color: var(--mint-glow); margin-top: 2px; font-weight: 700; }
 
