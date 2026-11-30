@@ -1582,7 +1582,7 @@
         const row=document.createElement('div');row.className='msg-row '+(outgoing?'out':'in');
         const avatar=document.createElement('img');avatar.className='msg-avatar';avatar.alt=sender+' photo';
         const members=Store.get('members',getDefaultMembers()),senderMember=members.find(x=>String(x.name||'').toLowerCase()===String(sender||'').toLowerCase())||member;
-        avatar.src=sender==='ADMIN'?Store.get('admin_photo',localStorage.getItem('babita_admin_photo')||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150'):(senderMember.photo||senderMember.image||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150');
+        const adminHeaderPhoto=document.getElementById('adminProfileImg');avatar.src=sender==='ADMIN'?(adminHeaderPhoto?.currentSrc||adminHeaderPhoto?.src||Store.get('admin_photo',localStorage.getItem('babita_admin_photo')||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150')):(senderMember.photo||senderMember.image||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150');
         avatar.onerror=()=>{avatar.onerror=null;avatar.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';};
         const bubble=document.createElement('div');bubble.className='msg-bubble '+(outgoing?'out':'in');
         const head=document.createElement('div');head.className='msg-bubble-head';
