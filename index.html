@@ -125,6 +125,8 @@
     .op-card-left span.label { display: block; font-size: 0.79rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
     .op-card-left strong.val { font-size: 1.3rem; color: var(--accent-gold); font-weight: 800; }
     #customerTab .customer-recipe-compact { display:flex; flex-direction:row; align-items:center; gap:9px; padding:9px; min-height:92px; }
+    #customerTab .customer-recipe-compact { box-shadow: 0 12px 22px rgba(0,0,0,.65), 0 5px 12px rgba(16,185,129,.32), inset 0 2px 2px rgba(255,255,255,.16), inset 0 -3px 0 rgba(0,0,0,.28); border:1px solid rgba(110,231,183,.55); transform:translateY(-1px); }
+    #customerTab .customer-recipe-compact:active { transform:translateY(1px); box-shadow:0 5px 10px rgba(0,0,0,.55), inset 0 2px 4px rgba(0,0,0,.25); }
     #customerTab .customer-recipe-compact>img { width:76px; height:76px !important; flex:0 0 76px; object-fit:cover; border-radius:10px; }
     #customerTab .customer-recipe-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
     #customerTab .customer-recipe-line { display:flex; align-items:center; justify-content:space-between; gap:7px; min-width:0; }
