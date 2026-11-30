@@ -1440,12 +1440,20 @@
     }
 
     let activeChatMemberId = 'm1';
+    function loggedStaffMember() {
+      const members=Store.get('members',getDefaultMembers()),name=String(localStorage.getItem('babita_logged_user')||'').trim().toLowerCase();
+      return members.find(m=>String(m.name||'').trim().toLowerCase()===name);
+    }
+    function isStaffRole(role){return role==='cook'||role==='porter';}
     function currentChatMember() {
-      const members = Store.get('members', getDefaultMembers());
-      const role = localStorage.getItem('babita_logged_role');
-      const name = localStorage.getItem('babita_logged_user') || '';
-      if (role === 'customer') return members.find(m => String(m.name).trim().toLowerCase() === name.trim().toLowerCase());
-      return members.find(m => m.id === activeChatMemberId);
+      const members=Store.get('members', getDefaultMembers()),role=localStorage.getItem('babita_logged_role'),name=localStorage.getItem('babita_logged_user')||'';
+      if(role==='customer')return members.find(m=>String(m.name).trim().toLowerCase()===name.trim().toLowerCase());
+      return members.find(m=>String(m.id)===String(activeChatMemberId));
+    }
+    function currentChatKey(member) {
+      const role=localStorage.getItem('babita_logged_role');
+      if(isStaffRole(role)){const self=loggedStaffMember();if(self&&member)return 'staffpair:'+ [String(self.id),String(member.id)].sort().join(':');}
+      return member?.id;
     }
     function initMessenger() {
       const strip = document.getElementById('messengerStrip');
@@ -1462,11 +1470,13 @@
         activeChatMemberId = linked.id;
         strip.innerHTML = '';
       } else {
-        if (!members.find(m => m.id === activeChatMemberId) && members.length) activeChatMemberId = members[0].id;
-        strip.innerHTML = '';
-        members.forEach(m => {
-          const count = (Store.get('chats', {})[m.id] || []).length;
-          strip.innerHTML += `<div class="m-card ${m.id === activeChatMemberId ? 'active' : ''}" onclick="selectChatMember('${m.id}')"><img src="${m.photo || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120'}" /><p>${m.name}</p><small style="color:var(--text-muted)">${count} संदेश</small></div>`;
+        const visibleMembers=isStaffRole(role)?members.filter(m=>{const r=String(m.role||'').trim().toLowerCase();return role==='cook'?r==='delivery porter':r==='cook';}):members;
+        if(!visibleMembers.find(m=>String(m.id)===String(activeChatMemberId))&&visibleMembers.length)activeChatMemberId=visibleMembers[0].id;
+        strip.innerHTML='';
+        visibleMembers.forEach(m=>{
+          const key=isStaffRole(role)?'staffpair:'+ [String(loggedStaffMember()?.id||''),String(m.id)].sort().join(':'):m.id;
+          const count=(Store.get('chats',{})[key]||[]).length;
+          strip.innerHTML+=`<div class="m-card ${String(m.id)===String(activeChatMemberId)?'active':''}" onclick="selectChatMember('${m.id}')"><img src="${m.photo||'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120'}" /><p>${m.name}</p><small style="color:var(--text-muted)">${count} संदेश</small></div>`;
         });
       }
       renderChatWindow();
@@ -1480,15 +1490,16 @@
       if (!member) return;
       const role = localStorage.getItem('babita_logged_role');
       const isCustomer = role === 'customer';
+      const staffRole=isStaffRole(role);
       const photoBtn = document.getElementById('waPhotoAttachBtn');
       if (photoBtn) photoBtn.style.display = isCustomer ? 'none' : '';
       document.getElementById('chatHeaderName').textContent = isCustomer ? '💬 Admin se baat · ' + member.name : '💬 ' + member.name;
       const allChats = Store.get('chats', {});
-      const msgs = allChats[member.id] || [];
+      const msgs = allChats[currentChatKey(member)] || [];
       const body = document.getElementById('waChatBody');
       body.innerHTML = '';
       msgs.forEach(m => {
-        const sender = m.sender || (m.type === 'out' ? 'ADMIN' : member.name), outgoing=m.type==='out';
+        const sender = m.sender || (m.type === 'out' ? 'ADMIN' : member.name), outgoing=staffRole ? String(sender).trim().toLowerCase()===String(localStorage.getItem('babita_logged_user')||'').trim().toLowerCase() : (role==='admin'?m.type==='out':false);
         const row=document.createElement('div');row.className='msg-row '+(outgoing?'out':'in');
         const avatar=document.createElement('img');avatar.className='msg-avatar';avatar.alt=sender+' photo';
         const members=Store.get('members',getDefaultMembers()),senderMember=members.find(x=>String(x.name||'').toLowerCase()===String(sender||'').toLowerCase())||member;
@@ -1509,12 +1520,12 @@
     async function persistChatMessage(message) {
       const member = currentChatMember();
       if (!member) { alert('Member record nahi mila. Admin se naam match karwayein.'); return false; }
-      const chats = Store.get('chats', {});
-      if (!chats[member.id]) chats[member.id] = [];
-      chats[member.id].push(message);
+      const chats = Store.get('chats', {}),key=currentChatKey(member);
+      if (!chats[key]) chats[key] = [];
+      chats[key].push(message);
       const result = await Store.set('chats', chats);
       if (result !== true) {
-        chats[member.id].pop();
+        chats[key].pop();
         localStorage.setItem('babita_chats', JSON.stringify(chats));
         alert('❌ Message Supabase par save nahi hua: ' + (typeof result === 'string' ? result : 'Cloud connection unavailable'));
         return false;
@@ -1525,8 +1536,9 @@
       const input = document.getElementById('waMsgInput');
       const text = input.value.trim();
       if (!text) return;
-      const isCustomer = localStorage.getItem('babita_logged_role') === 'customer';
-      const ok = await persistChatMessage({ text, type: isCustomer ? 'in' : 'out', sender: isCustomer ? (localStorage.getItem('babita_logged_user') || 'MEMBER') : 'ADMIN', time: new Date().toLocaleString() });
+      const role=localStorage.getItem('babita_logged_role'),isCustomer=role==='customer',staffRole=isStaffRole(role);
+      const sender=isCustomer?(localStorage.getItem('babita_logged_user')||'MEMBER'):staffRole?(loggedStaffMember()?.name||localStorage.getItem('babita_logged_user')||'STAFF'):'ADMIN';
+      const ok = await persistChatMessage({ text, type: isCustomer ? 'in' : 'out', sender, time: new Date().toLocaleString() });
       if (ok) input.value = '';
     }
     async function sendChatPhoto(event) {
