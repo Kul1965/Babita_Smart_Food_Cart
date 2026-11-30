@@ -553,7 +553,7 @@
         <div class="wa-top">
           <div class="wa-chat-heading">
             <span id="chatHeaderName">Chat</span>
-            <input id="waSearchInput" type="search" placeholder="☁ Cloud conversation  🔍 Search" aria-label="Search conversation" oninput="renderChatWindow()" />
+            <input id="waSearchInput" type="search" placeholder="🔍 Member search" aria-label="Search members" oninput="filterMessengerMembers()" />
           </div>
           <button onclick="clearCurrentChat()" style="background:rgba(255,255,255,0.15); border:1px solid var(--accent-gold); color:#fff; padding:4px 9px; border-radius:8px; font-size:0.72rem; cursor:pointer;">Clear</button>
         </div>
@@ -1570,6 +1570,13 @@
       }
       renderChatWindow();
     }
+    function filterMessengerMembers() {
+      const query=String(document.getElementById('waSearchInput')?.value||'').trim().toLowerCase();
+      document.querySelectorAll('#messengerStrip .m-card').forEach(card=>{
+        const name=String(card.querySelector('p')?.textContent||'').toLowerCase();
+        card.style.display=!query||name.includes(query)?'':'none';
+      });
+    }
     function selectChatMember(id) {
       if (localStorage.getItem('babita_logged_role') === 'customer') return;
       activeChatMemberId = id; initMessenger();
@@ -1584,7 +1591,7 @@
       if (photoBtn) photoBtn.style.display = isCustomer ? 'none' : '';
       document.getElementById('chatHeaderName').textContent = isCustomer || (staffRole&&String(activeChatMemberId)==='ADMIN_CHAT') ? '💬 Admin se baat' : '💬 ' + member.name;
       const allChats = Store.get('chats', {});
-      const allMsgs = allChats[currentChatKey(member)] || [], searchTerm=String(document.getElementById('waSearchInput')?.value||'').trim().toLowerCase(), msgs=searchTerm?allMsgs.filter(m=>[m.text,m.time,m.sender].some(v=>String(v||'').toLowerCase().includes(searchTerm))):allMsgs;
+      const msgs = allChats[currentChatKey(member)] || [];
       const body = document.getElementById('waChatBody');
       body.innerHTML = '';
       msgs.forEach(m => {
