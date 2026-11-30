@@ -472,7 +472,7 @@
         <div class="wa-body" id="waChatBody"></div>
         <div class="wa-footer">
           <input type="file" id="waPhotoInput" accept="image/*" capture="environment" hidden onchange="sendChatPhoto(event)" />
-          <button class="wa-send" style="background:#087f5b" onclick="document.getElementById('waPhotoInput').click()" aria-label="Attach photo">📷</button>
+          <button class="wa-send" id="waPhotoAttachBtn" style="background:#087f5b" onclick="document.getElementById('waPhotoInput').click()" aria-label="Attach photo">📷</button>
           <input type="text" id="waMsgInput" placeholder="Message / Reply likhein..." onkeypress="if(event.key==='Enter') sendMessage()" />
           <button class="wa-send" onclick="sendMessage()" aria-label="Send message">➤</button>
         </div>
@@ -1391,6 +1391,8 @@
       if (!member) return;
       const role = localStorage.getItem('babita_logged_role');
       const isCustomer = role === 'customer';
+      const photoBtn = document.getElementById('waPhotoAttachBtn');
+      if (photoBtn) photoBtn.style.display = isCustomer ? 'none' : '';
       document.getElementById('chatHeaderName').textContent = isCustomer ? '💬 Admin se baat · ' + member.name : '💬 ' + member.name;
       const allChats = Store.get('chats', {});
       const msgs = allChats[member.id] || [];
@@ -1439,6 +1441,7 @@
       if (ok) input.value = '';
     }
     async function sendChatPhoto(event) {
+      if (localStorage.getItem('babita_logged_role') === 'customer') { alert('Member sirf Admin ko text message bhej sakta hai; photo bhejna allowed nahi hai.'); event.target.value=''; return; }
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       if (!file.type.startsWith('image/')) { alert('Image file select karein.'); event.target.value=''; return; }
