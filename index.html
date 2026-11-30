@@ -124,6 +124,16 @@
     .op-card:hover { border-color: var(--mint-primary); transform: translateY(-2px); }
     .op-card-left span.label { display: block; font-size: 0.79rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
     .op-card-left strong.val { font-size: 1.3rem; color: var(--accent-gold); font-weight: 800; }
+    #customerTab .customer-recipe-compact { display:flex; flex-direction:row; align-items:center; gap:9px; padding:9px; min-height:92px; }
+    #customerTab .customer-recipe-compact>img { width:76px; height:76px !important; flex:0 0 76px; object-fit:cover; border-radius:10px; }
+    #customerTab .customer-recipe-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+    #customerTab .customer-recipe-line { display:flex; align-items:center; justify-content:space-between; gap:7px; min-width:0; }
+    #customerTab .customer-recipe-line h3 { color:var(--accent-gold); font-size:.95rem; line-height:1.2; margin:0; min-width:0; overflow-wrap:anywhere; }
+    #customerTab .customer-recipe-line p { color:var(--text-light); font-size:.74rem; line-height:1.25; margin:0; min-width:0; overflow-wrap:anywhere; }
+    #customerTab .customer-recipe-line .badge { flex-shrink:0; }
+    #customerTab .customer-recipe-bottom .btn-3d { width:auto; flex:0 0 auto; padding:6px 9px; font-size:.75rem; border-radius:8px; }
+    @media(max-width:599px){ #customerTab .customer-recipe-compact { min-height:82px; } #customerTab .customer-recipe-compact>img { width:64px; height:64px !important; flex-basis:64px; } }
+
     .recipe-op-card { padding: 11px 13px; }
     .recipe-op-card .op-card-left .recipe-count-line { display:flex; align-items:baseline; gap:5px; flex-wrap:wrap; }
     .recipe-op-card .op-card-left small { font-size:.78rem; line-height:1.2; color:var(--text-light); }
@@ -1410,9 +1420,9 @@
       const profile=document.getElementById('customerProfileCard'); if(profile) { profile.innerHTML='<div class="list-item" style="justify-content:flex-start;"><img src="'+(member?.photo||member?.image||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120')+'" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-gold)"><strong>'+name+'</strong></div>'; const customerImg=profile.querySelector('img'),headerImg=document.getElementById('adminProfileImg'); if(headerImg&&customerImg){headerImg.src=customerImg.currentSrc||customerImg.src;headerImg.alt='Customer';headerImg.onerror=()=>{headerImg.onerror=null;headerImg.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';};} }
       container.innerHTML='';
       recipes.forEach(r=>{
-        const card=document.createElement('div');card.className='menu-card';card.style.cssText='gap:10px;height:100%;';
-        card.innerHTML='<img src="'+(r.photo||'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700')+'" style="width:100%;height:190px;object-fit:cover;border-radius:12px"><h3 style="color:var(--accent-gold)">'+r.name+'</h3><span class="badge">Rs '+r.sellPrice+'</span><p>'+(r.description||'Freshly prepared with care.')+'</p>'+(r.praise?'<p style="color:var(--mint-glow)">⭐ '+r.praise+'</p>':'')+(r.prepTime?'<p>⏱ '+r.prepTime+'</p>':'');
-        const button=document.createElement('button');button.type='button';button.className='btn-3d gold';button.textContent='Add to Cart +';button.addEventListener('click',()=>addToCustomerCart(r.id));card.appendChild(button);container.appendChild(card);
+        const card=document.createElement('div');card.className='menu-card customer-recipe-compact';
+        card.innerHTML='<img src="'+(r.photo||'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700')+'" alt="'+r.name+'"><div class="customer-recipe-info"><div class="customer-recipe-line"><h3>'+r.name+'</h3><span class="badge">Rs '+r.sellPrice+'</span></div><div class="customer-recipe-line customer-recipe-bottom"><p>'+(r.description||'Freshly prepared with care.')+(r.prepTime?' · ⏱ '+r.prepTime:'')+(r.praise?' · ⭐ '+r.praise:'')+'</p><button type="button" class="btn-3d gold">Add +</button></div></div>';
+        card.querySelector('button').addEventListener('click',()=>addToCustomerCart(r.id));container.appendChild(card);
       });
       renderCustomerRecentOrders();
     }
