@@ -197,6 +197,10 @@
     .m-card p { font-size:.78rem; font-weight:700; margin-top:6px; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .wa-box { background:#021c15; border-radius:28px; border:3px solid #b99a48; overflow:hidden; display:flex; flex-direction:column; min-height:480px; height:min(66vh,620px); box-shadow:var(--shadow-3d); }
     .wa-top { background:#062620; color:#fff; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:1rem; font-weight:700; border-bottom:1px solid var(--border-dark); }
+    .cloud-conversation-glow { flex:0 0 auto; color:#b9ffda; font-size:.68rem; line-height:1.1; text-shadow:0 0 4px #54ffad,0 0 8px #20d981; white-space:nowrap; }
+    .cloud-bulb { display:inline-block; color:#fff6a6; filter:drop-shadow(0 0 3px #fff36b) drop-shadow(0 0 6px #ffd700); animation:cloudBulbGlow 1.8s ease-in-out infinite alternate; }
+    @keyframes cloudBulbGlow { from { opacity:.75; filter:drop-shadow(0 0 2px #fff36b); } to { opacity:1; filter:drop-shadow(0 0 5px #fff36b) drop-shadow(0 0 9px #ffd700); } }
+    @media(max-width:600px){ .cloud-conversation-glow{font-size:.6rem;} }
     .wa-chat-heading { min-width:0; flex:1; display:flex; flex-direction:column; gap:3px; }
     #chatHeaderName { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.95rem; line-height:1.2; }
     #waSearchInput { width:min(100%,230px); height:22px; padding:1px 7px; border:1px solid rgba(155,226,195,.45); border-radius:7px; background:rgba(255,255,255,.07); color:#d9fbe9; font-size:11px; font-weight:400; outline:none; }
@@ -555,6 +559,7 @@
             <span id="chatHeaderName">Chat</span>
             <input id="waSearchInput" type="search" placeholder="🔍 Member search" aria-label="Search members" oninput="filterMessengerMembers()" />
           </div>
+          <span class="cloud-conversation-glow"><span class="cloud-bulb">💡</span> Cloud</span>
           <button onclick="clearCurrentChat()" style="background:rgba(255,255,255,0.15); border:1px solid var(--accent-gold); color:#fff; padding:4px 9px; border-radius:8px; font-size:0.72rem; cursor:pointer;">Clear</button>
         </div>
         <div class="wa-body" id="waChatBody"></div>
