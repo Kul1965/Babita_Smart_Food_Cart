@@ -1251,6 +1251,35 @@
       const reader=new FileReader(); reader.onload=e=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas'),sc=Math.min(1,720/Math.max(img.width,img.height));cv.width=Math.max(1,Math.round(img.width*sc));cv.height=Math.max(1,Math.round(img.height*sc));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);finish(cv.toDataURL('image/jpeg',.7));};img.src=e.target.result;};reader.readAsDataURL(file);
     }
 
+    function editSavedRecipe(r) {
+      toggleRecipeForm(true);
+      document.getElementById('recName').value=r.name||'';document.getElementById('recSellPrice').value=r.sellPrice||0;
+      document.getElementById('recDescription').value=r.description||'';document.getElementById('recPraise').value=r.praise||'';
+      document.getElementById('recPrepTime').value=r.prepTime||'';document.getElementById('recServings').value=r.servings||1;
+      document.getElementById('ingContainer').innerHTML='';
+      (r.ingredients||[]).forEach(ing=>{addIngRow();const row=document.querySelector('#ingContainer .ing-row:last-child');if(row){row.querySelector('.ing-select').value=ing.rationId||'';syncIngSelected(row.querySelector('.ing-select'));row.querySelector('.ing-qty').value=ing.qty||'';}});
+      calcRecipe();
+    }
+    function showRecipePreview(r) {
+      document.getElementById('recipePreviewModal')?.remove();
+      const overlay=document.createElement('div');overlay.id='recipePreviewModal';
+      overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,25,20,.78);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;';
+      const sheet=document.createElement('div');sheet.style.cssText='width:min(100%,440px);max-height:85vh;overflow:auto;box-sizing:border-box;padding:18px;border-radius:18px;background:linear-gradient(160deg,#effdf7,#d1fae5);color:#064e3b;border:2px solid #6ee7b7;box-shadow:0 12px 35px rgba(0,0,0,.4);font-family:inherit;';
+      const heading=document.createElement('h2');heading.textContent='🍃 '+(r.name||'Recipe');heading.style.cssText='margin:0 0 10px;font-size:21px;color:#065f46;';
+      sheet.appendChild(heading);
+      if(r.photo){const img=document.createElement('img');img.src=r.photo;img.alt='';img.style.cssText='width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:10px;';sheet.appendChild(img);}
+      const meta=document.createElement('div');meta.textContent='₹ '+(Number(r.sellPrice)||0)+'  •  '+(r.prepTime||'Time not set')+'  •  '+(Number(r.servings)||1)+' serving(s)';meta.style.cssText='font-weight:800;background:#bbf7d0;padding:9px 11px;border-radius:10px;margin-bottom:12px;';sheet.appendChild(meta);
+      const addSection=(label,value)=>{if(!value)return;const h=document.createElement('h3');h.textContent=label;h.style.cssText='margin:12px 0 4px;font-size:14px;color:#047857;';const p=document.createElement('p');p.textContent=value;p.style.cssText='margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;';sheet.append(h,p);};
+      addSection('Dish Details',r.description);addSection('Chef Recommendation',r.praise);
+      const list=document.createElement('div');list.style.cssText='margin-top:12px;padding:10px;border-radius:12px;background:#f7fffb;border:1px solid #a7f3d0;';
+      const label=document.createElement('strong');label.textContent='Ingredients';list.appendChild(label);
+      (r.ingredients||[]).forEach(ing=>{const p=document.createElement('p');p.textContent='• '+(ing.rationName||'Ingredient')+' — '+(ing.qty||0);p.style.cssText='margin:4px 0;font-size:13px;';list.appendChild(p);});sheet.appendChild(list);
+      const buttons=document.createElement('div');buttons.style.cssText='display:flex;justify-content:flex-end;gap:8px;margin-top:14px;';
+      const close=document.createElement('button');close.className='mini-btn';close.textContent='Close';close.style.cssText='padding:7px 12px;font-size:12px;';close.onclick=()=>overlay.remove();
+      const edit=document.createElement('button');edit.className='btn-3d gold';edit.textContent='✎ Edit';edit.style.cssText='padding:7px 13px;font-size:13px;';edit.onclick=()=>{overlay.remove();editSavedRecipe(r);};
+      buttons.append(close,edit);sheet.appendChild(buttons);overlay.appendChild(sheet);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});document.body.appendChild(overlay);
+    }
+
     function renderRecipeList() {
       const recipes=Store.get('recipes',[]),box=document.getElementById('savedRecipeList'),count=document.getElementById('recipeListCount'),dash=document.getElementById('dashRecipeCount');
       if(count)count.textContent=recipes.length;if(dash)dash.textContent=recipes.length;if(!box)return;box.innerHTML='';
@@ -1265,10 +1294,10 @@
         const time=document.createElement('span');time.textContent=r.prepTime?'⏱ '+r.prepTime:'';time.style.color='var(--mint-soft)';meta.append(price,time);info.append(title,meta);
         const actions=document.createElement('div');actions.style.cssText='display:flex;flex-direction:column;gap:5px;flex:0 0 auto;';
         const view=document.createElement('button');view.className='mini-btn';view.type='button';view.textContent='View';view.style.cssText='padding:5px 10px;font-size:12px;border-radius:9px;';
-        view.onclick=()=>{toggleRecipeForm(true);document.getElementById('recName').value=r.name||'';document.getElementById('recSellPrice').value=r.sellPrice||0;document.getElementById('recDescription').value=r.description||'';document.getElementById('recPraise').value=r.praise||'';document.getElementById('recPrepTime').value=r.prepTime||'';document.getElementById('recServings').value=r.servings||1;document.getElementById('ingContainer').innerHTML='';(r.ingredients||[]).forEach(ing=>{addIngRow();const row=document.querySelector('#ingContainer .ing-row:last-child');if(row){row.querySelector('.ing-select').value=ing.rationId||'';syncIngSelected(row.querySelector('.ing-select'));row.querySelector('.ing-qty').value=ing.qty||'';}});calcRecipe();};
+        view.onclick=()=>showRecipePreview(r);
         const del=document.createElement('button');del.className='btn-del';del.type='button';del.textContent='Delete';del.style.cssText='padding:5px 8px;font-size:11px;border-radius:9px;';
         del.onclick=()=>confirmAction('Recipe delete karein?',(r.name||'Yeh recipe')+' menu se hat jayegi. Kya aap sure hain?',()=>{const updated=Store.get('recipes',[]).filter(x=>x.id!==r.id);Store.set('recipes',updated);renderRecipeList();renderCustomerMenu();});
-        actions.append(view,del);item.append(photo,info,actions);box.appendChild(item);
+        const editBtn=document.createElement('button');editBtn.className='mini-btn';editBtn.type='button';editBtn.textContent='Edit';editBtn.style.cssText='padding:5px 10px;font-size:12px;border-radius:9px;';editBtn.onclick=()=>editSavedRecipe(r);actions.append(view,editBtn,del);item.append(photo,info,actions);box.appendChild(item);
       });
     }
 
