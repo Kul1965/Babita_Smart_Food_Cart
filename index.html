@@ -466,7 +466,10 @@
     <!-- 9. BACKUP -->
     <section id="backupTab" class="card-3d hidden">
       <h2>💾 Backup & Restore</h2>
-      <button class="btn-3d gold" style="margin-bottom: 14px;" onclick="downloadBackup()">⬇️ Download JSON Backup</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+        <button class="btn-3d gold" style="flex:1;min-width:190px" onclick="downloadBackup()">⬇️ Download JSON Backup</button>
+        <button class="btn-3d secondary" style="flex:1;min-width:150px" onclick="updateApp()">🔄 Update App</button>
+      </div>
       <div class="form-group"><label>Restore File:</label><input type="file" accept=".json" onchange="restoreBackup(event)" /></div>
     </section>
 
@@ -1415,6 +1418,11 @@
       document.getElementById('dashSales').textContent = 'Rs ' + orders.reduce((sum, o) => sum + o.price, 0).toFixed(0);
       renderBusinessRecords();
       document.getElementById('dashCapital').textContent = 'Rs ' + finance.reduce((sum, f) => f.type === 'capital' ? sum + f.amount : sum - f.amount, 0).toFixed(0);
+    }
+
+    function updateApp() {
+      if (!confirm('App ko refresh karke latest published version load karein?')) return;
+      window.location.reload();
     }
 
     function downloadBackup() {
