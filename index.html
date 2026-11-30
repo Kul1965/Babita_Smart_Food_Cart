@@ -249,6 +249,15 @@
     .food-welcome .text-slider .recipe-text-slide p{font-size:.95rem;line-height:1.55}
     @media(min-width:600px){.food-welcome .text-slider .recipe-text-slide{min-height:230px}}
 
+  
+    .food-welcome .photo-slider .recipe-photo-slide{position:relative}
+    .food-welcome .photo-slider .recipe-photo-slide img{height:clamp(190px,54vw,300px);object-fit:cover}
+    .food-welcome .photo-title{position:absolute;left:0;right:0;bottom:0;padding:12px 10px 13px;text-align:center;font-size:clamp(1.05rem,4.5vw,1.45rem);font-weight:900;color:#fff5b5;background:linear-gradient(transparent,rgba(0,25,18,.94));text-shadow:0 2px 5px #000}
+    .food-welcome .text-slider .recipe-text-slide{min-height:190px!important}
+    .food-welcome .text-slider .recipe-copy{padding:12px!important}
+    .food-welcome .text-slider .recipe-text-slide h3{font-size:.98rem!important;margin-bottom:7px!important}
+    .food-welcome .text-slider .recipe-text-slide p{font-size:.84rem!important;line-height:1.4!important}
+
   </style>
 </head>
 <body>
@@ -337,16 +346,16 @@
       <div class="welcome-login-front"><button class="food-login" onclick="openLoginOverlay()">🔐 Login / प्रवेश करें</button></div>
       <h2 class="food-section-title">🍲 हमारे स्वाद की झलक</h2>
       <div class="recipe-slider photo-slider" id="foodRecipeSlider">
-        <div class="recipe-photo-slide"><img src="https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=80" alt="Masala dosa"></div>
-        <div class="recipe-photo-slide"><img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80" alt="Indian meal"></div>
-        <div class="recipe-photo-slide"><img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80" alt="Samosa"></div>
-        <div class="recipe-photo-slide"><img loading="lazy" src="https://images.unsplash.com/photo-1567337710282-00832b415979?auto=format&fit=crop&w=640&q=65" alt="Indian curry"></div>
-        <div class="recipe-photo-slide"><img loading="lazy" src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=640&q=65" alt="Chole"></div>
-        <div class="recipe-photo-slide"><img loading="lazy" src="https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=640&q=65" alt="Indian food"></div>
-        <div class="recipe-photo-slide"><img loading="lazy" src="https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=640&q=65" alt="Indian snacks"></div>
-        <div class="recipe-photo-slide"><img loading="lazy" src="https://images.unsplash.com/photo-1601050690117-94f5f6fa8bd7?auto=format&fit=crop&w=640&q=65" alt="Street food"></div>
-        <div class="recipe-photo-slide"><img loading="lazy" src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=640&q=65" alt="Fresh salad"></div>
-        <div class="recipe-photo-slide"><img loading="lazy" src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=640&q=65" alt="Fresh food bowl"></div>
+        <div class="recipe-photo-slide"><img src="https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=80" alt="Masala dosa"><div class="photo-title">🥘 शाही देसी थाली</div></div>
+        <div class="recipe-photo-slide"><img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80" alt="Indian meal"><div class="photo-title">🍛 मसालेदार भारतीय भोजन</div></div>
+        <div class="recipe-photo-slide"><img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80" alt="Samosa"><div class="photo-title">🥟 कुरकुरे गरमा-गरम समोसे</div></div>
+        <div class="recipe-photo-slide"><img loading="lazy" src="https://images.unsplash.com/photo-1567337710282-00832b415979?auto=format&fit=crop&w=640&q=65" alt="Indian curry"><div class="photo-title">🍲 खुशबूदार देसी करी</div></div>
+        <div class="recipe-photo-slide"><img loading="lazy" src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=640&q=65" alt="Chole"><div class="photo-title">🫘 पंजाबी छोले का चटपटा स्वाद</div></div>
+        <div class="recipe-photo-slide"><img loading="lazy" src="https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=640&q=65" alt="Indian food"><div class="photo-title">🍽️ घर जैसा स्वादिष्ट भोजन</div></div>
+        <div class="recipe-photo-slide"><img loading="lazy" src="https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=640&q=65" alt="Indian snacks"><div class="photo-title">🌶️ चटपटे देसी स्नैक्स</div></div>
+        <div class="recipe-photo-slide"><img loading="lazy" src="https://images.unsplash.com/photo-1601050690117-94f5f6fa8bd7?auto=format&fit=crop&w=640&q=65" alt="Street food"><div class="photo-title">🥙 स्ट्रीट फूड का मज़ा</div></div>
+        <div class="recipe-photo-slide"><img loading="lazy" src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=640&q=65" alt="Fresh salad"><div class="photo-title">🥗 ताज़ा और रंगीन सलाद</div></div>
+        <div class="recipe-photo-slide"><img loading="lazy" src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=640&q=65" alt="Fresh food bowl"><div class="photo-title">🥗 पौष्टिक स्वाद की प्याली</div></div>
       </div>
       <div class="food-slider-controls"><button onclick="moveFoodSlider(-1)" aria-label="Previous photo">‹</button><button onclick="moveFoodSlider(1)" aria-label="Next photo">›</button></div>
       <h2 class="food-section-title">✨ स्वागत और स्वाद की बातें</h2>
