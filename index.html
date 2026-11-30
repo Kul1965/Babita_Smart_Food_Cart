@@ -1448,11 +1448,12 @@
     function currentChatMember() {
       const members=Store.get('members', getDefaultMembers()),role=localStorage.getItem('babita_logged_role'),name=localStorage.getItem('babita_logged_user')||'';
       if(role==='customer')return members.find(m=>String(m.name).trim().toLowerCase()===name.trim().toLowerCase());
+      if(isStaffRole(role)&&String(activeChatMemberId)==='ADMIN_CHAT')return loggedStaffMember();
       return members.find(m=>String(m.id)===String(activeChatMemberId));
     }
     function currentChatKey(member) {
       const role=localStorage.getItem('babita_logged_role');
-      if(isStaffRole(role)){const self=loggedStaffMember();if(self&&member)return 'staffpair:'+ [String(self.id),String(member.id)].sort().join(':');}
+      if(isStaffRole(role)){const self=loggedStaffMember();if(self&&member){if(String(activeChatMemberId)==='ADMIN_CHAT')return self.id;return 'staffpair:'+ [String(self.id),String(member.id)].sort().join(':');}}
       return member?.id;
     }
     function initMessenger() {
@@ -1471,8 +1472,10 @@
         strip.innerHTML = '';
       } else {
         const visibleMembers=isStaffRole(role)?members.filter(m=>{const r=String(m.role||'').trim().toLowerCase();return role==='cook'?r==='delivery porter':r==='cook';}):members;
-        if(!visibleMembers.find(m=>String(m.id)===String(activeChatMemberId))&&visibleMembers.length)activeChatMemberId=visibleMembers[0].id;
+        if(isStaffRole(role)&&!['ADMIN_CHAT',...visibleMembers.map(m=>String(m.id))].includes(String(activeChatMemberId)))activeChatMemberId='ADMIN_CHAT';
+        else if(!isStaffRole(role)&&!visibleMembers.find(m=>String(m.id)===String(activeChatMemberId))&&visibleMembers.length)activeChatMemberId=visibleMembers[0].id;
         strip.innerHTML='';
+        if(isStaffRole(role)){const self=loggedStaffMember(),key=self?.id;const count=(Store.get('chats',{})[key]||[]).length;strip.innerHTML+=`<div class="m-card ${String(activeChatMemberId)==='ADMIN_CHAT'?'active':''}" onclick="selectChatMember('ADMIN_CHAT')"><div style="width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#d1fae5,#fef3c7);color:#065f46;font-size:25px;margin:auto">👑</div><p>Admin</p><small style="color:var(--text-muted)">${count} संदेश</small></div>`;}
         visibleMembers.forEach(m=>{
           const key=isStaffRole(role)?'staffpair:'+ [String(loggedStaffMember()?.id||''),String(m.id)].sort().join(':'):m.id;
           const count=(Store.get('chats',{})[key]||[]).length;
@@ -1493,7 +1496,7 @@
       const staffRole=isStaffRole(role);
       const photoBtn = document.getElementById('waPhotoAttachBtn');
       if (photoBtn) photoBtn.style.display = isCustomer ? 'none' : '';
-      document.getElementById('chatHeaderName').textContent = isCustomer ? '💬 Admin se baat · ' + member.name : '💬 ' + member.name;
+      document.getElementById('chatHeaderName').textContent = isCustomer || (staffRole&&String(activeChatMemberId)==='ADMIN_CHAT') ? '💬 Admin se baat' : '💬 ' + member.name;
       const allChats = Store.get('chats', {});
       const msgs = allChats[currentChatKey(member)] || [];
       const body = document.getElementById('waChatBody');
