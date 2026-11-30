@@ -744,7 +744,24 @@
       });
     }
 
-    async function changeAccountPassword(user) {\n      if (localStorage.getItem('babita_logged_role') !== 'admin') { alert('Password sirf Admin badal sakta hai.'); return; }\n      const accounts = Store.get('accounts', getDefaultAccounts());\n      const account = accounts.find(a => a.user === user);\n      if (!account) { alert('Account nahi mila.'); return; }\n      const next = prompt('Naya password dalein (' + account.name + '):');\n      if (next === null) return;\n      if (!next.trim()) { alert('Password khaali nahi ho sakta.'); return; }\n      const confirmPass = prompt('Naya password dobara dalein:');\n      if (confirmPass !== next) { alert('Dono password match nahi hue.'); return; }\n      account.pass = next;\n      const saved = await Store.set('accounts', accounts);\n      if (saved !== true) { alert('Password cloud par save nahi hua.'); return; }\n      renderAccountsList();\n      alert('Password successfully badal diya. Naye password se login karein.');\n    }\n\n    function handleLogin() {
+    async function changeAccountPassword(user) {
+      if (localStorage.getItem('babita_logged_role') !== 'admin') { alert('Password sirf Admin badal sakta hai.'); return; }
+      const accounts = Store.get('accounts', getDefaultAccounts());
+      const account = accounts.find(a => a.user === user);
+      if (!account) { alert('Account nahi mila.'); return; }
+      const next = prompt('Naya password dalein (' + account.name + '):');
+      if (next === null) return;
+      if (!next.trim()) { alert('Password khaali nahi ho sakta.'); return; }
+      const confirmPass = prompt('Naya password dobara dalein:');
+      if (confirmPass !== next) { alert('Dono password match nahi hue.'); return; }
+      account.pass = next;
+      const saved = await Store.set('accounts', accounts);
+      if (saved !== true) { alert('Password cloud par save nahi hua.'); return; }
+      renderAccountsList();
+      alert('Password successfully badal diya. Naye password se login karein.');
+    }
+
+    function handleLogin() {
       const user = document.getElementById('loginUser').value.trim().toLowerCase();
       const pass = document.getElementById('loginPass').value.trim();
       const accounts = Store.get('accounts', getDefaultAccounts());
