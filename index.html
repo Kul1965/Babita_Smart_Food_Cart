@@ -180,7 +180,7 @@
     /* BOTTOM NAVIGATION */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; width: 100%; background: linear-gradient(180deg, #064e3b, #022c22);
-      display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 12px;
+      display: grid; grid-template-columns: repeat(6, 1fr); padding: 8px 4px 12px;
       box-shadow: 0 -8px 25px rgba(0,0,0,0.75); border-top: 1.5px solid var(--mint-primary); z-index: 999;
     }
     .b-item { background: none; border: none; color: var(--text-muted); font-size: 0.68rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
@@ -295,6 +295,11 @@
           <button class="mini-btn" onclick="switchTab('backupTab')">💾 Backup</button>
           <button class="mini-btn" onclick="updateApp()">🔄 Update App</button>
         </div>
+      </div>
+
+      <div class="ops-grid" style="margin-top:12px">
+        <div class="op-card" onclick="switchTab('cookTab')"><div class="op-card-left"><span class="label">Cook Dashboard</span><strong class="val">Open</strong></div><div class="op-card-icon">🧑‍🍳</div></div>
+        <div class="op-card" onclick="switchTab('porterTab')"><div class="op-card-left"><span class="label">Porter Dashboard</span><strong class="val">Activity</strong></div><div class="op-card-icon">🚚</div></div>
       </div>
 
       <div class="banner-3d" onclick="switchTab('userMgmtTab')">
