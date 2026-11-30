@@ -1551,15 +1551,16 @@
           const reader = new FileReader(); reader.onerror=()=>reject(new Error('Photo read nahi hui.'));
           reader.onload=e=>{ const img=new Image(); img.onerror=()=>reject(new Error('Image open nahi hui.')); img.onload=()=>{ const max=512, scale=Math.min(1,max/Math.max(img.width,img.height)); const canvas=document.createElement('canvas'); canvas.width=Math.max(1,Math.round(img.width*scale)); canvas.height=Math.max(1,Math.round(img.height*scale)); const ctx=canvas.getContext('2d'); if(!ctx)return reject(new Error('Compression unavailable.')); ctx.drawImage(img,0,0,canvas.width,canvas.height); resolve(canvas.toDataURL('image/jpeg',0.65)); }; img.src=e.target.result; }; reader.readAsDataURL(file);
         });
-        const isCustomer=localStorage.getItem('babita_logged_role')==='customer';
-        await persistChatMessage({image:photo,text:'',type:isCustomer?'in':'out',sender:isCustomer?(localStorage.getItem('babita_logged_user')||'MEMBER'):'ADMIN',time:new Date().toLocaleString()});
+        const role=localStorage.getItem('babita_logged_role'),isCustomer=role==='customer',staffRole=isStaffRole(role);
+        const sender=isCustomer?(localStorage.getItem('babita_logged_user')||'MEMBER'):staffRole?(loggedStaffMember()?.name||localStorage.getItem('babita_logged_user')||'STAFF'):'ADMIN';
+        await persistChatMessage({image:photo,text:'',type:isCustomer?'in':'out',sender,time:new Date().toLocaleString()});
       } catch(err) { alert('Photo send nahi hui: '+(err?.message||String(err))); }
       event.target.value='';
     }
     async function clearCurrentChat() {
       if (localStorage.getItem('babita_logged_role') === 'customer') return;
       if (!confirm('Is member ki poori conversation delete karein?')) return;
-      const chats = Store.get('chats', {}); chats[activeChatMemberId] = [];
+      const chats = Store.get('chats', {}),member=currentChatMember(),key=currentChatKey(member); chats[key] = [];
       const result = await Store.set('chats', chats);
       if (result !== true) { alert('❌ Chat delete cloud par save nahi hui: ' + (typeof result === 'string' ? result : 'Cloud connection unavailable')); return; }
       renderChatWindow(); initMessenger();
