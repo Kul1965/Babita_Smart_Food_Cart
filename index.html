@@ -923,6 +923,8 @@
           const saved = await Store.set('admin_photo', photoData);
           if (saved === true) {
             localStorage.setItem('babita_admin_photo', photoData);
+            // Refresh Messenger immediately so existing ADMIN avatars use the newly saved photo.
+            if (typeof renderChatWindow === 'function') renderChatWindow();
             alert('✅ Photo saved to Supabase!');
           } else {
             alert('❌ Photo cloud save failed: ' + (typeof saved === 'string' ? saved : 'Supabase not connected.'));
