@@ -78,6 +78,9 @@
     .chip { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); color: var(--text-light); padding: 4px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
     .chip.gold { background: rgba(244,180,26,0.15); color: var(--accent-gold); cursor: pointer; border-color: rgba(244,180,26,0.4); }
 
+    /* Keep the tall brand header from covering Messenger contacts on phones. */
+    @media (max-width: 600px) { header { position: relative; top: auto; } }
+
     /* NAVIGATION STRIP & DROPDOWN */
     .top-nav-strip { background: #062620; padding: 8px 12px; display: flex; align-items: center; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--border-dark); position: relative; top: auto; z-index: 40; scrollbar-width: none; }
     .top-nav-strip::-webkit-scrollbar { display: none; }
