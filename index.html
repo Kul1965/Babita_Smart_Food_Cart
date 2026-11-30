@@ -136,7 +136,9 @@
     .ing-row { display: grid; grid-template-columns: minmax(0,2fr) minmax(70px,1fr) auto auto; gap: 6px; align-items: center; margin-bottom: 10px; padding: 9px; border: 1px solid rgba(110,231,183,.28); border-radius: 12px; background: linear-gradient(135deg,rgba(16,185,129,.10),rgba(244,180,26,.06)); box-shadow: 0 3px 8px rgba(0,0,0,.16); }
     .ing-picker { min-width:0; display:flex; flex-direction:column; gap:4px; }
     .ing-search { width:100%; min-width:0; padding:7px 9px; border:1px solid rgba(110,231,183,.45); border-radius:9px; background:#07382c; color:#d1fae5; font-size:.82rem; }
-    .ing-select { width:100%; min-width:0; padding:8px; border:1px solid #b99a48; border-radius:9px; background:linear-gradient(135deg,#e9fff5,#fff8df); color:#123d2e; font-size:.84rem; }
+    .ing-select { width:100%; min-width:0; padding:8px; border:1px solid #53cda5; border-radius:9px; background:#d9fbe9; color:#064e3b; font-size:.84rem; font-weight:700; }
+    .ing-select option { background:#d9fbe9; color:#064e3b; }
+    .ing-selected-label { display:block; min-height:20px; padding:3px 2px 0; color:#a7f3d0; font-size:.78rem; font-weight:800; overflow-wrap:anywhere; }
     .btn-del { background: #381515; color: var(--danger); border: 1px solid #5c2222; border-radius: 8px; padding: 6px 10px; font-weight: bold; cursor: pointer; font-size: 0.75rem; }
     .btn-edit { background: linear-gradient(180deg, #145746, #082f27); color: var(--accent-gold); border: 1px solid #24715a; border-radius: 9px; padding: 7px 12px; font-weight: 800; cursor: pointer; font-size: 0.78rem; box-shadow: 0 4px 0 #041d17, 0 5px 10px rgba(0,0,0,.35); margin: 0; }
     .btn-del { background: linear-gradient(180deg, #632626, #351313); color: #ff7777; border: 1px solid #874040; border-radius: 9px; padding: 7px 12px; font-weight: 800; cursor: pointer; font-size: 0.78rem; box-shadow: 0 4px 0 #210b0b, 0 5px 10px rgba(0,0,0,.35); }
@@ -1157,12 +1159,18 @@
       return html;
     }
 
+    function syncIngSelected(select) {
+      const row=select.closest('.ing-row'), label=row?.querySelector('.ing-selected-label');
+      if(label) label.textContent=select.selectedOptions[0]?.value ? 'Selected: '+(select.selectedOptions[0].getAttribute('data-name')||select.selectedOptions[0].textContent) : 'No ingredient selected';
+    }
+
     function filterIngOptions(input) {
       const row=input.closest('.ing-row'), select=row?.querySelector('.ing-select');
       if(!select)return;
       const selected=select.value;
       select.innerHTML=buildIngOptions(selected,input.value);
       if(selected && !Array.from(select.options).some(o=>o.value===selected)) select.value='';
+      syncIngSelected(select);
       calcRecipe();
     }
 
@@ -1172,7 +1180,8 @@
       div.innerHTML = `
         <div class="ing-picker">
           <input class="ing-search" type="search" placeholder="Search ingredient (type first letter…)" aria-label="Search ingredient" oninput="filterIngOptions(this)" />
-          <select class="ing-select" onchange="calcRecipe()">${buildIngOptions()}</select>
+          <select class="ing-select" onchange="syncIngSelected(this);calcRecipe()">${buildIngOptions()}</select>
+          <span class="ing-selected-label">No ingredient selected</span>
         </div>
         <input type="number" class="ing-qty" placeholder="Qty" min="0" step="0.01" oninput="calcRecipe()" />
         <span class="ing-cost" style="font-size:0.8rem; font-weight:700;">Rs 0</span>
@@ -1229,7 +1238,7 @@
       if(!recipes.length){box.innerHTML='<p class="list-item">Abhi koi recipe save nahi hai. Upar form se recipe add karein.</p>';return;}
       recipes.forEach((r,i)=>{const item=document.createElement('div');item.className='list-item';item.style.cssText='display:flex;align-items:center;gap:12px;margin:8px 0;';
         item.innerHTML='<img src="'+(r.photo||'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=160')+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px"><div style="flex:1"><strong>'+(i+1)+'. '+r.name+'</strong><br><span class="badge">Rs '+(Number(r.sellPrice)||0)+'</span><small style="display:block">'+(r.prepTime||'')+'</small></div><button class="mini-btn" type="button">View</button>';
-        item.querySelector('button').onclick=()=>{document.getElementById('recName').value=r.name||'';document.getElementById('recSellPrice').value=r.sellPrice||0;document.getElementById('recDescription').value=r.description||'';document.getElementById('recPraise').value=r.praise||'';document.getElementById('recPrepTime').value=r.prepTime||'';document.getElementById('recServings').value=r.servings||1;document.getElementById('ingContainer').innerHTML='';(r.ingredients||[]).forEach(ing=>{addIngRow();const row=document.querySelector('#ingContainer .ing-row:last-child');if(row){row.querySelector('.ing-select').value=ing.rationId||'';row.querySelector('.ing-qty').value=ing.qty||'';}});calcRecipe();alert('Recipe details form mein load ho gaye. Save karne par nayi recipe banegi.');};
+        item.querySelector('button').onclick=()=>{document.getElementById('recName').value=r.name||'';document.getElementById('recSellPrice').value=r.sellPrice||0;document.getElementById('recDescription').value=r.description||'';document.getElementById('recPraise').value=r.praise||'';document.getElementById('recPrepTime').value=r.prepTime||'';document.getElementById('recServings').value=r.servings||1;document.getElementById('ingContainer').innerHTML='';(r.ingredients||[]).forEach(ing=>{addIngRow();const row=document.querySelector('#ingContainer .ing-row:last-child');if(row){row.querySelector('.ing-select').value=ing.rationId||'';syncIngSelected(row.querySelector('.ing-select'));row.querySelector('.ing-qty').value=ing.qty||'';}});calcRecipe();alert('Recipe details form mein load ho gaye. Save karne par nayi recipe banegi.');};
         const del=document.createElement('button');del.className='btn-del';del.textContent='Delete';del.onclick=()=>confirmAction('Recipe delete karein?',(r.name||'Yeh recipe')+' menu se hat jayegi. Kya aap sure hain?',()=>{const updated=Store.get('recipes',[]).filter(x=>x.id!==r.id);Store.set('recipes',updated);renderRecipeList();renderCustomerMenu();});item.appendChild(del);
         box.appendChild(item);
       });
