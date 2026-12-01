@@ -1669,7 +1669,7 @@
         avatar.onerror=()=>{avatar.onerror=null;avatar.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';};
         const bubble=document.createElement('div');bubble.className='msg-bubble '+(outgoing?'out':'in');
         const head=document.createElement('div');head.className='msg-bubble-head';
-        const label=document.createElement('div');label.className='msg-sender';const adminAccount=Store.get('accounts',getDefaultAccounts()).find(a=>String(a.role||'').toLowerCase()==='admin');const displaySender=sender==='ADMIN'?(adminAccount?.name||localStorage.getItem('babita_logged_user')||'Admin'):sender;label.textContent=(sender==='ADMIN'?'ADMIN':'MEMBER')+' · '+displaySender;
+        const label=document.createElement('div');label.className='msg-sender';const adminAccount=Store.get('accounts',getDefaultAccounts()).find(a=>String(a.role||'').toLowerCase()==='admin');const displaySender=sender==='ADMIN'?(adminAccount?.name||localStorage.getItem('babita_logged_user')||'Admin'):sender;const senderRole=sender==='ADMIN'?'ADMIN':String(senderMember.role||'MEMBER').toUpperCase();label.textContent=senderRole+' · '+displaySender;
         head.appendChild(avatar);head.appendChild(label);bubble.appendChild(head);
         if(m.image){const img=document.createElement('img');img.className='chat-photo';img.src=m.image;img.alt='Chat photo';img.style.cssText='display:block;max-width:100%;max-height:220px;border-radius:10px;margin:5px 0;';bubble.appendChild(img);}
         if(m.text){const txt=document.createElement('div');txt.textContent=m.text;bubble.appendChild(txt);}
