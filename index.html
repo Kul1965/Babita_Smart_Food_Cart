@@ -87,7 +87,7 @@
     .nav-pill { background: #0a362e; color: var(--text-light); border: 1.5px solid var(--border-dark); padding: 6px 12px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
     .nav-pill.active { background: var(--accent-gold); color: #061810; border-color: var(--accent-gold); box-shadow: 0 4px 12px rgba(244,180,26,0.4); }
 
-    .dropdown-menu { position: fixed; top: 160px; left: 12px; width: 260px; background: var(--card-dark); color: #fff; border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.85); border: 1.5px solid var(--mint-primary); z-index: 1000; display: none; overflow: hidden; }
+    .dropdown-menu { position: fixed; top: 160px; left: 12px; width: 260px; max-height: calc(100vh - 185px); max-height: calc(100dvh - 185px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--mint-primary) var(--card-dark); background: var(--card-dark); color: #fff; border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.85); border: 1.5px solid var(--mint-primary); z-index: 1000; display: none; }
     .dropdown-menu.show { display: block; animation: fadeIn 0.2s ease; }
     .dd-item { padding: 11px 15px; font-size: 0.83rem; border-bottom: 1px solid var(--border-dark); cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 600; }
     .dd-item:hover { background: var(--card-light); color: var(--mint-glow); }
