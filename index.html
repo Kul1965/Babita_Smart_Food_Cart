@@ -94,6 +94,7 @@
 
     /* CONTAINER & CARDS */
     .container { max-width: 700px; margin: 14px auto; padding: 0 14px; }
+    @media (min-width: 900px) { .container:has(#dashboardTab:not(.hidden)) { max-width: 1200px; } .container:has(#dashboardTab:not(.hidden)) .ops-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
     /* Customer menu uses the available screen width; other admin pages keep their existing width. */
     .container:has(#customerTab.active) { max-width: 1500px; width: 100%; padding-left: clamp(10px, 2vw, 28px); padding-right: clamp(10px, 2vw, 28px); }
     #customerTab .menu-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: clamp(12px, 1.5vw, 22px); }
