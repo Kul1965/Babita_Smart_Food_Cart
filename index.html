@@ -807,13 +807,8 @@
         label.textContent = 'Choose Delivery Porter Name';
         Store.get('members', getDefaultMembers()).filter(m => String(m.role || '').trim().toLowerCase() === 'delivery porter').forEach(m => { const option=document.createElement('option'); option.value='member:'+m.id; option.textContent=m.name; select.appendChild(option); });
       } else if (role === 'storekeeper') {
-        if (menuUserMgmt) menuUserMgmt.style.display = 'none';
-        topNav.innerHTML = '<button class="nav-pill active" onclick="switchTab(\'storekeeperTab\')">📋 Store Keeper</button><button class="nav-pill" onclick="switchTab(\'messengerTab\')">💬 Messenger</button><button class="nav-pill" onclick="logoutApp()">🔒 Logout</button>';
-        bottomNav.style.display = 'none';
-        switchTab('storekeeperTab');
-      } else if (role === 'storekeeper') {
         label.textContent = 'Choose Store Keeper Name';
-        Store.get('members', getDefaultMembers()).filter(m => String(m.role || '').trim().toLowerCase() === 'store keeper').forEach(m => { const option=document.createElement('option'); option.value='member:'+m.id; option.textContent=m.name; select.appendChild(option); });
+        Store.get('members', getDefaultMembers()).filter(m => String(m.role || '').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' ') === 'store keeper').forEach(m => { const option=document.createElement('option'); option.value='member:'+m.id; option.textContent=m.name; select.appendChild(option); });
       } else if (role === 'cook') {
         label.textContent = 'Choose Cook Name';
         Store.get('members', getDefaultMembers()).filter(m => String(m.role || '').trim().toLowerCase() === 'cook').forEach(m => {
