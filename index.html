@@ -279,10 +279,18 @@
       #customerTab .menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     @media print {
-      body { background: #ffffff !important; color: #000000 !important; }
-      header, .bottom-nav, .top-nav-strip, .btn-3d, .mini-btn, .btn-edit, .btn-del { display: none !important; }
-      .card-3d { background: #ffffff !important; border: 1px solid #ccc !important; box-shadow: none !important; color: #000 !important; }
-      .list-item { background: #f9f9f9 !important; border: 1px solid #ddd !important; color: #000 !important; }
+      @page { size: auto; margin: 8mm; }
+      html, body { width:100% !important; min-width:0 !important; margin:0 !important; padding:0 !important; background:#fff !important; color:#000 !important; overflow:visible !important; }
+      body { padding-bottom:0 !important; min-height:0 !important; }
+      header, .bottom-nav, .top-nav-strip, .btn-3d, .mini-btn, .btn-edit, .btn-del, .no-print { display:none !important; }
+      .container { width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; }
+      .container > section.hidden { display:none !important; }
+      .container > section:not(.hidden) { display:block !important; width:100% !important; max-width:none !important; margin:0 !important; padding:5mm !important; box-sizing:border-box !important; break-inside:avoid; }
+      .card-3d { background:#fff !important; border:1px solid #ccc !important; box-shadow:none !important; color:#000 !important; }
+      .list-item { background:#f9f9f9 !important; border:1px solid #ddd !important; color:#000 !important; }
+      .ops-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+      .menu-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+      img { max-width:100% !important; }
     }
   
     .food-welcome{padding:4px 0 8px!important;margin:0!important}
