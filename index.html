@@ -926,12 +926,14 @@
       alert('Password successfully badal diya. Naye password se login karein.');
     }
 
-    function handleLogin() {
+    async function handleLogin() {
       const user = document.getElementById('loginUser').value.trim().toLowerCase();
       const pass = document.getElementById('loginPass').value.trim();
-      const accounts = Store.get('accounts', getDefaultAccounts());
 
-      const found = accounts.find(a => a.user === user && a.pass === pass);
+      // Wait for the latest cloud records before checking credentials/profile data.
+      if (supabaseClient) await fetchCloudState();
+      const accounts = Store.get('accounts', getDefaultAccounts());
+      const found = accounts.find(a => String(a.user||'').trim().toLowerCase() === user && a.pass === pass);
       if (!found) {
         alert('❌ Galat Username ya Password!');
         return;
