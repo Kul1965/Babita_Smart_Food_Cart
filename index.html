@@ -717,6 +717,10 @@
             }
           });
           refreshCurrentActiveTab();
+          // Re-apply the signed-in user's header photo after cloud member records arrive.
+          const savedRole = localStorage.getItem('babita_logged_role');
+          const savedUser = localStorage.getItem('babita_logged_user');
+          if (savedRole && savedUser) applyRolePermissions(savedRole, savedUser);
         }
       } catch (err) {
         console.error('Cloud sync fetch error:', err);
