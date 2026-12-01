@@ -1422,19 +1422,19 @@
       if(count)count.textContent=recipes.length;if(dash)dash.textContent=recipes.length;if(!box)return;box.innerHTML='';
       if(!recipes.length){box.innerHTML='<p class="list-item">Abhi koi recipe save nahi hai. ＋ Add Recipe se shuru karein.</p>';return;}
       recipes.forEach((r,i)=>{
-        const item=document.createElement('div');item.className='list-item';item.style.cssText='display:flex;align-items:center;gap:10px;margin:8px 0;padding:9px 10px;border:1px solid rgba(110,231,183,.35);border-radius:14px;background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(234,179,8,.07));box-shadow:0 3px 10px rgba(0,0,0,.13);min-width:0;';
+        const item=document.createElement('div');item.className='list-item';item.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0;padding:9px 10px;border:1px solid rgba(110,231,183,.35);border-radius:14px;background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(234,179,8,.07));box-shadow:0 3px 10px rgba(0,0,0,.13);min-width:0;';
         const photo=document.createElement('img');photo.src=r.photo||'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=160';photo.alt='';photo.style.cssText='width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:11px;border:1px solid rgba(110,231,183,.4);';
         const info=document.createElement('div');info.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere;';
         const title=document.createElement('strong');title.textContent=(i+1)+'. '+(r.name||'Recipe');title.style.cssText='display:block;font-size:15px;line-height:1.25;color:var(--text-light);';
         const meta=document.createElement('div');meta.style.cssText='display:flex;flex-wrap:wrap;gap:5px 9px;align-items:center;margin-top:5px;font-size:12px;';
         const price=document.createElement('span');price.textContent='Rs '+(Number(r.sellPrice)||0);price.style.cssText='font-weight:800;color:#f6d36b;';
         const time=document.createElement('span');time.textContent=r.prepTime?'⏱ '+r.prepTime:'';time.style.color='var(--mint-soft)';meta.append(price,time);info.append(title,meta);
-        const actions=document.createElement('div');actions.style.cssText='display:flex;flex-direction:column;gap:5px;flex:0 0 auto;';
-        const view=document.createElement('button');view.className='mini-btn';view.type='button';view.textContent='View';view.style.cssText='padding:5px 10px;font-size:12px;border-radius:9px;';
+        const actions=document.createElement('div');actions.style.cssText='display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;flex:0 0 100%;';
+        const view=document.createElement('button');view.className='mini-btn';view.type='button';view.textContent='View';view.style.cssText='padding:6px 14px;font-size:12px;border-radius:9px;background:linear-gradient(180deg,#8af0c8,#35c995);color:#073b2b;border:1px solid #a8f5d7;box-shadow:0 4px 0 #087653,0 6px 10px rgba(0,0,0,.3);font-weight:800;';
         view.onclick=()=>showRecipePreview(r);
-        const del=document.createElement('button');del.className='btn-del';del.type='button';del.textContent='Delete';del.style.cssText='padding:5px 8px;font-size:11px;border-radius:9px;';
+        const del=document.createElement('button');del.className='btn-del';del.type='button';del.textContent='Delete';del.style.cssText='padding:6px 14px;font-size:12px;border-radius:9px;background:linear-gradient(180deg,#8af0c8,#35c995);color:#073b2b;border:1px solid #a8f5d7;box-shadow:0 4px 0 #087653,0 6px 10px rgba(0,0,0,.3);font-weight:800;';
         del.onclick=()=>confirmAction('Recipe delete karein?',(r.name||'Yeh recipe')+' menu se hat jayegi. Kya aap sure hain?',()=>{const updated=Store.get('recipes',[]).filter(x=>x.id!==r.id);Store.set('recipes',updated);renderRecipeList();renderCustomerMenu();});
-        const editBtn=document.createElement('button');editBtn.className='mini-btn';editBtn.type='button';editBtn.textContent='Edit';editBtn.style.cssText='padding:5px 10px;font-size:12px;border-radius:9px;';editBtn.onclick=()=>editSavedRecipe(r);actions.append(view,editBtn,del);item.append(photo,info,actions);box.appendChild(item);
+        const editBtn=document.createElement('button');editBtn.className='mini-btn';editBtn.type='button';editBtn.textContent='Edit';editBtn.style.cssText='padding:6px 14px;font-size:12px;border-radius:9px;background:linear-gradient(180deg,#8af0c8,#35c995);color:#073b2b;border:1px solid #a8f5d7;box-shadow:0 4px 0 #087653,0 6px 10px rgba(0,0,0,.3);font-weight:800;';editBtn.onclick=()=>editSavedRecipe(r);actions.append(view,editBtn,del);item.append(photo,info,actions);box.appendChild(item);
       });
     }
 
