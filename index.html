@@ -258,6 +258,26 @@
     .cancel-message-close{margin-top:18px;padding:10px 28px;border:1px solid #f4b41a;border-radius:12px;background:linear-gradient(180deg,#ffc843,#d99311);color:#062620;font-weight:800;font-size:.92rem;cursor:pointer;box-shadow:0 4px 0 #9a6508}
     .hidden { display: none !important; }
 
+    /* Desktop-wide responsive layout; keep phone layout unchanged. */
+    @media (min-width: 900px) {
+      .container { width: min(96%, 1500px); max-width: 1500px; padding-left: 18px; padding-right: 18px; }
+      .section.card-3d { padding: 22px; }
+      .row-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ops-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .admin-orders-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #customerTab .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #customerTab .customer-recipe-compact { flex-direction: column; align-items: stretch; min-height: 0; }
+      #customerTab .customer-recipe-compact > img { width: 100%; height: clamp(170px, 16vw, 240px) !important; flex: 0 0 auto; }
+      #customerTab .customer-recipe-info { width: 100%; }
+      .order-address-form { padding: 22px; }
+      .admin-order-card { padding: 14px; }
+    }
+    @media (min-width: 1200px) {
+      .container { width: min(97%, 1700px); max-width: 1700px; }
+      .admin-orders-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      #customerTab .menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
     @media print {
       body { background: #ffffff !important; color: #000000 !important; }
       header, .bottom-nav, .top-nav-strip, .btn-3d, .mini-btn, .btn-edit, .btn-del { display: none !important; }
