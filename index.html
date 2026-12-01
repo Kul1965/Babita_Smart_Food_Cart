@@ -443,7 +443,7 @@
           <p>Sabhi business aur members ka ek jagah hisaab</p>
         </div>
         <div class="pdf-btns">
-          <button class="mini-btn" onclick="window.print()">📄 PDF Report</button>
+          <button class="mini-btn" onclick="printDashboardReport()">📄 PDF Report</button>
           <button class="mini-btn" onclick="switchTab('backupTab')">💾 Backup</button>
           <button class="mini-btn" onclick="updateApp(this)"><span class="update-spin" aria-hidden="true">⟳</span> Update App</button>
         </div>
@@ -1745,6 +1745,18 @@
     function renderBusinessRecords(){const recipes=Store.get('recipes',[]),ration=Store.get('ration',getDefaultRation()),orders=[...Store.get('orders',[]),...Store.get('order_records',[])];let sales=0,cost=0;const usage={};orders.forEach(o=>(o.items||[]).forEach(it=>{const r=recipes.find(x=>String(x.id)===String(it.id)||String(x.name)===String(it.name));const q=Number(it.qty)||1,c=Number(it.estimatedCost??((Number(r?.costPerServe)||0)*q));sales+=Number(it.price||0)*q;cost+=c;if(r){usage[r.id]=usage[r.id]||{name:r.name,qty:0,sales:0,cost:0};usage[r.id].qty+=q;usage[r.id].sales+=Number(it.price||r.sellPrice||0)*q;usage[r.id].cost+=c;}}));const put=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent='Rs '+v.toFixed(2);};put('recSales',sales);put('recCost',cost);put('recProfit',sales-cost);put('dashRationCost',cost);put('dashGrossProfit',sales-cost);const count=document.getElementById('dashRecordCount');if(count)count.textContent=Store.get('order_records',[]).length;const sb=document.getElementById('recStockList');if(sb){sb.innerHTML='';ration.forEach(r=>{const row=document.createElement('div');row.className='list-item';row.textContent=r.name+': '+r.stock+' '+r.unit+' left · rate Rs '+r.price+'/'+r.unit+' · value Rs '+(Number(r.stock)*Number(r.price)).toFixed(2);sb.appendChild(row);});}const rb=document.getElementById('recRecipeList');if(rb){rb.innerHTML='';Object.values(usage).forEach(v=>{const row=document.createElement('div');row.className='list-item';row.textContent=v.name+' · sold '+v.qty+' · sales Rs '+v.sales.toFixed(2)+' · ration cost Rs '+v.cost.toFixed(2)+' · gross profit Rs '+(v.sales-v.cost).toFixed(2);rb.appendChild(row);});}}
     function getRecordsDate(o){const raw=o.createdAt||o.time||o.date||'';const d=new Date(raw);return Number.isNaN(d.getTime())?'':d.toISOString().slice(0,10);}
     function getSelectedRecordOrders(){const start=document.getElementById('recordsStartDate')?.value||'',end=document.getElementById('recordsEndDate')?.value||'';return [...Store.get('orders',[]),...Store.get('order_records',[])].filter(o=>{const day=getRecordsDate(o);return (!start||day>=start)&&(!end||day<=end);});}
+    function printDashboardReport(){
+      const source=document.getElementById('dashboardTab');
+      if(!source){alert('Dashboard nahi mila.');return;}
+      const w=window.open('','_blank');if(!w){alert('Print window blocked. Pop-ups allow karein.');return;}
+      const styles=Array.from(document.querySelectorAll('style')).map(s=>s.outerHTML).join('');
+      const links=Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(s=>s.outerHTML).join('');
+      const content=source.cloneNode(true);
+      content.querySelectorAll('button,.pdf-btns,.bottom-nav,header,.top-nav-strip').forEach(e=>e.remove());
+      content.querySelectorAll('[onclick]').forEach(e=>e.removeAttribute('onclick'));
+      w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Babita Smart Food Cart — Dashboard Report</title>'+links+styles+'<style>*{box-sizing:border-box}html,body{margin:0;width:100%;min-width:0;background:#fff;color:#12352d;font-family:Arial,sans-serif}.report-actions{display:flex;gap:12px;padding:14px;width:100%}.report-actions button{flex:1;padding:14px 10px;border:0;border-radius:12px;color:#fff;font-size:18px;font-weight:700}.print-action{background:#047857}.close-action{background:#53665e}.report-sheet{width:100%;max-width:1500px;margin:0 auto;padding:16px}@media print{@page{size:auto;margin:8mm}.report-actions{display:none}.report-sheet{max-width:none;padding:0}body{background:#fff}}</style></head><body><div class="report-actions"><button class="print-action" onclick="window.print()">↓ Print / Save PDF</button><button class="close-action" onclick="window.close()">× Close</button></div><main class="report-sheet"></main></body></html>');
+      w.document.close();w.document.querySelector('.report-sheet').appendChild(w.document.importNode(content,true));
+    }
     function printRecordsReport(){
       const orders=getSelectedRecordOrders();
       if(!orders.length){alert('Is date range mein koi order record nahi mila. Date check karein.');return;}
