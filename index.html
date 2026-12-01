@@ -82,7 +82,7 @@
     @media (max-width: 600px) { header { position: relative; top: auto; } }
 
     /* NAVIGATION STRIP & DROPDOWN */
-    .top-nav-strip { display:none !important; background: #062620; padding: 8px 12px; display: flex; align-items: center; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--border-dark); position: relative; top: auto; z-index: 40; scrollbar-width: none; }
+    .top-nav-strip { background: #062620; padding: 8px 12px; display: flex; align-items: center; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--border-dark); position: relative; top: auto; z-index: 40; scrollbar-width: none; }
     .top-nav-strip::-webkit-scrollbar { display: none; }
     .nav-pill { background: #0a362e; color: var(--text-light); border: 1.5px solid var(--border-dark); padding: 6px 12px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
     .nav-pill.active { background: var(--accent-gold); color: #061810; border-color: var(--accent-gold); box-shadow: 0 4px 12px rgba(244,180,26,0.4); }
@@ -361,6 +361,10 @@
       </div>
     </div>
 
+    <div class="chips-row">
+      <div class="chip gold" onclick="switchTab('settingsTab')">⚙️ Supabase Setup</div>
+      <button class="food-login" onclick="openLoginOverlay()">🔐 Login</button>
+    </div>
   </header>
 
   <!-- TOP NAV STRIP -->
@@ -655,7 +659,6 @@
     <button class="b-item" id="b-rationTab" onclick="switchTab('rationTab')"><span>📦</span>Ration</button>
     <button class="b-item" id="b-recipeTab" onclick="switchTab('recipeTab')"><span>🍳</span>Recipe</button>
     <button class="b-item" id="b-customerTab" onclick="switchTab('customerTab')"><span>🛒</span>Order</button>
-    <button class="b-item" id="b-cookTab" onclick="switchTab('cookTab')"><span>🧑‍🍳</span>Cook</button>
     <button class="b-item" id="b-messengerTab" onclick="switchTab('messengerTab')"><span>💬</span>Chat</button>
     <button class="b-item" id="b-porterTab" onclick="switchTab('porterTab')"><span>🚚</span>Porter</button>
     <button class="b-item" id="b-moreMenu" onclick="toggleDropdown(event)"><span>☰</span>More</button>
