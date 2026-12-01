@@ -991,6 +991,8 @@
       const bottomNav = document.getElementById('bottomNav');
       const bottomStatus = document.getElementById('bottomStatus');
       if (bottomStatus) bottomStatus.style.bottom = ['customer','cook','porter'].includes(role) ? '0' : '62px';
+      const messengerBox = document.querySelector('#messengerTab .wa-box');
+      if (messengerBox) messengerBox.style.marginBottom = ['customer','cook','porter'].includes(role) ? '44px' : '4px';
       const menuUserMgmt = document.getElementById('menuUserMgmt');
       const adminOrdersMenu = document.getElementById('adminOrdersMenu');
       if (adminOrdersMenu) adminOrdersMenu.style.display = role === 'admin' ? '' : 'none';
