@@ -79,7 +79,7 @@
     @media (prefers-reduced-motion: reduce) { .brand-info h1, header, .admin-photo-wrap img { animation: none; } }
     .brand-info p { font-size: 0.73rem; color: var(--mint-soft); }
     .admin-sub { font-size: 0.62rem; color: var(--mint-glow); margin:0; font-weight:700; white-space:nowrap; }
-    .admin-user-status-line{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;white-space:nowrap;max-width:100%;overflow:hidden}
+    .admin-user-status-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;white-space:nowrap;max-width:100%;overflow:hidden}.header-line-right{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:0 0 auto;min-width:0}.admin-user-status-line #bottomStatus{position:static!important;inset:auto!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;z-index:auto!important;flex:0 1 auto!important;justify-content:flex-end!important;gap:2px!important;flex-wrap:nowrap!important;white-space:nowrap!important}.admin-user-status-line #bottomStatus .chip{font-size:.55rem;padding:2px 4px;white-space:nowrap}.admin-user-status-line #adminHeaderName{flex:0 1 auto;font-size:.58rem;overflow:hidden;text-overflow:ellipsis}.header-line-login{font-size:.62rem!important;padding:4px 7px!important;min-height:0!important;flex:0 0 auto!important}
     .admin-user-status-line #bottomStatus{position:static!important;inset:auto!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;z-index:auto!important;flex:0 1 auto!important;justify-content:flex-start!important;gap:2px!important;flex-wrap:nowrap!important;white-space:nowrap!important}
     .admin-user-status-line #bottomStatus .chip{font-size:.55rem;padding:2px 4px;white-space:nowrap}
     .admin-user-status-line #adminHeaderName{flex:0 0 auto;font-size:.58rem}
@@ -393,7 +393,7 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
         <div class="brand-info">
           <h1>BABITA SMART FOOD CART</h1>
           <p>हर स्वाद में अपनापन, हर निवाले में सेहत</p>
-          <div class="admin-user-status-line"><div class="bottom-status" id="bottomStatus"><div class="chip" id="liveClock">🕒 --:--:-- AM</div><div class="chip" id="liveDate">📅 --/--/----</div><div class="chip" id="cloudStatusChip">☁️ Connecting Cloud...</div></div><div class="admin-sub" id="adminHeaderName">USER: Admin ● Online</div></div>
+          <div class="admin-user-status-line"><div class="admin-sub" id="adminHeaderName">USER: Kul Prasad Acharya · Admin</div><div class="header-line-right"><div class="bottom-status" id="bottomStatus"><div class="chip" id="liveClock">🕒 --:--:-- AM</div><div class="chip" id="liveDate">📅 --/--/----</div><div class="chip" id="cloudStatusChip">☁️ Connecting Cloud...</div></div><button class="food-login header-line-login" onclick="openLoginOverlay()">🔐 Login</button></div></div>
         </div>
       </div>
     </div>
