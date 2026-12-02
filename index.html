@@ -322,6 +322,9 @@
   
     .food-welcome .photo-slider .recipe-photo-slide{position:relative}
     .food-welcome .photo-slider .recipe-photo-slide img{height:clamp(190px,54vw,300px);object-fit:cover}
+    .food-welcome .photo-slider .recipe-photo-slide img.food-spin-out{animation:food-photo-spin-out .65s ease-in-out both;transform-origin:center center}
+    @keyframes food-photo-spin-out{to{transform:rotate(360deg) scale(.72);opacity:.15}}
+    @media(prefers-reduced-motion:reduce){.food-welcome .photo-slider .recipe-photo-slide img.food-spin-out{animation:none}}
     .food-welcome .photo-title{position:absolute;left:0;right:0;bottom:0;padding:12px 10px 13px;text-align:center;font-size:clamp(1.05rem,4.5vw,1.45rem);font-weight:900;color:#fff5b5;background:linear-gradient(transparent,rgba(0,25,18,.94));text-shadow:0 2px 5px #000}
     .food-welcome .text-slider .recipe-text-slide{min-height:190px!important}
     .food-welcome .text-slider .recipe-copy{padding:12px!important}
@@ -1005,7 +1008,7 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
 
     function openLoginOverlay(){const overlay=document.getElementById('loginOverlay');if(overlay)overlay.style.display='flex';}
     function moveIntroSlider(direction){const slider=document.getElementById('introSlider');if(slider){const card=slider.firstElementChild;slider.scrollBy({left:direction*(card?card.getBoundingClientRect().width+12:300),behavior:'smooth'});}}
-    function moveFoodSlider(direction){['foodRecipeSlider','foodTextSlider'].forEach(id=>{const slider=document.getElementById(id);if(slider){const card=slider.firstElementChild;slider.scrollBy({left:direction*(card?card.getBoundingClientRect().width+12:250),behavior:'smooth'});}})}
+    function moveFoodSlider(direction){const move=()=>['foodRecipeSlider','foodTextSlider'].forEach(id=>{const slider=document.getElementById(id);if(slider){const card=slider.firstElementChild;slider.scrollBy({left:direction*(card?card.getBoundingClientRect().width+12:250),behavior:'smooth'});}});if(direction>0){const slider=document.getElementById('foodRecipeSlider'),img=slider?.querySelector('.recipe-photo-slide img');if(img&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){img.classList.remove('food-spin-out');void img.offsetWidth;img.classList.add('food-spin-out');setTimeout(()=>{img.classList.remove('food-spin-out');move();},650);return;}}move();}
     (function(){const slider=document.getElementById("introSlider");if(!slider)return;setInterval(()=>{const step=slider.firstElementChild.getBoundingClientRect().width+12;if(slider.scrollLeft+slider.clientWidth>=slider.scrollWidth-8)slider.scrollTo({left:0,behavior:"smooth"});else slider.scrollBy({left:step,behavior:"smooth"});},6000);})();
     (function(){const slider=document.getElementById("foodRecipeSlider");if(!slider)return;setInterval(()=>{const card=slider.firstElementChild;const step=card?card.getBoundingClientRect().width+12:250;if(slider.scrollLeft+slider.clientWidth>=slider.scrollWidth-8){['foodRecipeSlider','foodTextSlider'].forEach(id=>document.getElementById(id).scrollTo({left:0,behavior:"smooth"}));}else moveFoodSlider(1);},4500);})();
 
