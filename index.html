@@ -398,6 +398,7 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
       <div class="chip gold" onclick="switchTab('settingsTab')">⚙️ Supabase Setup</div>
       <button class="food-login" onclick="openLoginOverlay()">🔐 Login</button>
     </div>
+    <div class="food-story-header-status" id="foodStoryHeaderStatus" hidden></div>
   </header>
 
   <!-- TOP NAV STRIP -->
@@ -1166,7 +1167,11 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
     window.onclick = () => document.getElementById('mainDropdown').classList.remove('show');
 
     function switchTab(tabId) {
-      const statusBar=document.getElementById('bottomStatus');if(statusBar)statusBar.classList.toggle('food-story-status',tabId==='foodWelcomeTab');
+      const statusBar=document.getElementById('bottomStatus'),foodStatusHost=document.getElementById('foodStoryHeaderStatus'),header=document.querySelector('header');
+      if(statusBar&&foodStatusHost&&header){
+        if(tabId==='foodWelcomeTab'){foodStatusHost.hidden=false;foodStatusHost.appendChild(statusBar);statusBar.classList.add('food-story-status');}
+        else{foodStatusHost.hidden=true;statusBar.classList.remove('food-story-status');const nav=document.getElementById('bottomNav');if(nav&&nav.parentNode)nav.parentNode.insertBefore(statusBar,nav);}
+      }
       const activeRole = localStorage.getItem('babita_logged_role');
       if (activeRole === 'storekeeper' && !['storekeeperTab','storekeeperMembersTab','messengerTab'].includes(tabId)) return;
       document.querySelectorAll('.container > section').forEach(sec => sec.classList.add('hidden'));
