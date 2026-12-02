@@ -78,7 +78,7 @@
     @keyframes photo-lamp-glow { from { box-shadow: 0 0 3px rgba(255,210,55,.25), 0 0 6px rgba(38,255,166,.12); } to { box-shadow: 0 0 9px rgba(255,220,75,.65), 0 0 16px rgba(38,255,166,.3); } }
     @media (prefers-reduced-motion: reduce) { .brand-info h1, header, .admin-photo-wrap img { animation: none; } }
     .brand-info p { font-size: 0.73rem; color: var(--mint-soft); }
-    .admin-sub { font-size: 0.72rem; color: var(--mint-glow); margin-top: 2px; font-weight: 700; }
+    .admin-sub { font-size: 0.72rem; color: var(--mint-glow); margin-top: 2px; font-weight: 700; }\n    .admin-sub-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n    .admin-sub-line #bottomStatus{position:static!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;z-index:auto!important;justify-content:flex-start!important;gap:4px!important;flex-wrap:nowrap!important}\n    .admin-sub-line #bottomStatus .chip{font-size:.62rem;padding:3px 6px}
 
     .chips-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .chips-row::-webkit-scrollbar { display: none; }
@@ -250,10 +250,10 @@
     /* BOTTOM NAVIGATION */
     .bottom-status { position:fixed; bottom:62px; left:0; width:100%; min-height:30px; display:flex; justify-content:center; align-items:center; gap:6px; padding:4px 8px; background:linear-gradient(180deg,#0a3d31,#062c24); border-top:1px solid rgba(52,211,153,.35); z-index:998; }
     .bottom-status .chip { padding:3px 8px; font-size:.68rem; }
-    .bottom-nav { position:fixed; bottom:0; left:0; width:100%; background:linear-gradient(180deg,#064e3b,#022c22); display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); padding:6px 2px 10px; box-shadow:0 -8px 25px rgba(0,0,0,.75); border-top:1.5px solid var(--mint-primary); z-index:999; }
+    .bottom-nav { position:sticky; top:0; left:0; width:100%; background:linear-gradient(180deg,#064e3b,#022c22); display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); padding:6px 2px 10px; box-shadow:0 -8px 25px rgba(0,0,0,.75); border-top:1.5px solid var(--mint-primary); z-index:999; }
     .dropdown-menu { top:auto; bottom:calc(76px + env(safe-area-inset-bottom)); max-height:calc(100vh - 100px); max-height:calc(100dvh - 100px); overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
-    body { padding-bottom:145px; }
-    @media(max-width:600px){.bottom-status{bottom:62px;gap:4px}.bottom-status .chip{font-size:.62rem;padding:3px 6px}.bottom-nav{grid-template-columns:repeat(8,minmax(0,1fr));padding:5px 1px 8px}.b-item{font-size:.48rem;letter-spacing:-.35px;gap:2px}.b-item span{font-size:.9rem}}
+    body { padding-bottom:20px; }
+    @media(max-width:600px){.admin-sub-line{gap:4px}.admin-sub-line #bottomStatus .chip{font-size:.55rem;padding:2px 4px}.bottom-nav{grid-template-columns:repeat(8,minmax(0,1fr));padding:5px 1px 8px}.b-item{font-size:.48rem;letter-spacing:-.35px;gap:2px}.b-item span{font-size:.9rem}}
     .b-item { flex:1 0 0; min-width:0; white-space:nowrap; overflow:hidden; padding:0 1px; background: none; border: none; color: var(--text-muted); font-size: 0.68rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
     .b-item span { font-size: 1.15rem; }
     .b-item.active { color: var(--accent-gold); font-weight: 700; }
@@ -389,16 +389,27 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
         <div class="brand-info">
           <h1>BABITA SMART FOOD CART</h1>
           <p>हर स्वाद में अपनापन, हर निवाले में सेहत</p>
-          <div class="admin-sub" id="adminHeaderName">USER: Admin ● Online</div>
+          <div class="admin-sub-line"><div class="admin-sub" id="adminHeaderName">USER: Admin ● Online</div><div class="bottom-status" id="bottomStatus"><div class="chip" id="liveClock">🕒 --:--:-- AM</div><div class="chip" id="liveDate">📅 --/--/----</div><div class="chip" id="cloudStatusChip">☁️ Connecting Cloud...</div></div></div>
         </div>
       </div>
     </div>
 
     <div class="chips-row">
-<div class="bottom-status" id="bottomStatus"><div class="chip" id="liveClock">🕒 --:--:-- AM</div><div class="chip" id="liveDate">📅 --/--/----</div><div class="chip" id="cloudStatusChip">☁️ Connecting Cloud...</div></div>
       <button class="food-login" onclick="openLoginOverlay()">🔐 Login</button>
     </div>
   </header>
+
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="b-item active" id="b-dashboardTab" onclick="switchTab('dashboardTab')"><span>🏠</span>Home</button>
+    <button class="b-item" id="b-rationTab" onclick="switchTab('rationTab')"><span>📦</span>Ration</button>
+    <button class="b-item" id="b-recipeTab" onclick="switchTab('recipeTab')"><span>🍳</span>Recipe</button>
+    <button class="b-item" id="b-customerTab" onclick="switchTab('customerTab')"><span>🛒</span>Order</button>
+    <button class="b-item" id="b-adminOrdersTab" onclick="switchTab('adminOrdersTab')"><span>📦</span>Customer Order</button>
+    <button class="b-item" id="b-messengerTab" onclick="switchTab('messengerTab')"><span>💬</span>Chat</button>
+    <button class="b-item" id="b-porterTab" onclick="switchTab('porterTab')"><span>🚚</span>Porter</button>
+    <button class="b-item" id="b-moreMenu" onclick="toggleDropdown(event)"><span>☰</span>More</button>
+  </nav>
 
   <!-- TOP NAV STRIP -->
   <div class="top-nav-strip" id="topNavStrip" style="display:none">
@@ -699,16 +710,6 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
 
   </div>
 
-  <nav class="bottom-nav" id="bottomNav">
-    <button class="b-item active" id="b-dashboardTab" onclick="switchTab('dashboardTab')"><span>🏠</span>Home</button>
-    <button class="b-item" id="b-rationTab" onclick="switchTab('rationTab')"><span>📦</span>Ration</button>
-    <button class="b-item" id="b-recipeTab" onclick="switchTab('recipeTab')"><span>🍳</span>Recipe</button>
-    <button class="b-item" id="b-customerTab" onclick="switchTab('customerTab')"><span>🛒</span>Order</button>
-    <button class="b-item" id="b-adminOrdersTab" onclick="switchTab('adminOrdersTab')"><span>📦</span>Customer Order</button>
-    <button class="b-item" id="b-messengerTab" onclick="switchTab('messengerTab')"><span>💬</span>Chat</button>
-    <button class="b-item" id="b-porterTab" onclick="switchTab('porterTab')"><span>🚚</span>Porter</button>
-    <button class="b-item" id="b-moreMenu" onclick="toggleDropdown(event)"><span>☰</span>More</button>
-  </nav>
 
   <script>
     // HARDCODED SUPABASE CREDENTIALS (Pre-configured for all users automatically)
