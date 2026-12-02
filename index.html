@@ -395,10 +395,9 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
     </div>
 
     <div class="chips-row">
-      <!-- Status row is in the header beside Login. -->
+<div class="bottom-status" id="bottomStatus"><div class="chip" id="liveClock">🕒 --:--:-- AM</div><div class="chip" id="liveDate">📅 --/--/----</div><div class="chip" id="cloudStatusChip">☁️ Connecting Cloud...</div></div>
       <button class="food-login" onclick="openLoginOverlay()">🔐 Login</button>
     </div>
-    <div class="food-story-header-status" id="foodStoryHeaderStatus"><!-- Status bar is mounted in the header for Food Story. --></div>
   </header>
 
   <!-- TOP NAV STRIP -->
@@ -1153,8 +1152,9 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
       const s = String(now.getSeconds()).padStart(2, '0');
       const ampm = h >= 12 ? 'PM' : 'AM';
       h = h % 12 || 12;
-      document.getElementById('liveClock').textContent = `🕒 ${h}:${m}:${s} ${ampm}`;
-      document.getElementById('liveDate').textContent = `📅 ${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+      const clock=document.getElementById('liveClock'),date=document.getElementById('liveDate');
+      if(clock) clock.textContent = `🕒 ${h}:${m}:${s} ${ampm}`;
+      if(date) date.textContent = `📅 ${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
     }
     setInterval(updateClock, 1000);
     updateClock();
