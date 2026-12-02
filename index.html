@@ -78,7 +78,7 @@
     @keyframes photo-lamp-glow { from { box-shadow: 0 0 3px rgba(255,210,55,.25), 0 0 6px rgba(38,255,166,.12); } to { box-shadow: 0 0 9px rgba(255,220,75,.65), 0 0 16px rgba(38,255,166,.3); } }
     @media (prefers-reduced-motion: reduce) { .brand-info h1, header, .admin-photo-wrap img { animation: none; } }
     .brand-info p { font-size: 0.73rem; color: var(--mint-soft); }
-    .admin-sub { font-size: 0.72rem; color: var(--mint-glow); margin-top: 2px; font-weight: 700; }
+    .admin-sub { font-size: 0.72rem; color: var(--mint-glow); margin-top: 2px; font-weight: 700; }\n    .admin-user-status-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n    .admin-user-status-line #bottomStatus{position:static!important;inset:auto!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;z-index:auto!important;flex:0 1 auto!important;justify-content:flex-start!important;gap:4px!important;flex-wrap:nowrap!important}\n    .admin-user-status-line #bottomStatus .chip{font-size:.62rem;padding:3px 6px}
 
     .chips-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .chips-row::-webkit-scrollbar { display: none; }
@@ -346,7 +346,7 @@
 .bottom-status{bottom:calc(62px + env(safe-area-inset-bottom));padding-bottom:5px;}
 .bottom-nav{padding-bottom:calc(12px + env(safe-area-inset-bottom));}
 body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
-@media(max-width:600px){.bottom-status{bottom:calc(62px + env(safe-area-inset-bottom));gap:3px;padding-left:4px;padding-right:4px}.bottom-status .chip{font-size:.62rem;padding:4px 5px;white-space:nowrap}#storekeeperTab>.row-2{gap:8px}#storekeeperTab>.row-2 .btn-3d,#storekeeperTab>button.btn-3d{font-size:.82rem;min-height:46px}}
+@media(max-width:600px){.admin-user-status-line{gap:4px}.admin-user-status-line #bottomStatus .chip{font-size:.55rem;padding:2px 4px}.bottom-status{bottom:calc(62px + env(safe-area-inset-bottom));gap:3px;padding-left:4px;padding-right:4px}.bottom-status .chip{font-size:.62rem;padding:4px 5px;white-space:nowrap}#storekeeperTab>.row-2{gap:8px}#storekeeperTab>.row-2 .btn-3d,#storekeeperTab>button.btn-3d{font-size:.82rem;min-height:46px}}
 
 /* Store Keeper status strip: force it to the screen bottom */
 #bottomStatus.storekeeper-status{position:static!important;}
@@ -389,14 +389,13 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
         <div class="brand-info">
           <h1>BABITA SMART FOOD CART</h1>
           <p>हर स्वाद में अपनापन, हर निवाले में सेहत</p>
-          <div class="admin-sub" id="adminHeaderName">USER: Admin ● Online</div>
+          <div class="admin-user-status-line"><div class="admin-sub" id="adminHeaderName">USER: Admin ● Online</div><div class="bottom-status" id="bottomStatus"><div class="chip" id="liveClock">🕒 --:--:-- AM</div><div class="chip" id="liveDate">📅 --/--/----</div><div class="chip" id="cloudStatusChip">☁️ Connecting Cloud...</div></div></div>
         </div>
       </div>
     </div>
 
     <div class="chips-row">
-<div class="bottom-status" id="bottomStatus"><div class="chip" id="liveClock">🕒 --:--:-- AM</div><div class="chip" id="liveDate">📅 --/--/----</div><div class="chip" id="cloudStatusChip">☁️ Connecting Cloud...</div></div>
-      <button class="food-login" onclick="openLoginOverlay()">🔐 Login</button>
+<button class="food-login" onclick="openLoginOverlay()">🔐 Login</button>
     </div>
   </header>
 
