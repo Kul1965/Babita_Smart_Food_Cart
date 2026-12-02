@@ -1914,14 +1914,20 @@ function renderPorterPage(){const box=document.getElementById('porterDutyProfile
     };
   </script>
   <script>
-    // Explicit login click binding with visible diagnostics if login code fails.
+    // Report errors from the main application script, including parse/load failures.
+    window.addEventListener('error', function (event) {
+      console.error('BFC script error:', event.message, event.filename, event.lineno);
+      window.__bfcScriptError = event.message + (event.lineno ? ' (line ' + event.lineno + ')' : '');
+    });
     document.addEventListener('DOMContentLoaded', function () {
       const loginButton = document.getElementById('loginNowButton');
       if (!loginButton) return;
       loginButton.addEventListener('click', async function () {
         loginButton.disabled = true;
         try {
-          if (typeof handleLogin !== 'function') throw new Error('Login function load nahi hui.');
+          if (typeof handleLogin !== 'function') {
+            throw new Error('Main app script load nahi hui.' + (window.__bfcScriptError ? ' Error: ' + window.__bfcScriptError : ' Browser error detail available nahi.'));
+          }
           await handleLogin();
         } catch (error) {
           console.error('Login click error:', error);
