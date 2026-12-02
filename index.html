@@ -253,8 +253,8 @@
     .bottom-nav { position:fixed; bottom:0; left:0; width:100%; background:linear-gradient(180deg,#064e3b,#022c22); display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); padding:8px 4px 12px; box-shadow:0 -8px 25px rgba(0,0,0,.75); border-top:1.5px solid var(--mint-primary); z-index:999; }
     .dropdown-menu { top:auto; bottom:calc(76px + env(safe-area-inset-bottom)); max-height:calc(100vh - 100px); max-height:calc(100dvh - 100px); overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
     body { padding-bottom:145px; }
-    @media(max-width:600px){.bottom-status{bottom:62px;gap:4px}.bottom-status .chip{font-size:.62rem;padding:3px 6px}.b-item{font-size:.6rem}.b-item span{font-size:1.05rem}}
-    .b-item { background: none; border: none; color: var(--text-muted); font-size: 0.68rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    @media(max-width:600px){.bottom-status{bottom:62px;gap:4px}.bottom-status .chip{font-size:.62rem;padding:3px 6px}.b-item{font-size:.54rem;letter-spacing:-.2px}.b-item span{font-size:1rem}}
+    .b-item { flex:1 0 0; min-width:0; white-space:nowrap; padding:0 2px; background: none; border: none; color: var(--text-muted); font-size: 0.68rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
     .b-item span { font-size: 1.15rem; }
     .b-item.active { color: var(--accent-gold); font-weight: 700; }
 
@@ -704,7 +704,7 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
     <button class="b-item" id="b-rationTab" onclick="switchTab('rationTab')"><span>📦</span>Ration</button>
     <button class="b-item" id="b-recipeTab" onclick="switchTab('recipeTab')"><span>🍳</span>Recipe</button>
     <button class="b-item" id="b-customerTab" onclick="switchTab('customerTab')"><span>🛒</span>Order</button>
-    <button class="b-item" id="b-adminOrdersTab" onclick="switchTab('adminOrdersTab')"><span>📦</span>Cust. Orders</button>
+    <button class="b-item" id="b-adminOrdersTab" onclick="switchTab('adminOrdersTab')"><span>📦</span>Orders</button>
     <button class="b-item" id="b-messengerTab" onclick="switchTab('messengerTab')"><span>💬</span>Chat</button>
     <button class="b-item" id="b-porterTab" onclick="switchTab('porterTab')"><span>🚚</span>Porter</button>
     <button class="b-item" id="b-moreMenu" onclick="toggleDropdown(event)"><span>☰</span>More</button>
