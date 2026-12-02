@@ -78,7 +78,11 @@
     @keyframes photo-lamp-glow { from { box-shadow: 0 0 3px rgba(255,210,55,.25), 0 0 6px rgba(38,255,166,.12); } to { box-shadow: 0 0 9px rgba(255,220,75,.65), 0 0 16px rgba(38,255,166,.3); } }
     @media (prefers-reduced-motion: reduce) { .brand-info h1, header, .admin-photo-wrap img { animation: none; } }
     .brand-info p { font-size: 0.73rem; color: var(--mint-soft); }
-    .admin-sub { font-size: 0.72rem; color: var(--mint-glow); margin-top: 2px; font-weight: 700; }\n    .admin-user-status-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n    .admin-user-status-line #bottomStatus{position:static!important;inset:auto!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;z-index:auto!important;flex:0 1 auto!important;justify-content:flex-start!important;gap:4px!important;flex-wrap:nowrap!important}\n    .admin-user-status-line #bottomStatus .chip{font-size:.62rem;padding:3px 6px}
+    .admin-sub { font-size: 0.62rem; color: var(--mint-glow); margin:0; font-weight:700; white-space:nowrap; }
+    .admin-user-status-line{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;white-space:nowrap;max-width:100%;overflow:hidden}
+    .admin-user-status-line #bottomStatus{position:static!important;inset:auto!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;z-index:auto!important;flex:0 1 auto!important;justify-content:flex-start!important;gap:2px!important;flex-wrap:nowrap!important;white-space:nowrap!important}
+    .admin-user-status-line #bottomStatus .chip{font-size:.55rem;padding:2px 4px;white-space:nowrap}
+    .admin-user-status-line #adminHeaderName{flex:0 0 auto;font-size:.58rem}
 
     .chips-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .chips-row::-webkit-scrollbar { display: none; }
