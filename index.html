@@ -346,6 +346,8 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
 
 /* Store Keeper status strip: force it to the screen bottom */
 #bottomStatus.storekeeper-status{bottom:0!important;}
+/* Keep Food Story clock/date pinned above the bottom navigation */
+#bottomStatus.food-story-status{position:fixed!important;left:0!important;right:0!important;bottom:calc(62px + env(safe-area-inset-bottom))!important;top:auto!important;z-index:1002!important;}
 </style>
 </head>
 <body>
@@ -1158,6 +1160,7 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
     window.onclick = () => document.getElementById('mainDropdown').classList.remove('show');
 
     function switchTab(tabId) {
+      const statusBar=document.getElementById('bottomStatus');if(statusBar)statusBar.classList.toggle('food-story-status',tabId==='foodWelcomeTab');
       const activeRole = localStorage.getItem('babita_logged_role');
       if (activeRole === 'storekeeper' && !['storekeeperTab','storekeeperMembersTab','messengerTab'].includes(tabId)) return;
       document.querySelectorAll('.container > section').forEach(sec => sec.classList.add('hidden'));
