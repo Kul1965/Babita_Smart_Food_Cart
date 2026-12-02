@@ -950,8 +950,13 @@
       const user = document.getElementById('loginUser').value.trim().toLowerCase();
       const pass = document.getElementById('loginPass').value.trim();
 
-      // Wait for the latest cloud records before checking credentials/profile data.
-      if (supabaseClient) await fetchCloudState();
+      // Wait briefly for cloud records, but never let a stalled request freeze login.
+      if (supabaseClient) {
+        await Promise.race([
+          fetchCloudState(),
+          new Promise(resolve => setTimeout(resolve, 8000))
+        ]);
+      }
       const accounts = Store.get('accounts', getDefaultAccounts());
       const found = accounts.find(a => String(a.user||'').trim().toLowerCase() === user && a.pass === pass);
       if (!found) {
