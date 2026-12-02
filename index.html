@@ -348,8 +348,8 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
 #bottomStatus.storekeeper-status{bottom:0!important;}
 /* Keep Food Story clock/date pinned above the bottom navigation */
 #bottomStatus.food-story-status{position:fixed!important;left:0!important;right:0!important;bottom:calc(62px + env(safe-area-inset-bottom))!important;top:auto!important;z-index:1002!important;}
-/* Keep customer, cook, porter and storekeeper status strip at the same bottom position as admin */
-#bottomStatus.staff-dashboard-status{position:fixed!important;left:0!important;right:0!important;bottom:calc(62px + env(safe-area-inset-bottom))!important;top:auto!important;z-index:1002!important;}
+/* Staff dashboards hide the bottom nav, so pin status directly to the screen bottom. */
+#bottomStatus.staff-dashboard-status{position:fixed!important;left:0!important;right:0!important;bottom:env(safe-area-inset-bottom)!important;top:auto!important;z-index:1002!important;}
 </style>
 </head>
 <body>
@@ -1046,7 +1046,7 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
       const topNav = document.getElementById('topNavStrip');
       const bottomNav = document.getElementById('bottomNav');
       const bottomStatus = document.getElementById('bottomStatus');
-      if (bottomStatus) { const staffRole=['customer','cook','porter','storekeeper'].includes(role); bottomStatus.classList.toggle('storekeeper-status', role === 'storekeeper'); bottomStatus.classList.toggle('staff-dashboard-status', staffRole); bottomStatus.style.bottom = staffRole ? 'calc(62px + env(safe-area-inset-bottom))' : '62px'; }
+      if (bottomStatus) { const staffRole=['customer','cook','porter','storekeeper'].includes(role); bottomStatus.classList.toggle('storekeeper-status', role === 'storekeeper'); bottomStatus.classList.toggle('staff-dashboard-status', staffRole); bottomStatus.style.bottom = staffRole ? 'env(safe-area-inset-bottom)' : '62px'; }
       const messengerBox = document.querySelector('#messengerTab .wa-box');
       if (messengerBox) messengerBox.style.marginBottom = ['customer','cook','porter'].includes(role) ? '44px' : '4px';
       const menuUserMgmt = document.getElementById('menuUserMgmt');
