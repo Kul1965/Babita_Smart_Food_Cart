@@ -9,6 +9,13 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <!-- Supabase JS SDK -->
+  <script>
+    // Capture parse/runtime errors before the main application script is evaluated.
+    window.__bfcScriptError = '';
+    window.addEventListener('error', function (event) {
+      window.__bfcScriptError = (event.message || 'Script load error') + (event.lineno ? ' (line ' + event.lineno + ')' : '');
+    });
+  </script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- FontAwesome Icons -->
