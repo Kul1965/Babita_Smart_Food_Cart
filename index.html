@@ -344,6 +344,8 @@
 body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
 @media(max-width:600px){.bottom-status{bottom:calc(62px + env(safe-area-inset-bottom));gap:3px;padding-left:4px;padding-right:4px}.bottom-status .chip{font-size:.62rem;padding:4px 5px;white-space:nowrap}#storekeeperTab>.row-2{gap:8px}#storekeeperTab>.row-2 .btn-3d,#storekeeperTab>button.btn-3d{font-size:.82rem;min-height:46px}}
 
+/* Store Keeper status strip: force it to the screen bottom */
+#bottomStatus.storekeeper-status{bottom:0!important;}
 </style>
 </head>
 <body>
@@ -1040,7 +1042,7 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
       const topNav = document.getElementById('topNavStrip');
       const bottomNav = document.getElementById('bottomNav');
       const bottomStatus = document.getElementById('bottomStatus');
-      if (bottomStatus) bottomStatus.style.bottom = ['customer','cook','porter','storekeeper'].includes(role) ? '0' : '62px';
+      if (bottomStatus) { bottomStatus.classList.toggle('storekeeper-status', role === 'storekeeper'); bottomStatus.style.bottom = ['customer','cook','porter','storekeeper'].includes(role) ? '0' : '62px'; }
       const messengerBox = document.querySelector('#messengerTab .wa-box');
       if (messengerBox) messengerBox.style.marginBottom = ['customer','cook','porter'].includes(role) ? '44px' : '4px';
       const menuUserMgmt = document.getElementById('menuUserMgmt');
