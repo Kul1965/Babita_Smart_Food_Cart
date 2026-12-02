@@ -338,7 +338,7 @@
         <label>Password</label>
         <input type="password" id="loginPass" placeholder="Apna password dalein" />
       </div>
-      <button class="btn-3d gold" onclick="handleLogin()">Login Now ➔</button>
+      <button type="button" class="btn-3d gold" id="loginNowButton">Login Now ➔</button>
       
     </div>
   </div>
@@ -1912,6 +1912,25 @@ function renderPorterPage(){const box=document.getElementById('porterDutyProfile
       const savedAdminPhoto = localStorage.getItem('babita_admin_photo');
       if (savedAdminPhoto) document.getElementById('adminProfileImg').src = savedAdminPhoto;
     };
+  </script>
+  <script>
+    // Explicit login click binding with visible diagnostics if login code fails.
+    document.addEventListener('DOMContentLoaded', function () {
+      const loginButton = document.getElementById('loginNowButton');
+      if (!loginButton) return;
+      loginButton.addEventListener('click', async function () {
+        loginButton.disabled = true;
+        try {
+          if (typeof handleLogin !== 'function') throw new Error('Login function load nahi hui.');
+          await handleLogin();
+        } catch (error) {
+          console.error('Login click error:', error);
+          alert('Login script mein error: ' + (error && error.message ? error.message : error));
+        } finally {
+          loginButton.disabled = false;
+        }
+      });
+    });
   </script>
 </body>
 </html>
