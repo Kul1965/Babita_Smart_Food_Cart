@@ -1049,6 +1049,16 @@
         `;
         bottomNav.style.display = 'none';
         switchTab('porterTab');
+      } else if (role === 'storekeeper') {
+        if (menuUserMgmt) menuUserMgmt.style.display = 'none';
+        topNav.innerHTML = `
+          <button class="nav-pill active" onclick="switchTab('storekeeperTab')">📦 Store Keeper Dashboard</button>
+          <button class="nav-pill" onclick="logoutApp()" style="color:var(--danger)">🔒 Logout</button>
+        `;
+        bottomNav.style.display = 'none';
+        const dropdown = document.getElementById('mainDropdown');
+        if (dropdown) dropdown.classList.remove('show');
+        switchTab('storekeeperTab');
       } else if (role === 'cook') {
         if (menuUserMgmt) menuUserMgmt.style.display = 'none';
         topNav.innerHTML = `
@@ -1129,6 +1139,8 @@
     window.onclick = () => document.getElementById('mainDropdown').classList.remove('show');
 
     function switchTab(tabId) {
+      const activeRole = localStorage.getItem('babita_logged_role');
+      if (activeRole === 'storekeeper' && !['storekeeperTab'].includes(tabId)) return;
       document.querySelectorAll('.container > section').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById(tabId);
       if (target) target.classList.remove('hidden');
