@@ -303,13 +303,14 @@
   
     .food-welcome{padding:4px 0 8px!important;margin:0!important}
     .food-welcome .food-section-title{margin:8px 0 6px!important}
-    .food-welcome .recipe-slider{gap:8px;padding:2px 0 5px!important;margin:0!important}
-    .food-welcome .recipe-photo-slide,.food-welcome .recipe-text-slide{flex-basis:calc(100vw - 24px);max-width:calc(100vw - 24px)}
+    .food-welcome .recipe-slider{gap:16px;padding:2px 8px 5px!important;margin:0!important}
+    .food-welcome .recipe-photo-slide,.food-welcome .recipe-text-slide{flex-basis:calc(100vw - 44px);max-width:calc(100vw - 44px)}
     .food-welcome .recipe-photo-slide img{height:clamp(105px,34vw,180px)}
     .food-welcome .food-slider-controls{margin:3px 0 6px!important}
     .welcome-login-front{display:flex;justify-content:center;margin:4px 0 6px}
     .welcome-login-front .food-login{font-size:1rem;padding:11px 30px;box-shadow:0 4px 0 #b98208,0 6px 12px #0006}
-    @media(max-width:480px){.food-welcome .recipe-photo-slide,.food-welcome .recipe-text-slide{flex-basis:calc(100vw - 20px);max-width:calc(100vw - 20px)}.food-welcome .recipe-text-slide{min-height:0}.food-welcome .text-slider .recipe-copy{padding:9px}.food-welcome .text-slider .recipe-text-slide p{font-size:.8rem}}
+    .food-welcome .recipe-photo-slide,.food-welcome .recipe-text-slide{flex-basis:calc(100vw - 44px);max-width:calc(100vw - 44px)}
+     @media(max-width:480px){.food-welcome .recipe-photo-slide,.food-welcome .recipe-text-slide{flex-basis:calc(100vw - 44px);max-width:calc(100vw - 44px)}.food-welcome .recipe-text-slide{min-height:0}.food-welcome .text-slider .recipe-copy{padding:9px}.food-welcome .text-slider .recipe-text-slide p{font-size:.8rem}}
 
   
     /* Give the welcome text cards more height on phones so the lower area isn't wasted. */
@@ -1008,7 +1009,7 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
 
     function openLoginOverlay(){const overlay=document.getElementById('loginOverlay');if(overlay)overlay.style.display='flex';}
     function moveIntroSlider(direction){const slider=document.getElementById('introSlider');if(slider){const card=slider.firstElementChild;slider.scrollBy({left:direction*(card?card.getBoundingClientRect().width+12:300),behavior:'smooth'});}}
-    function moveFoodSlider(direction){const move=()=>['foodRecipeSlider','foodTextSlider'].forEach(id=>{const slider=document.getElementById(id);if(slider){const card=slider.firstElementChild;slider.scrollBy({left:direction*(card?card.getBoundingClientRect().width+12:250),behavior:'smooth'});}});if(direction>0){const slider=document.getElementById('foodRecipeSlider'),images=slider?[...slider.querySelectorAll('.recipe-photo-slide img')]:[];if(images.length&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){images.forEach(img=>{img.classList.remove('food-spin-out');void img.offsetWidth;img.classList.add('food-spin-out');});setTimeout(()=>{images.forEach(img=>img.classList.remove('food-spin-out'));move();},650);return;}}move();}
+    function moveFoodSlider(direction){const move=()=>['foodRecipeSlider','foodTextSlider'].forEach(id=>{const slider=document.getElementById(id);if(slider){const card=slider.firstElementChild;const gap=parseFloat(getComputedStyle(slider).gap)||12;slider.scrollBy({left:direction*(card?card.getBoundingClientRect().width+gap:250),behavior:'smooth'});}});if(direction>0){const slider=document.getElementById('foodRecipeSlider'),images=slider?[...slider.querySelectorAll('.recipe-photo-slide img')]:[];if(images.length&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){images.forEach(img=>{img.classList.remove('food-spin-out');void img.offsetWidth;img.classList.add('food-spin-out');});setTimeout(()=>{images.forEach(img=>img.classList.remove('food-spin-out'));move();},650);return;}}move();}
     (function(){const slider=document.getElementById("introSlider");if(!slider)return;setInterval(()=>{const step=slider.firstElementChild.getBoundingClientRect().width+12;if(slider.scrollLeft+slider.clientWidth>=slider.scrollWidth-8)slider.scrollTo({left:0,behavior:"smooth"});else slider.scrollBy({left:step,behavior:"smooth"});},6000);})();
     (function(){const slider=document.getElementById("foodRecipeSlider");if(!slider)return;setInterval(()=>{const card=slider.firstElementChild;const step=card?card.getBoundingClientRect().width+12:250;if(slider.scrollLeft+slider.clientWidth>=slider.scrollWidth-8){['foodRecipeSlider','foodTextSlider'].forEach(id=>document.getElementById(id).scrollTo({left:0,behavior:"smooth"}));}else moveFoodSlider(1);},4500);})();
 
