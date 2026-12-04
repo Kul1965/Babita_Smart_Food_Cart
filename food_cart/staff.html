@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff Dashboard — Babita Food Cart</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#071d16;--panel:#103b2b;--line:#ffffff20;--green:#22c55e;--muted:#b6d1c3}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:linear-gradient(145deg,#061b14,#0b3324);color:#f4fff8;font:15px system-ui,sans-serif}
+main{max-width:900px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 20px}.panel,.order{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 10px 28px #0002}
+h1{font-size:1.35rem;margin:0}h2{font-size:1.1rem;margin:0 0 12px}.muted{color:var(--muted);font-size:.88rem}
+input,button,select{font:inherit;border-radius:11px;padding:11px 13px}input{width:100%;background:#061d15;color:white;border:1px solid var(--line)}button{border:0;background:var(--green);color:#052012;font-weight:800;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.ghost{background:#ffffff15;color:white;border:1px solid var(--line)}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.status{display:inline-block;border-radius:99px;background:#ffffff16;padding:5px 10px;font-size:.8rem}.hidden{display:none!important}.order p{line-height:1.55;margin:8px 0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1;min-width:120px}.error{color:#fecaca}
+@media(max-width:520px){body{padding:9px}.panel,.order{padding:13px;border-radius:15px}.top h1{font-size:1.12rem}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><h1>🍔 Babita Food Cart</h1><div class="muted">Cook & Delivery Staff Dashboard</div></div><div class="row" style="flex:0 1 auto"><a href="index.html" style="color:#a7f3d0">Storefront</a><button id="logout" class="ghost hidden">Logout</button></div></header>
+<section id="login" class="panel"><h2>Staff Login</h2><p class="muted">Use the Supabase Auth account provided by Admin.</p><form id="loginForm" style="display:grid;gap:10px"><input id="email" type="email" autocomplete="username" placeholder="Email" required><input id="password" type="password" autocomplete="current-password" placeholder="Password" required><button id="loginBtn">Login</button></form><p id="loginError" class="error" role="alert"></p></section>
+<section id="workspace" class="hidden"><div class="panel"><div class="row"><div><h2 id="welcome">My Dashboard</h2><div class="muted" id="roleLabel">Assigned orders</div></div><button id="refresh" class="ghost">↻ Refresh</button></div></div><div id="orders"></div></section>
+</main>
+<script>
+const SUPABASE_URL="https://qztxvucjyjygmhhgomiz.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_gHc2S55bPpBKH9Ak_4-0ag_GV6hXoYG";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let staff=null,orders=[];
+const $=id=>document.getElementById(id);
+function message(text){$("loginError").textContent=text||""}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function loadStaff(){
+ const {data:{user},error}=await sb.auth.getUser();
+ if(error||!user){showLogin();return}
+ const role=user.app_metadata?.role;
+ if(!["cook","delivery"].includes(role)){await sb.auth.signOut();showLogin();message("This account is not registered as Cook or Delivery staff.");return}
+ const {data,error:profileError}=await sb.from("cart_staff").select("id,auth_user_id,staff_code,name,phone,role,is_active").eq("auth_user_id",user.id).eq("is_active",true).maybeSingle();
+ if(profileError||!data){showLogin();message("Staff profile not found. Admin must link this Auth user in cart_staff.");return}
+ if(data.role!==role){showLogin();message("Account role does not match staff profile. Contact Admin.");return}
+ staff=data;$("login").classList.add("hidden");$("workspace").classList.remove("hidden");$("logout").classList.remove("hidden");
+ $("welcome").textContent="Namaste, "+(staff.name||"Team Member");$("roleLabel").textContent=staff.role==="cook"?"👨‍🍳 Cook — orders assigned to you":"🛵 Delivery — orders assigned to you";
+ await loadOrders();
+}
+function showLogin(){$("workspace").classList.add("hidden");$("login").classList.remove("hidden");$("logout").classList.add("hidden")}
+async function loadOrders(){
+ if(!staff)return;
+ const column=staff.role==="cook"?"cook_user_id":"delivery_user_id";
+ const {data,error}=await sb.from("cart_orders").select("id,order_no,customer_name,phone,address,order_type,items,total_amount,status,created_at,delivery_notes,latitude,longitude").eq(column,staff.auth_user_id).order("created_at",{ascending:false});
+ if(error){$("orders").innerHTML='<div class="panel error">Orders could not load: '+esc(error.message)+'</div>';return}
+ orders=data||[];renderOrders();
+}
+function renderOrders(){
+ if(!orders.length){$("orders").innerHTML='<div class="panel muted">Abhi aapko koi order assign nahi hua hai.</div>';return}
+ $("orders").innerHTML=orders.map(o=>{
+ const items=Array.isArray(o.items)?o.items.map(x=>esc(x.name||x.title||"Item")+" × "+esc(x.qty||x.quantity||1)).join(", "):esc(o.items||"Order items");
+ const map=(o.latitude!=null&&o.longitude!=null)?'https://www.google.com/maps?q='+encodeURIComponent(o.latitude+","+o.longitude):"";
+ const isPickup=String(o.order_type||"").toLowerCase().includes("pickup")||String(o.order_type||"").toLowerCase().includes("collect"); let next=staff.role==="cook"?({Received:"Accepted",Accepted:"Preparing",Preparing:"Ready"}[o.status]):(isPickup?({Ready:"Picked Up"}[o.status]):({Ready:"Picked Up","Picked Up":"Delivered"}[o.status])); const nextLabel=isPickup&&next==="Picked Up"?"Collected by customer":next;
+ return '<article class="order"><div class="row"><strong>📦 '+esc(o.order_no)+'</strong><span class="status">'+esc(o.status||"Received")+'</span></div><p><b>Customer:</b> '+esc(o.customer_name)+'<br><b>Items:</b> '+items+' × '+''+'<br><b>Total:</b> ₹'+esc(o.total_amount)+'<br><b>Phone:</b> '+esc(o.phone)+'<br><b>Address:</b> '+esc(o.address)+'<br><b>Order type:</b> '+esc(o.order_type)+(o.delivery_notes?'<br><b>Note:</b> '+esc(o.delivery_notes):"")+'</p>'+(map?'<p><a style="color:#a7f3d0" target="_blank" rel="noopener" href="'+map+'">🗺️ Open customer location</a></p>':"")+(next?'<div class="actions"><button onclick="advanceOrder(\''+esc(o.order_no).replace(/'/g,"&#39;")+'\',\''+next+'\')">'+(isPickup&&next==="Picked Up"?"Collected by customer":"Mark "+next)+'</button></div>':'')+'</article>'
+ }).join("");
+}
+window.advanceOrder=async(orderNo,status)=>{
+ if(!staff)return;
+ const order=orders.find(o=>String(o.order_no)===String(orderNo));
+ if(!order)return alert("Order not found. Refresh and try again.");
+ const isPickup=String(order.order_type||"").toLowerCase().includes("pickup")||String(order.order_type||"").toLowerCase().includes("collect");
+ const allowed=staff.role==="cook"?["Accepted","Preparing","Ready"]:(isPickup?["Picked Up"]:["Picked Up","Delivered"]);
+ if(!allowed.includes(status))return alert("This status is not valid for this order type.");
+ const stamp={Accepted:"accepted_at",Preparing:"preparing_at",Ready:"ready_at","Picked Up":"picked_up_at",Delivered:"delivered_at"}[status];
+ const {error}=await sb.from("cart_orders").update({status,[stamp]:new Date().toISOString()}).eq("order_no",orderNo);
+ if(error){alert("Update failed: "+error.message);return}
+ await loadOrders();
+};
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;message("");const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginBtn").disabled=false;if(error){message(error.message);return}await loadStaff()});
+$("refresh").addEventListener("click",loadOrders);
+$("logout").addEventListener("click",async()=>{await sb.auth.signOut();staff=null;showLogin()});
+sb.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){staff=null;showLogin()}});
+loadStaff();
+</script></body></html>

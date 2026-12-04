@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Live Chat — Babita Food Cart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-dark: #072219;
+      --bg-mid: #0d3326;
+      --card-bg: #114030;
+      --accent: #22c55e;
+      --text-main: #f3faf6;
+      --text-muted: #a7c7b8;
+      --border: rgba(255, 255, 255, 0.12);
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body {
+      background: linear-gradient(160deg, var(--bg-dark), var(--bg-mid));
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 1060px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 18px 22px; border-radius: 20px;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .topbar h1 { font-size: 1.45rem; font-weight: 800; }
+    .topbar p { font-size: 0.85rem; color: var(--text-muted); margin-top: 3px; }
+    .btn {
+      border: none; border-radius: 12px; padding: 10px 15px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #16a34a); color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .panel { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-bottom: 20px; }
+    .input {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(0,0,0,0.22);
+      color: var(--text-main); outline: none; font-size: 0.92rem;
+    }
+    .profile-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 12px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .profile-left { display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); }
+    .avatar-ph {
+      width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+      background: rgba(34, 197, 94, 0.2); font-weight: 800; font-size: 1.15rem;
+    }
+    .two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+    .chat-box {
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 1px solid var(--border); border-radius: 14px; background: rgba(0,0,0,0.16);
+      overflow: hidden; min-height: 390px;
+    }
+    .chat-header {
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+      background: rgba(255,255,255,0.04);
+    }
+    .chat-messages { padding: 14px; height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 82%; padding: 9px 13px; border-radius: 14px; font-size: 0.9rem; line-height: 1.4; }
+    .msg.customer { align-self: flex-end; background: linear-gradient(135deg, var(--accent), #15803d); color: #fff; }
+    .msg.admin { align-self: flex-start; background: rgba(255,255,255,0.12); }
+    .msg-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .msg-del-btn {
+      background: rgba(0,0,0,0.22); color: #fff; border: none; border-radius: 6px;
+      padding: 2px 6px; font-size: 0.72rem; cursor: pointer; opacity: 0.8; flex-shrink: 0;
+    }
+    .msg-del-btn:hover { opacity: 1; background: rgba(239, 68, 68, 0.75); }
+    .msg-meta { font-size: 0.7rem; opacity: 0.78; margin-top: 3px; }
+    .chat-input-row { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); background: rgba(255,255,255,0.03); }
+    .order-card { padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: rgba(0,0,0,0.15); margin-bottom: 10px; }
+    .badge { padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.1); font-size: 0.76rem; }
+    .order-progress{margin-top:13px;padding:12px;border-radius:13px;background:rgba(0,0,0,.18);border:1px solid var(--border)}
+    .progress-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.82rem;margin-bottom:10px}
+    .progress-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+    .progress-step{text-align:center;min-width:0}
+    .progress-dot{width:17px;height:17px;border-radius:50%;margin:0 auto 6px;background:#64748b;border:2px solid rgba(255,255,255,.25)}
+    .progress-step.done .progress-dot{background:#22c55e;border-color:#bbf7d0;box-shadow:0 0 9px rgba(34,197,94,.35)}
+    .progress-step.current .progress-dot{background:#f59e0b;border-color:#fde68a;box-shadow:0 0 0 4px rgba(245,158,11,.15)}
+    .progress-step small{display:block;font-size:.61rem;line-height:1.25;color:var(--text-muted);overflow-wrap:anywhere}
+    .progress-step.done small,.progress-step.current small{color:#dcfce7;font-weight:700}
+    .progress-note{font-size:.76rem;color:var(--text-muted);margin-top:9px;line-height:1.4}
+    .progress-cancelled{color:#fca5a5;font-weight:700}
+    @media(max-width:520px){.order-progress{padding:9px 6px}.progress-track{gap:1px}.progress-dot{width:14px;height:14px}.progress-step small{font-size:.54rem}}
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 14px);
+      left: 50%;
+      right: auto;
+      bottom: auto;
+      transform: translateX(-50%);
+      width: min(92vw, 520px);
+      max-height: 30vh;
+      overflow-y: auto;
+      z-index: 9999;
+      background: #172033;
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.24);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      font-weight: 700;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+  
+    /* Matching mobile Messenger presentation for Food Cart customer chat */
+    body { padding:10px; }
+    .container { max-width:760px; }
+    #chatWorkspace { padding:12px; border-radius:22px; }
+    .two-col { display:block; }
+    .two-col > div:last-child { margin-top:14px; }
+    .chat-box { height:clamp(500px,68dvh,860px); min-height:0; border:3px solid #b99c45; border-radius:30px; }
+    .chat-header { padding:13px 14px; min-height:82px; flex-wrap:wrap; gap:8px; }
+    .chat-header-main { min-width:0; flex:1 1 180px; }
+    .chat-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; width:100%; }
+    #chatSearchInput { width:min(48%,220px); min-width:130px; height:36px; padding:7px 10px; font-size:.82rem; }
+    .cloud-label { color:#86efac; font-size:.8rem; font-weight:800; text-shadow:0 0 9px rgba(34,197,94,.5); }
+    #chatMessages { flex:1 1 auto; min-height:0; height:auto; background:rgba(0,0,0,.30); }
+    .msg { max-width:84%; padding:10px 13px; border-radius:16px; }
+    .msg.customer { border-bottom-right-radius:4px; }
+    .msg.admin { border-bottom-left-radius:4px; }
+    .chat-input-row { flex:0 0 auto; margin:5px 8px 8px; padding:5px; gap:7px; border:1px solid rgba(213,182,75,.45); border-radius:13px; }
+    #chatInput { min-height:48px; font-size:.96rem; }
+    .chat-input-row button { min-width:54px; font-size:1.15rem; }
+    @media(max-width:600px) {
+      body { padding:6px; }
+      .topbar { padding:12px; }
+      .topbar h1 { font-size:1.08rem; }
+      #chatWorkspace { padding:9px; }
+      .chat-box { height:clamp(490px,67dvh,820px); border-radius:26px; }
+      .chat-header { padding:10px 11px; }
+      #chatSearchInput { width:44%; min-width:118px; font-size:.76rem; }
+      .cloud-label { font-size:.72rem; }
+      .chat-input-row { margin:4px 6px 7px; }
+      #chatInput { min-width:0; min-height:46px; font-size:.88rem; }
+      .chat-input-row button { min-width:46px; padding:8px; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>💬 Babita Food Cart — Live Chat</h1>
+        <p>Login with Customer ID & PIN given by Admin</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-ghost">← Storefront</a>
+        <a href="admin.html" class="btn btn-ghost">🛡️ Admin Dashboard</a>
+      </div>
+    </header>
+
+    <div class="panel" id="loginCard" style="max-width:420px; margin:36px auto;">
+      <h3 style="margin-bottom:8px;">🔐 Customer Chat Login</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">Enter the Customer ID and Password/PIN created by Admin.</p>
+      <form id="loginForm" style="display:grid; gap:10px;">
+        <input type="text" id="custCodeInput" class="input" placeholder="Customer ID (e.g. CUST101)" required />
+        <input type="password" id="custPinInput" class="input" placeholder="Password / PIN" required />
+        <button type="submit" class="btn btn-primary">Login to Live Chat</button>
+      </form>
+    </div>
+
+    <div class="panel hidden" id="chatWorkspace">
+      <div class="profile-bar">
+        <div class="profile-left">
+          <div id="custAvatarBox"></div>
+          <div>
+            <h3 id="custTitleName"></h3>
+            <p style="font-size:0.82rem; color:var(--text-muted);" id="custSubInfo"></p>
+          </div>
+        </div>
+        <button class="btn btn-danger" id="logoutBtn">Logout</button>
+      </div>
+
+      <div class="two-col">
+        <div class="chat-box">
+          <div class="chat-header">
+            <div class="chat-header-main">
+              <div style="font-size:1.08rem;">💬 Chat with Babita Food Cart Admin</div>
+              <span style="font-size:0.76rem; color:#86efac;">● Live</span>
+            </div>
+            <div class="chat-tools">
+              <input type="search" id="chatSearchInput" class="input" placeholder="🔎 Search messages" aria-label="Search messages" />
+              <span class="cloud-label">💡 Cloud conversation</span>
+            </div>
+          </div>
+          <div class="chat-messages" id="chatMessages"></div>
+          <form class="chat-input-row" id="chatForm">
+            <input type="text" id="chatInput" class="input" placeholder="Message / Reply likhein..." required />
+            <button type="submit" class="btn btn-primary" aria-label="Send message">➤</button>
+          </form>
+        </div>
+
+        <div>
+          <h4 style="margin-bottom:10px;">📦 My Orders</h4>
+          <div id="myOrdersList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const SUPABASE_URL = "https://qztxvucjyjygmhhgomiz.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_gHc2S55bPpBKH9Ak_4-0ag_GV6hXoYG";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function safeCustomerSession(customer) {
+      if (!customer || !customer.customer_code) return null;
+      return { customer_code: customer.customer_code, name: customer.name || "", phone: customer.phone || "", photo_url: customer.photo_url || "" };
+    }
+    function readCustomerSession() {
+      try {
+        const saved = localStorage.getItem("bfc_cust_session") || sessionStorage.getItem("bfc_cust_session");
+        const customer = safeCustomerSession(saved ? JSON.parse(saved) : null);
+        if (customer) localStorage.setItem("bfc_cust_session", JSON.stringify(customer));
+        return customer;
+      } catch (_) { return null; }
+    }
+    function saveCustomerSession(customer) {
+      const safe = safeCustomerSession(customer);
+      if (!safe) return;
+      localStorage.setItem("bfc_cust_session", JSON.stringify(safe));
+      sessionStorage.setItem("bfc_cust_session", JSON.stringify(safe));
+    }
+    let state = { customer: readCustomerSession(), messages: [], orders: [] };
+
+    const toast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add("hidden"), 5000);
+    };
+
+    function renderProfile() {
+      const c = state.customer;
+      if (!c) return;
+      document.getElementById("custTitleName").textContent = `${c.name} (${c.customer_code})`;
+      document.getElementById("custSubInfo").textContent = `📞 ${c.phone}`;
+      document.getElementById("custAvatarBox").innerHTML = c.photo_url
+        ? `<img src="${c.photo_url}" alt="${c.name}" class="avatar" />`
+        : `<div class="avatar-ph">${(c.name || "C").charAt(0).toUpperCase()}</div>`;
+    }
+
+    async function syncData() {
+      if (!state.customer) return;
+      const code = state.customer.customer_code;
+      const [cRes, mRes, oRes] = await Promise.all([
+        sb.from("cart_customers").select("id,customer_code,name,phone,photo_url,address,is_active").eq("customer_code", code).maybeSingle(),
+        sb.from("cart_messages").select("*").eq("customer_code", code).order("created_at", { ascending: true }),
+        sb.from("cart_orders").select("*").eq("customer_code", code).order("created_at", { ascending: false })
+      ]);
+      if (!cRes.error && cRes.data) {
+        state.customer = cRes.data;
+        saveCustomerSession(state.customer);
+        renderProfile();
+      }
+      if (!mRes.error && mRes.data) state.messages = mRes.data;
+      if (!oRes.error && oRes.data) state.orders = oRes.data;
+      renderMessages();
+      renderOrders();
+    }
+
+    let liveChannel = null;
+    let orderRefreshTimer = null;
+
+    function startOrderRefreshFallback() {
+      if (orderRefreshTimer) clearInterval(orderRefreshTimer);
+      orderRefreshTimer = setInterval(() => {
+        if (state.customer && document.visibilityState === "visible") syncData();
+      }, 20000);
+    }
+
+    function subscribeLive() {
+      if (!state.customer) return;
+      const code = state.customer.customer_code;
+      if (liveChannel) sb.removeChannel(liveChannel);
+      liveChannel = sb.channel("cust-chat-" + code)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "cart_messages", filter: `customer_code=eq.${code}` }, (p) => {
+          if (!state.messages.some((m) => String(m.id) === String(p.new.id))) {
+            state.messages.push(p.new);
+            renderMessages();
+          }
+        })
+        .on("postgres_changes", { event: "DELETE", schema: "public", table: "cart_messages" }, (p) => {
+          const oldRow = p.old || {};
+          state.messages = state.messages.filter((m) => {
+            if (oldRow.id && m.id) return String(m.id) !== String(oldRow.id);
+            return m.created_at !== oldRow.created_at;
+          });
+          renderMessages();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "cart_orders" }, () => syncData())
+        .subscribe();
+      startOrderRefreshFallback();
+    }
+
+    document.getElementById("chatSearchInput").addEventListener("input", renderMessages);
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("custCodeInput").value.trim().toUpperCase();
+      const pin = document.getElementById("custPinInput").value.trim();
+
+      const { data, error } = await sb
+        .from("cart_customers")
+        .select("*")
+        .eq("customer_code", code)
+        .eq("access_pin", pin)
+        .maybeSingle();
+
+      if (error || !data) return toast("Invalid Customer ID or PIN");
+      state.customer = data;
+      sessionStorage.setItem("bfc_cust_session", JSON.stringify(state.customer));
+      showWorkspace();
+      await syncData();
+      subscribeLive();
+      toast(`Welcome ${state.customer.name}!`);
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      state.customer = null;
+      if (orderRefreshTimer) { clearInterval(orderRefreshTimer); orderRefreshTimer = null; }
+      if (liveChannel) { sb.removeChannel(liveChannel); liveChannel = null; }
+      sessionStorage.removeItem("bfc_cust_session");
+      localStorage.removeItem("bfc_cust_session");
+      document.getElementById("chatWorkspace").classList.add("hidden");
+      document.getElementById("loginCard").classList.remove("hidden");
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.customer) return toast("Pehle customer login kijiye");
+      const input = document.getElementById("chatInput");
+      const button = e.currentTarget.querySelector('button[type="submit"]');
+      const messageText = input.value.trim();
+      if (!messageText) return;
+
+      button.disabled = true;
+      button.textContent = "Sending...";
+      const msg = {
+        customer_code: state.customer.customer_code,
+        sender_role: "customer",
+        sender_name: state.customer.name,
+        message: messageText,
+        created_at: new Date().toISOString()
+      };
+
+      try {
+        const { error } = await sb.from("cart_messages").insert([msg]);
+        if (error) {
+          toast("Message nahi gaya: " + error.message);
+          return;
+        }
+        input.value = "";
+        await syncData();
+        toast("Message sent");
+      } catch (err) {
+        toast("Network error: " + (err.message || "Dobara try kijiye"));
+      } finally {
+        button.disabled = false;
+        button.textContent = "Send";
+      }
+    });
+
+    function renderMessages() {
+      if (!state.customer) return;
+      const box = document.getElementById("chatMessages");
+      const query = (document.getElementById("chatSearchInput")?.value || "").trim().toLowerCase();
+      const list = state.messages.filter((m) => m.customer_code === state.customer.customer_code &&
+        (!query || String(m.message || "").toLowerCase().includes(query) || String(m.sender_name || "").toLowerCase().includes(query)));
+      box.innerHTML = list.map((m) => `
+        <div class="msg ${m.sender_role}">
+          <div class="msg-top">
+            <div>${m.message}</div>
+          </div>
+          <div class="msg-meta">${m.sender_name}</div>
+        </div>
+      `).join("") || `<p style="color:var(--text-muted); font-size:0.85rem;">${query ? "No matching messages." : "No messages yet."}</p>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function orderEsc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    }
+    function renderOrderProgress(order) {
+      const status=String(order.status||"Received");
+      const rawType=String(order.order_type||"").toLowerCase();
+      const isPickup=rawType.includes("pickup") || rawType.includes("collect");
+      const typeLabel=isPickup?"🏪 Self Pickup":"🛵 Home Delivery";
+      if(status==="Cancelled") return '<div class="order-progress"><div class="progress-head"><strong>📍 Order progress</strong><span class="progress-cancelled">✕ Cancelled</span></div><div class="progress-note">This order was cancelled. Please contact Babita Food Cart if you need help.</div></div>';
+
+      const stages=isPickup
+        ? ["Received","Accepted","Preparing","Ready","Picked Up"]
+        : ["Received","Accepted","Preparing","Ready","Picked Up","Delivered"];
+      const labels=isPickup
+        ? ["Received","Accepted","Cooking","Ready to collect","Collected"]
+        : ["Received","Accepted","Cooking","Ready","Picked up","Delivered"];
+      let current=stages.indexOf(status);
+      if(status==="Completed" || (isPickup && status==="Delivered")) current=stages.length-1;
+      if(current<0) current=0;
+      const steps=stages.map((stage,i)=>'<div class="progress-step '+(i<current?'done':i===current?'current':'')+'"><div class="progress-dot"></div><small>'+labels[i]+'</small></div>').join("");
+      let message;
+      if(isPickup){
+        message=status==="Completed"||status==="Picked Up"||status==="Delivered"?"Your order has been collected. Thank you! ❤️":
+          status==="Ready"?"Your food is ready. Please come to the cart and collect your order.":
+          status==="Preparing"?"Our kitchen is preparing your pickup order now.":
+          status==="Accepted"?"Your pickup order has been accepted by the team.":
+          "We have received your pickup order. Waiting for the team to accept it.";
+      } else {
+        message=status==="Completed"?"Order completed. Thank you for choosing us! ❤️":
+          status==="Delivered"?"Your order has been delivered. Enjoy your meal! ❤️":
+          status==="Picked Up"?"Your order has been picked up and is on its way.":
+          status==="Ready"?"Your order is ready for delivery.":
+          status==="Preparing"?"Our kitchen is preparing your order now.":
+          status==="Accepted"?"Your order has been accepted by the team.":
+          "We have received your order. Waiting for the team to accept it.";
+      }
+      return '<div class="order-progress"><div class="progress-head"><strong>📍 '+typeLabel+'</strong><b>'+orderEsc(status)+'</b></div><div class="progress-track" style="grid-template-columns:repeat('+stages.length+',minmax(0,1fr))">'+steps+'</div><div class="progress-note">'+message+'</div></div>';
+    }
+    function renderOrders() {
+      if(!state.customer)return;
+      const box=document.getElementById("myOrdersList");
+      const mine=state.orders.filter(o=>o.customer_code===state.customer.customer_code||o.phone===state.customer.phone);
+      box.innerHTML=mine.length?mine.map(o=>'<div class="order-card"><strong>'+orderEsc(o.order_no)+' — ₹'+orderEsc(o.total_amount)+'</strong><div style="font-size:.8rem;color:var(--text-muted);margin-top:5px;">'+orderEsc(o.order_type)+' • '+orderEsc(o.address)+'</div>'+renderOrderProgress(o)+'</div>').join(""):'<p style="color:var(--text-muted);font-size:.85rem;">No orders linked yet.</p>';
+    }
+
+    function showWorkspace() {
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("chatWorkspace").classList.remove("hidden");
+      renderProfile();
+      renderMessages();
+      renderOrders();
+    }
+
+    if (state.customer) {
+      showWorkspace();
+      syncData();
+      subscribeLive();
+    }
+  </script>
+</body>
+</html>
