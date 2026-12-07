@@ -930,9 +930,11 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
 
     function deleteAccount(user) {
       if (user === 'admin') { alert('Main admin delete nahi ho sakta!'); return; }
-      confirmAction('Account delete karein?', 'Yeh login account delete ho jayega. Kya aap sure hain?', () => {
+      confirmAction('Account delete karein?', 'Yeh login account delete ho jayega. Kya aap sure hain?', async () => {
         const accounts = Store.get('accounts', getDefaultAccounts()).filter(a => a.user !== user);
-        Store.set('accounts', accounts); renderAccountsList();
+        const saved=await Store.set('accounts', accounts);
+        if(saved!==true){alert('❌ Account delete cloud par save nahi hua: '+(typeof saved==='string'?saved:'Cloud connection unavailable'));return;}
+        renderAccountsList(); alert('✅ Account delete ho gaya.');
       });
     }
 
@@ -1288,10 +1290,12 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function deleteMember(id) {
+    async function deleteMember(id) {
       const m=Store.get('members',getDefaultMembers()).find(x=>x.id===id);
-      confirmAction('Member delete karein?', (m?.name||'Yeh member')+' ka record delete ho jayega. Kya aap sure hain?', () => {
-        Store.set('members', Store.get('members', getDefaultMembers()).filter(m => m.id !== id)); renderMembers();
+      confirmAction('Member delete karein?', (m?.name||'Yeh member')+' ka record delete ho jayega. Kya aap sure hain?', async () => {
+        const saved=await Store.set('members', Store.get('members', getDefaultMembers()).filter(m => m.id !== id));
+        if(saved!==true){alert('❌ Member delete cloud par save nahi hua: '+(typeof saved==='string'?saved:'Cloud connection unavailable'));return;}
+        renderMembers(); alert('✅ Member delete ho gaya.');
       });
     }
 
@@ -1317,7 +1321,7 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
 
     function getDefaultRation() { return [{ id: 'r1', name: 'Atta', unit: 'kg', price: 42, stock: 50 }]; }
 
-    function saveRationItem() {
+    async function saveRationItem() {
       const editId = document.getElementById('editRatId').value;
       const name = document.getElementById('ratName').value.trim();
       const unit = document.getElementById('ratUnit').value;
@@ -1333,7 +1337,8 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
       } else {
         list.push({ id: 'r_' + Date.now(), name, unit, price, stock });
       }
-      Store.set('ration', list);
+      const saved=await Store.set('ration', list);
+      if(saved!==true){alert('❌ Ration cloud par save nahi hua: '+(typeof saved==='string'?saved:'Cloud connection unavailable'));return;}
       document.getElementById('ratName').value = '';
       document.getElementById('ratPrice').value = '';
       renderRation();
@@ -1352,10 +1357,12 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function deleteRation(id) {
+    async function deleteRation(id) {
       const r=Store.get('ration',getDefaultRation()).find(x=>x.id===id);
-      confirmAction('Ration item delete karein?', (r?.name||'Yeh item')+' ka stock record delete hoga. Kya aap sure hain?', () => {
-        Store.set('ration', Store.get('ration', getDefaultRation()).filter(r => r.id !== id)); renderRation();
+      confirmAction('Ration item delete karein?', (r?.name||'Yeh item')+' ka stock record delete hoga. Kya aap sure hain?', async () => {
+        const saved=await Store.set('ration', Store.get('ration', getDefaultRation()).filter(r => r.id !== id));
+        if(saved!==true){alert('❌ Ration delete cloud par save nahi hua: '+(typeof saved==='string'?saved:'Cloud connection unavailable'));return;}
+        renderRation(); alert('✅ Ration item delete ho gaya.');
       });
     }
 
@@ -1454,8 +1461,9 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
       const show=typeof open==='boolean'?open:panel.classList.contains('hidden');panel.classList.toggle('hidden',!show);btn.textContent=show?'− Close Recipe Form':'＋ Add Recipe';
       if(show)panel.scrollIntoView({behavior:'smooth',block:'start'});
     }
-    function resetRecipeForm(){['recName','recDescription','recPraise','recPrepTime'].forEach(id=>document.getElementById(id).value='');document.getElementById('recPhoto').value='';document.getElementById('recServings').value=1;document.getElementById('recSellPrice').value=90;document.getElementById('ingContainer').innerHTML='';addIngRow();calcRecipe();}
+    function resetRecipeForm(){editingRecipeId=null;['recName','recDescription','recPraise','recPrepTime'].forEach(id=>document.getElementById(id).value='');document.getElementById('recPhoto').value='';document.getElementById('recServings').value=1;document.getElementById('recSellPrice').value=90;document.getElementById('ingContainer').innerHTML='';addIngRow();calcRecipe();}
 
+    let editingRecipeId = null;
     function saveRecipe() {
       const name = document.getElementById('recName').value.trim();
       const sellPrice = parseFloat(document.getElementById('recSellPrice').value) || 0;
@@ -1474,13 +1482,23 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
       });
 
       const recipes = Store.get('recipes', [{ id: 'rec1', name: 'Special Veg Thali', sellPrice: 90, ingredients: [] }]);
-      const servings=parseFloat(document.getElementById('recServings').value)||1; const finish = photo => { recipes.push({id:'rec_'+Date.now(),name,sellPrice,costPerServe,servings,ingredients,photo,description:document.getElementById('recDescription').value.trim(),praise:document.getElementById('recPraise').value.trim(),prepTime:document.getElementById('recPrepTime').value.trim()}); Store.set('recipes',recipes); renderRecipeList(); const dc=document.getElementById('dashRecipeCount'); if(dc)dc.textContent=recipes.length; resetRecipeForm(); toggleRecipeForm(false); alert('✅ Recipe menu card saved! Ingredient quantities aur per-serving cost bhi save hue.'); };
+      const servings=parseFloat(document.getElementById('recServings').value)||1;
+      const finish = async photo => {
+        const recipe={id:editingRecipeId||('rec_'+Date.now()),name,sellPrice,costPerServe,servings,ingredients,photo,description:document.getElementById('recDescription').value.trim(),praise:document.getElementById('recPraise').value.trim(),prepTime:document.getElementById('recPrepTime').value.trim()};
+        const idx=recipes.findIndex(x=>String(x.id)===String(editingRecipeId));
+        if(editingRecipeId&&idx>=0) recipes[idx]={...recipes[idx],...recipe};
+        else recipes.push(recipe);
+        const saved=await Store.set('recipes',recipes);
+        if(saved!==true){alert('❌ Recipe cloud par save nahi hui: '+(typeof saved==='string'?saved:'Cloud connection unavailable'));return;}
+        editingRecipeId=null; renderRecipeList(); const dc=document.getElementById('dashRecipeCount'); if(dc)dc.textContent=recipes.length; resetRecipeForm(); toggleRecipeForm(false); alert('✅ Recipe successfully saved!');
+      };
       const file=document.getElementById('recPhoto').files[0];
       if(!file){finish('');return;} if(!file.type.startsWith('image/')){alert('Image file select karein');return;}
       const reader=new FileReader(); reader.onload=e=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas'),sc=Math.min(1,720/Math.max(img.width,img.height));cv.width=Math.max(1,Math.round(img.width*sc));cv.height=Math.max(1,Math.round(img.height*sc));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);finish(cv.toDataURL('image/jpeg',.7));};img.src=e.target.result;};reader.readAsDataURL(file);
     }
 
     function editSavedRecipe(r) {
+      editingRecipeId=r.id;
       toggleRecipeForm(true);
       document.getElementById('recName').value=r.name||'';document.getElementById('recSellPrice').value=r.sellPrice||0;
       document.getElementById('recDescription').value=r.description||'';document.getElementById('recPraise').value=r.praise||'';
@@ -1676,9 +1694,13 @@ function renderStorekeeperDashboard(){const photo=document.getElementById("store
       alert('✅ Order delete ho gaya.');
     }
 
-    function completeOrder(id) {
-      const orders = Store.get('orders', []).map(o => o.id === id ? { ...o, status: 'Served' } : o);
-      Store.set('orders', orders);
+    async function completeOrder(id) {
+      const orders = Store.get('orders', []);
+      if(!orders.some(o=>String(o.id)===String(id)))return;
+      const updated=orders.map(o => String(o.id)===String(id) ? { ...o, status: 'Served', servedAt:new Date().toISOString() } : o);
+      const saved=await Store.set('orders',updated);
+      if(saved!==true){alert('❌ Order status cloud par save nahi hua: '+(typeof saved==='string'?saved:'Cloud connection unavailable'));return;}
+      renderCookOrders(); if(!document.getElementById('adminOrdersTab')?.classList.contains('hidden'))renderAdminOrders();
     }
 
     let activeChatMemberId = 'm1';
@@ -1821,14 +1843,15 @@ function renderStorekeeperDashboard(){const photo=document.getElementById("store
       renderChatWindow(); initMessenger();
     }
 
-    function addFinanceEntry() {
+    async async function addFinanceEntry() {
       const type = document.getElementById('finType').value;
       const amount = parseFloat(document.getElementById('finAmount').value);
       const note = document.getElementById('finNote').value.trim() || 'Entry';
       if (isNaN(amount) || amount <= 0) { alert('Sahi amount dalein!'); return; }
       const list = Store.get('finance', []);
       list.push({ id: 'f_' + Date.now(), type, amount, note, date: new Date().toLocaleDateString() });
-      Store.set('finance', list);
+      const saved=await Store.set('finance', list);
+      if(saved!==true){alert('❌ Finance entry cloud par save nahi hui: '+(typeof saved==='string'?saved:'Cloud connection unavailable'));return;}
       document.getElementById('finAmount').value = '';
       document.getElementById('finNote').value = '';
       renderFinance();
@@ -1903,15 +1926,9 @@ function renderStorekeeperDashboard(){const photo=document.getElementById("store
     }
 
     function downloadBackup() {
-      const backupObj = {
-        members: Store.get('members', getDefaultMembers()),
-        ration: Store.get('ration', getDefaultRation()),
-        recipes: Store.get('recipes', []),
-        orders: Store.get('orders', []),
-        chats: Store.get('chats', {}),
-        finance: Store.get('finance', []),
-        accounts: Store.get('accounts', getDefaultAccounts())
-      };
+      const backupKeys=['members','ration','recipes','orders','order_records','chats','finance','accounts','admin_photo','porter_duty','cook_duty','store_catalog','store_register'];
+      const backupObj={format:'food-cart-backup',version:2,createdAt:new Date().toISOString(),data:{}};
+      backupKeys.forEach(key=>{const value=Store.get(key,undefined);if(value!==undefined)backupObj.data[key]=value;});
       const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -1920,23 +1937,25 @@ function renderStorekeeperDashboard(){const photo=document.getElementById("store
     }
 
     function restoreBackup(e) {
-      const f = e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = function(evt) {
-        try {
-          const data = JSON.parse(evt.target.result);
-          if (data.members) Store.set('members', data.members);
-          if (data.ration) Store.set('ration', data.ration);
-          if (data.recipes) Store.set('recipes', data.recipes);
-          if (data.orders) Store.set('orders', data.orders);
-          if (data.chats) Store.set('chats', data.chats);
-          if (data.finance) Store.set('finance', data.finance);
-          if (data.accounts) Store.set('accounts', data.accounts);
-          alert('✅ Backup restored!');
-        } catch(err) { alert('❌ Invalid file!'); }
+      const f=e.target.files&&e.target.files[0]; if(!f)return;
+      const reader=new FileReader();
+      reader.onload=async function(evt){
+        try{
+          const parsed=JSON.parse(evt.target.result);
+          const data=parsed&&parsed.format==='food-cart-backup'&&parsed.data?parsed.data:parsed;
+          const allowed=['members','ration','recipes','orders','order_records','chats','finance','accounts','admin_photo','porter_duty','cook_duty','store_catalog','store_register'];
+          const jobs=allowed.filter(key=>Object.prototype.hasOwnProperty.call(data,key)).map(key=>[key,Store.set(key,data[key])]);
+          if(!jobs.length){alert('❌ Backup mein pehchanne layak data nahi mila.');return;}
+          const results=await Promise.all(jobs.map(async ([key,promise])=>({key,result:await promise})));
+          const failed=results.filter(x=>x.result!==true);
+          if(failed.length){alert('⚠️ Backup ka kuch data restore nahi hua: '+failed.map(x=>x.key).join(', ')+'. Cloud save verify karein.');return;}
+          alert('✅ Backup data cloud par restore aur verify ho gaya. Page refresh karein.');
+          refreshCurrentActiveTab();
+        }catch(err){alert('❌ Invalid backup file: '+(err?.message||String(err)));}
+        finally{e.target.value='';}
       };
-      r.readAsText(f);
+      reader.onerror=()=>alert('❌ Backup file read nahi ho paayi.');
+      reader.readAsText(f);
     }
 
     function saveSupabaseConfig() {
