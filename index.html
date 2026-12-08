@@ -1997,5 +1997,33 @@ function renderStorekeeperDashboard(){const photo=document.getElementById("store
       });
     });
   </script>
+
+  <script id="BABITA_AUTO_UPDATE_V1">
+    // Automatic website updates: register only after the page has fully loaded.
+    (function () {
+      if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+      var reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (reloading) return;
+        reloading = true;
+        window.location.reload();
+      });
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+          .then(function (registration) {
+            registration.update().catch(function () {});
+            window.setInterval(function () {
+              if (document.visibilityState === 'visible') registration.update().catch(function () {});
+            }, 60000);
+            document.addEventListener('visibilitychange', function () {
+              if (document.visibilityState === 'visible') registration.update().catch(function () {});
+            });
+          })
+          .catch(function (error) {
+            console.warn('Automatic update could not start:', error);
+          });
+      });
+    })();
+  </script>
 </body>
 </html>
