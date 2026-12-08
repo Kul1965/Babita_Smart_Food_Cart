@@ -525,7 +525,7 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
           <div class="op-card-icon">💎</div>
         </div>
         <div class="op-card" onclick="switchTab('adminOrdersTab')">
-          <div class="op-card-left"><span class="label">Demo Order</span><strong class="val" id="dashOrders">0</strong></div>
+          <div class="op-card-left"><span class="label">Customer Orders</span><strong class="val" id="dashOrders">0</strong></div>
           <div class="op-card-icon">🍽️</div>
         </div>
         <div class="op-card" onclick="switchTab('financeTab')">
@@ -626,7 +626,7 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
     </section>
 
     <!-- ADMIN ORDERS -->
-    <section id="adminOrdersTab" class="card-3d hidden"><div class="dash-header-row"><div class="dash-title"><h2>📦 Demo Order</h2><p>Demo order details, customer address aur delivery location</p></div><button class="mini-btn" onclick="renderAdminOrders()">↻ Refresh</button></div><div id="adminOrdersContainer" class="admin-orders-grid"></div></section>
+    <section id="adminOrdersTab" class="card-3d hidden"><div class="dash-header-row"><div class="dash-title"><h2>📦 Customer Orders</h2><p>Customer address aur delivery location ke saath orders</p></div><button class="mini-btn" onclick="renderAdminOrders()">↻ Refresh</button></div><div id="adminOrdersContainer" class="admin-orders-grid"></div></section>
 
     <section id="recordsTab" class="card-3d hidden"><div class="dash-header-row"><div class="dash-title"><h2>📊 Business Records & Ration</h2><p>2–4 din ka record PDF mein save karein, register se milayein, phir purane order records format karein.</p></div></div><div class="row-2 form-group record-controls"><div><label>PDF / Register start date</label><input type="date" id="recordsStartDate"></div><div><label>End date</label><input type="date" id="recordsEndDate"></div></div><div class="row-2 record-controls"><button class="btn-3d gold" onclick="printRecordsReport()">📄 PDF banayein / Save karein</button><button class="btn-3d secondary" onclick="formatOldRecords()">🧹 Register ke baad records format karein</button></div><p class="record-controls" style="font-size:.78rem;color:var(--text-muted);margin:10px 0">PDF button se print dialog khulega—Destination mein “Save as PDF” chunein. PDF save aur register verify karne ke baad hi format button dabayein.</p><div class="ops-grid"><div class="op-card"><div class="op-card-left"><span class="label">Sales</span><strong class="val" id="recSales">Rs 0</strong></div></div><div class="op-card"><div class="op-card-left"><span class="label">Ration Cost</span><strong class="val" id="recCost">Rs 0</strong></div></div><div class="op-card"><div class="op-card-left"><span class="label">Gross Profit</span><strong class="val" id="recProfit">Rs 0</strong></div></div></div><h3>📦 Current Ration Balance</h3><div id="recStockList"></div><h3>🍲 Recipe-wise Sold & Cost</h3><div id="recRecipeList"></div></section>
 
