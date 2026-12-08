@@ -763,10 +763,22 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
             }
           });
           refreshCurrentActiveTab();
-          // Re-apply the signed-in user's header photo after cloud member records arrive.
+          // Re-apply role navigation after cloud records arrive, without kicking
+          // the user away from the page they are currently working on.
           const savedRole = localStorage.getItem('babita_logged_role');
           const savedUser = localStorage.getItem('babita_logged_user');
-          if (savedRole && savedUser) applyRolePermissions(savedRole, savedUser);
+          const activeTab = document.querySelector('.container > section:not(.hidden)')?.id;
+          if (savedRole && savedUser) {
+            applyRolePermissions(savedRole, savedUser);
+            const allowedTabs = {
+              customer: ['customerTab', 'messengerTab'],
+              cook: ['cookTab', 'messengerTab'],
+              porter: ['porterTab', 'messengerTab'],
+              storekeeper: ['storekeeperTab', 'storekeeperMembersTab', 'messengerTab']
+            };
+            const allowed = savedRole === 'admin' || !allowedTabs[savedRole] || allowedTabs[savedRole].includes(activeTab);
+            if (activeTab && allowed && document.getElementById(activeTab)) switchTab(activeTab);
+          }
         }
       } catch (err) {
         console.error('Cloud sync fetch error:', err);
@@ -1174,6 +1186,7 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
       }
       const activeRole = localStorage.getItem('babita_logged_role');
       if (activeRole === 'storekeeper' && !['storekeeperTab','storekeeperMembersTab','messengerTab'].includes(tabId)) return;
+      try { sessionStorage.setItem('babita_active_tab', tabId); } catch (e) {}
       document.querySelectorAll('.container > section').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById(tabId);
       if (target) target.classList.remove('hidden');
@@ -1201,6 +1214,33 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
       if (tabId === 'recordsTab') renderBusinessRecords();
       if (tabId === 'messengerTab') initMessenger();
       if (tabId === 'financeTab') renderFinance();
+
+      // Re-activate images when returning to a previously hidden page.
+      if (target) {
+        requestAnimationFrame(() => {
+          target.querySelectorAll('img').forEach(img => {
+            img.loading = 'eager';
+            img.decoding = 'async';
+            if (!img.dataset.babitaRetryBound) {
+              img.dataset.babitaRetryBound = '1';
+              img.addEventListener('error', () => {
+                if (img.dataset.babitaRetried) return;
+                const source = img.getAttribute('src');
+                if (!source) return;
+                img.dataset.babitaRetried = '1';
+                img.removeAttribute('src');
+                requestAnimationFrame(() => img.setAttribute('src', source));
+              }, { once: true });
+            }
+            if (img.complete && img.naturalWidth === 0 && img.getAttribute('src') && !img.dataset.babitaRetried) {
+              const source = img.getAttribute('src');
+              img.dataset.babitaRetried = '1';
+              img.removeAttribute('src');
+              requestAnimationFrame(() => img.setAttribute('src', source));
+            }
+          });
+        });
+      }
     }
 
     function getDefaultMembers() {
@@ -1951,9 +1991,19 @@ function renderStorekeeperDashboard(){const photo=document.getElementById("store
       renderRecipeList();
       const savedRole = localStorage.getItem('babita_logged_role');
       const savedUser = localStorage.getItem('babita_logged_user');
+      let rememberedTab = '';
+      try { rememberedTab = sessionStorage.getItem('babita_active_tab') || ''; } catch (e) {}
       document.getElementById('loginOverlay').style.display = 'none';
       if (savedRole && savedUser) {
         applyRolePermissions(savedRole, savedUser);
+        const allowedTabs = {
+          customer: ['customerTab', 'messengerTab'],
+          cook: ['cookTab', 'messengerTab'],
+          porter: ['porterTab', 'messengerTab'],
+          storekeeper: ['storekeeperTab', 'storekeeperMembersTab', 'messengerTab']
+        };
+        const allowed = savedRole === 'admin' || !allowedTabs[savedRole] || allowedTabs[savedRole].includes(rememberedTab);
+        if (rememberedTab && allowed && document.getElementById(rememberedTab)) switchTab(rememberedTab);
       } else {
         document.getElementById('topNavStrip').style.display = 'none';
         document.getElementById('bottomNav').style.display = 'none';
