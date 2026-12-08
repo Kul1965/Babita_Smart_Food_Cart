@@ -753,9 +753,10 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
         const { data, error } = await supabaseClient.from('app_state').select('*');
         if (error) {
           console.error('Supabase fetch error (Check if app_state table exists):', error.message);
-          document.getElementById('cloudStatusChip').textContent = '❌ Table Missing?';
+          document.getElementById('cloudStatusChip').textContent = '❌ Cloud Read Failed';
           return;
         }
+        document.getElementById('cloudStatusChip').textContent = '🟢 Cloud Connected';
         if (data) {
           data.forEach(row => {
             if (row.key && row.data) {
@@ -1492,7 +1493,7 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
     }
     function resetRecipeForm(){['recName','recDescription','recPraise','recPrepTime'].forEach(id=>document.getElementById(id).value='');document.getElementById('recPhoto').value='';document.getElementById('recServings').value=1;document.getElementById('recSellPrice').value=90;document.getElementById('ingContainer').innerHTML='';addIngRow();calcRecipe();}
 
-    function saveRecipe() {
+    async function saveRecipe() {
       const name = document.getElementById('recName').value.trim();
       const sellPrice = parseFloat(document.getElementById('recSellPrice').value) || 0;
       const costPerServe = parseFloat(document.getElementById('recCostPerServe').textContent) || 0;
@@ -1504,16 +1505,83 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
         const qty = parseFloat(row.querySelector('.ing-qty').value) || 0;
         const rationId = sel.value;
         const rationName = sel.options[sel.selectedIndex]?.getAttribute('data-name');
-        if (rationId && qty > 0) {
-          ingredients.push({ rationId, rationName, qty });
-        }
+        if (rationId && qty > 0) ingredients.push({ rationId, rationName, qty });
       });
 
-      const recipes = Store.get('recipes', [{ id: 'rec1', name: 'Special Veg Thali', sellPrice: 90, ingredients: [] }]);
-      const servings=parseFloat(document.getElementById('recServings').value)||1; const finish = photo => { recipes.push({id:'rec_'+Date.now(),name,sellPrice,costPerServe,servings,ingredients,photo,description:document.getElementById('recDescription').value.trim(),praise:document.getElementById('recPraise').value.trim(),prepTime:document.getElementById('recPrepTime').value.trim()}); Store.set('recipes',recipes); renderRecipeList(); const dc=document.getElementById('dashRecipeCount'); if(dc)dc.textContent=recipes.length; resetRecipeForm(); toggleRecipeForm(false); alert('✅ Recipe menu card saved! Ingredient quantities aur per-serving cost bhi save hue.'); };
-      const file=document.getElementById('recPhoto').files[0];
-      if(!file){finish('');return;} if(!file.type.startsWith('image/')){alert('Image file select karein');return;}
-      const reader=new FileReader(); reader.onload=e=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas'),sc=Math.min(1,720/Math.max(img.width,img.height));cv.width=Math.max(1,Math.round(img.width*sc));cv.height=Math.max(1,Math.round(img.height*sc));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);finish(cv.toDataURL('image/jpeg',.7));};img.src=e.target.result;};reader.readAsDataURL(file);
+      const previousRecipes = Store.get('recipes', [{ id: 'rec1', name: 'Special Veg Thali', sellPrice: 90, ingredients: [] }]);
+      const servings = parseFloat(document.getElementById('recServings').value) || 1;
+      const saveButton = document.querySelector('button[onclick="saveRecipe()"]');
+      if (saveButton && saveButton.disabled) return;
+      if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'Saving to Cloud…'; }
+
+      const finish = async photo => {
+        const updatedRecipes = [...previousRecipes, {
+          id: 'rec_' + Date.now(), name, sellPrice, costPerServe, servings,
+          ingredients, photo,
+          description: document.getElementById('recDescription').value.trim(),
+          praise: document.getElementById('recPraise').value.trim(),
+          prepTime: document.getElementById('recPrepTime').value.trim()
+        }];
+        try {
+          const result = await Store.set('recipes', updatedRecipes);
+          if (result !== true) {
+            localStorage.setItem('babita_recipes', JSON.stringify(previousRecipes));
+            renderRecipeList();
+            alert('❌ Supabase par Recipe/Photo save nahi hui.\n\n' +
+              (typeof result === 'string' ? result : 'Cloud connection available nahi hai.') +
+              '\n\nForm khula rahega. Internet/Cloud connection check karke dobara Save karein.');
+            return;
+          }
+          renderRecipeList();
+          const dc = document.getElementById('dashRecipeCount');
+          if (dc) dc.textContent = updatedRecipes.length;
+          resetRecipeForm();
+          toggleRecipeForm(false);
+          alert('✅ Recipe aur photo Supabase Cloud mein save ho gaye.');
+        } catch (err) {
+          localStorage.setItem('babita_recipes', JSON.stringify(previousRecipes));
+          renderRecipeList();
+          alert('❌ Cloud save error: ' + (err?.message || String(err)) + '\nForm khula rahega; dobara try karein.');
+        } finally {
+          if (saveButton) { saveButton.disabled = false; saveButton.textContent = 'Save Recipe'; }
+        }
+      };
+
+      const file = document.getElementById('recPhoto').files[0];
+      if (!file) { await finish(''); return; }
+      if (!file.type.startsWith('image/')) {
+        if (saveButton) { saveButton.disabled = false; saveButton.textContent = 'Save Recipe'; }
+        alert('Image file select karein'); return;
+      }
+
+      const reader = new FileReader();
+      reader.onerror = () => {
+        if (saveButton) { saveButton.disabled = false; saveButton.textContent = 'Save Recipe'; }
+        alert('❌ Photo file read nahi ho paayi. File dobara select karein.');
+      };
+      reader.onload = async e => {
+        const img = new Image();
+        img.onerror = () => {
+          if (saveButton) { saveButton.disabled = false; saveButton.textContent = 'Save Recipe'; }
+          alert('❌ Photo open nahi hui. Dusri image try karein.');
+        };
+        img.onload = async () => {
+          const cv = document.createElement('canvas');
+          const scale = Math.min(1, 720 / Math.max(img.width, img.height));
+          cv.width = Math.max(1, Math.round(img.width * scale));
+          cv.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = cv.getContext('2d');
+          if (!ctx) {
+            if (saveButton) { saveButton.disabled = false; saveButton.textContent = 'Save Recipe'; }
+            alert('❌ Photo compression start nahi ho paayi.');
+            return;
+          }
+          ctx.drawImage(img, 0, 0, cv.width, cv.height);
+          await finish(cv.toDataURL('image/jpeg', 0.7));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function editSavedRecipe(r) {
