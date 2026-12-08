@@ -764,21 +764,16 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
             }
           });
           refreshCurrentActiveTab();
-          // Re-apply role navigation after cloud records arrive, without kicking
-          // the user away from the page they are currently working on.
-          const savedRole = localStorage.getItem('babita_logged_role');
-          const savedUser = localStorage.getItem('babita_logged_user');
+          // Cloud data refresh must never re-run role navigation: for admins
+          // applyRolePermissions() intentionally opens Dashboard at login.
+          // Re-running it here was sending admins back to Dashboard on every sync.
           const activeTab = document.querySelector('.container > section:not(.hidden)')?.id;
-          if (savedRole && savedUser) {
-            applyRolePermissions(savedRole, savedUser);
-            const allowedTabs = {
-              customer: ['customerTab', 'messengerTab'],
-              cook: ['cookTab', 'messengerTab'],
-              porter: ['porterTab', 'messengerTab'],
-              storekeeper: ['storekeeperTab', 'storekeeperMembersTab', 'messengerTab']
-            };
-            const allowed = savedRole === 'admin' || !allowedTabs[savedRole] || allowedTabs[savedRole].includes(activeTab);
-            if (activeTab && allowed && document.getElementById(activeTab)) switchTab(activeTab);
+          if (activeTab && document.getElementById(activeTab)) {
+            // Refresh the data in-place while preserving the selected workspace.
+            if (activeTab === 'customerTab') renderCustomerMenu();
+            else if (activeTab === 'adminOrdersTab') renderAdminOrders();
+            else if (activeTab === 'recipeTab') renderRecipeList();
+            else if (activeTab === 'messengerTab') initMessenger();
           }
         }
       } catch (err) {
