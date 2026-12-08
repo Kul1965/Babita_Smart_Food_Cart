@@ -205,6 +205,7 @@
     .customer-cart-fab{position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:1005;border:1px solid rgba(250,204,21,.8);border-radius:999px;padding:11px 16px;background:linear-gradient(180deg,#ffc83d,#d9910b);color:#08271e;font-weight:900;font-size:.9rem;box-shadow:0 5px 0 #986006,0 8px 20px rgba(0,0,0,.4)}
     .customer-cart-sheet .cart-line{gap:8px}
     .customer-cart-sheet .cart-line>span{flex:1 1 130px;min-width:0;overflow-wrap:anywhere}
+    .customer-cart-sheet .customer-cart-item-cancel{border-color:rgba(248,113,113,.75)!important;color:#fecaca!important;background:rgba(127,29,29,.35)!important;padding:6px 9px!important;font-size:.72rem!important}
     .customer-cart-sheet .btn-3d,.customer-checkout-sheet .btn-3d{width:100%;margin-top:8px}
     @media(max-width:600px){.customer-cart-sheet,.customer-checkout-sheet{width:calc(100vw - 18px);max-height:64dvh;bottom:calc(76px + env(safe-area-inset-bottom))!important;padding:13px!important}.customer-cart-heading{top:-13px;margin:-13px -13px 9px;padding:11px 13px 8px}.customer-cart-fab{right:10px;padding:10px 14px;font-size:.82rem}}
 
@@ -1720,6 +1721,12 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
       renderCustomerCart();
       if(!customerCart.length)closeCustomerCart();
     }
+    function removeCustomerCartItem(recId){
+      const item=customerCart.find(x=>String(x.id)===String(recId));if(!item)return;
+      customerCart=customerCart.filter(x=>String(x.id)!==String(recId));
+      renderCustomerCart();
+      if(!customerCart.length)closeCustomerCart();
+    }
     function renderCustomerCart(){
       const box=document.getElementById('customerCartItems'),totalBox=document.getElementById('customerCartTotal');
       if(!box||!totalBox)return;
@@ -1732,7 +1739,8 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
         const minus=document.createElement('button');minus.type='button';minus.className='mini-btn';minus.textContent='−';minus.setAttribute('aria-label','Decrease '+item.name);minus.addEventListener('click',()=>changeCustomerCartQty(item.id,-1));
         const qty=document.createElement('strong');qty.textContent=String(item.qty);
         const plus=document.createElement('button');plus.type='button';plus.className='mini-btn';plus.textContent='+';plus.setAttribute('aria-label','Increase '+item.name);plus.addEventListener('click',()=>changeCustomerCartQty(item.id,1));
-        controls.append(minus,qty,plus);row.append(label,controls);box.appendChild(row);
+        const cancel=document.createElement('button');cancel.type='button';cancel.className='mini-btn customer-cart-item-cancel';cancel.textContent='Cancel';cancel.setAttribute('aria-label','Remove '+item.name+' from cart');cancel.addEventListener('click',()=>removeCustomerCartItem(item.id));
+        controls.append(minus,qty,plus,cancel);row.append(label,controls);box.appendChild(row);
       });
       const total=customerCart.reduce((sum,x)=>sum+x.price*x.qty,0);
       totalBox.textContent='Total: Rs '+total;
