@@ -1211,7 +1211,7 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
             if (img.complete && img.naturalWidth === 0 && img.src && !img.dataset.imageRetry) {
               img.dataset.imageRetry = '1';
               const src = img.src;
-              img.src = '';
+              img.removeAttribute('src');
               img.src = src;
             }
           });
