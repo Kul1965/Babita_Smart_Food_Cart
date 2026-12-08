@@ -1647,8 +1647,8 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
         const row=document.createElement('div');row.className='list-item';row.style.justifyContent='flex-start';
         const photo=document.createElement('img');photo.src=(member&&(member.photo||member.image))||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120';photo.alt='Customer';photo.loading='eager';photo.decoding='async';photo.style.cssText='width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-gold)';
         const label=document.createElement('strong');label.textContent=name;row.append(photo,label);profile.appendChild(row);
-        const headerImg=document.getElementById('adminProfileImg');
-        if(headerImg){headerImg.src=photo.src;headerImg.alt='Customer';}
+        // Keep the global header photo owned by applyRolePermissions().
+        // Customer profile rendering must never overwrite the Admin profile image.
       }
       container.innerHTML='';
       if(!Array.isArray(recipes)||!recipes.length){
