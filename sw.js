@@ -49,23 +49,17 @@ self.addEventListener("fetch", event => {
   }
 
   // Cache local and external images, including opaque cross-origin responses.
+  // Network-first keeps photos current and falls back to cache when offline.
   if (request.destination === "image") {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(request);
-      const refresh = fetch(request).then(response => {
+    event.respondWith(
+      fetch(request).then(response => {
         if (response.ok || response.type === "opaque") {
-          cache.put(request, response.clone()).catch(() => {});
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
         }
         return response;
-      }).catch(() => cached || Response.error());
-
-      if (cached) {
-        event.waitUntil(refresh.then(() => undefined));
-        return cached;
-      }
-      return refresh;
-    })());
+      }).catch(async () => (await caches.match(request)) || Response.error())
+    );
     return;
   }
 
