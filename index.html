@@ -605,8 +605,9 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
     <section id="customerTab" class="card-3d hidden">
       <div id="customerProfileCard" style="margin-bottom:14px;"></div><div class="card-3d" style="padding:12px;margin-bottom:14px"><h3>📦 My Recent Orders</h3><div id="customerRecentOrders"></div></div><h2>🛒 Fresh Menu & Order</h2>
       <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">Apne manpasand khane ka order yahan se place karein (Automatic stock deduction):</p>
-      <div id="customerCartPanel" class="order-address-form"><h3>🛒 Your Cart</h3><div id="customerCartItems">Abhi cart khali hai.</div><p id="customerCartTotal" class="cart-total">Total: Rs 0</p><button class="btn-3d gold" onclick="openCustomerCheckout()">Checkout & Delivery Details →</button></div><div id="customerCheckoutPanel" class="order-address-form hidden"><h3>📍 Delivery Details & Confirm</h3><div id="checkoutOrderSummary" class="pending-order-summary"></div><div class="row-2 form-group"><div><label>Naam</label><input type="text" id="custOrderName" placeholder="Aapka naam" /></div><div><label>Phone</label><input type="tel" id="custOrderPhone" placeholder="Contact number" /></div></div><div class="form-group"><label>Poora delivery address</label><textarea id="custOrderAddress" rows="2" placeholder="House/Flat, street, area, city, postcode"></textarea></div><div class="form-group"><label>Landmark / delivery note (optional)</label><input id="custOrderLandmark" placeholder="Near school, gate instructions..." /></div><button class="mini-btn" type="button" onclick="captureCustomerLocation()">📍 Use my current location</button><p id="customerLocationStatus" class="location-status">Location optional — address manually bhi likh sakte hain.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="mini-btn" onclick="closeCustomerCheckout()">Back to cart</button><button class="mini-btn" style="border-color:#ef4444;color:#fecaca" onclick="cancelCustomerOrder()">Cancel Order</button><button class="btn-3d gold" onclick="confirmCustomerOrder()">Confirm Order ✓</button></div></div>
+      <h3 style="color:var(--accent-gold);margin:10px 0">🍽️ Available Food Menu</h3>
       <div id="customerMenuContainer" class="menu-grid"></div>
+      <div id="customerCartPanel" class="order-address-form"><h3>🛒 Your Cart</h3><div id="customerCartItems">Abhi cart khali hai.</div><p id="customerCartTotal" class="cart-total">Total: Rs 0</p><button class="btn-3d gold" onclick="openCustomerCheckout()">Checkout & Delivery Details →</button></div><div id="customerCheckoutPanel" class="order-address-form hidden"><h3>📍 Delivery Details & Confirm</h3><div id="checkoutOrderSummary" class="pending-order-summary"></div><div class="row-2 form-group"><div><label>Naam</label><input type="text" id="custOrderName" placeholder="Aapka naam" /></div><div><label>Phone</label><input type="tel" id="custOrderPhone" placeholder="Contact number" /></div></div><div class="form-group"><label>Poora delivery address</label><textarea id="custOrderAddress" rows="2" placeholder="House/Flat, street, area, city, postcode"></textarea></div><div class="form-group"><label>Landmark / delivery note (optional)</label><input id="custOrderLandmark" placeholder="Near school, gate instructions..." /></div><button class="mini-btn" type="button" onclick="captureCustomerLocation()">📍 Use my current location</button><p id="customerLocationStatus" class="location-status">Location optional — address manually bhi likh sakte hain.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="mini-btn" onclick="closeCustomerCheckout()">Back to cart</button><button class="mini-btn" style="border-color:#ef4444;color:#fecaca" onclick="cancelCustomerOrder()">Cancel Order</button><button class="btn-3d gold" onclick="confirmCustomerOrder()">Confirm Order ✓</button></div></div>
     </section>
 
     <!-- ADMIN ORDERS -->
@@ -1571,15 +1572,51 @@ body{padding-bottom:calc(145px + env(safe-area-inset-bottom));}
     }
 
     function renderCustomerMenu() {
-      const container=document.getElementById('customerMenuContainer'), recipes=Store.get('recipes',[{id:'rec1',name:'Special Veg Thali',sellPrice:90,ingredients:[]}]);
-      const name=localStorage.getItem('babita_logged_user')||'', members=Store.get('members',getDefaultMembers()), member=members.find(m=>String(m.name).toLowerCase()===name.toLowerCase());
-      const profile=document.getElementById('customerProfileCard'); if(profile) { profile.innerHTML='<div class="list-item" style="justify-content:flex-start;"><img src="'+(member?.photo||member?.image||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120')+'" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-gold)"><strong>'+name+'</strong></div>'; const customerImg=profile.querySelector('img'),headerImg=document.getElementById('adminProfileImg'); if(headerImg&&customerImg){headerImg.src=customerImg.currentSrc||customerImg.src;headerImg.alt='Customer';headerImg.onerror=()=>{headerImg.onerror=null;headerImg.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';};} }
+      const container=document.getElementById('customerMenuContainer');
+      const recipes=Store.get('recipes',[{id:'rec1',name:'Special Veg Thali',sellPrice:90,ingredients:[]}]);
+      if(!container)return;
+      const name=localStorage.getItem('babita_logged_user')||'';
+      const members=Store.get('members',getDefaultMembers());
+      const member=members.find(m=>String(m.name||'').trim().toLowerCase()===name.trim().toLowerCase());
+      const profile=document.getElementById('customerProfileCard');
+      if(profile){
+        profile.innerHTML='';
+        const row=document.createElement('div');row.className='list-item';row.style.justifyContent='flex-start';
+        const photo=document.createElement('img');photo.src=(member&&(member.photo||member.image))||'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120';photo.alt='Customer';photo.loading='eager';photo.decoding='async';photo.style.cssText='width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-gold)';
+        const label=document.createElement('strong');label.textContent=name;row.append(photo,label);profile.appendChild(row);
+        const headerImg=document.getElementById('adminProfileImg');
+        if(headerImg){headerImg.src=photo.src;headerImg.alt='Customer';}
+      }
       container.innerHTML='';
-      recipes.forEach(r=>{
-        const card=document.createElement('div');card.className='menu-card customer-recipe-compact';
-        card.innerHTML='<img src="'+(r.photo||'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700')+'" alt="'+r.name+'"><div class="customer-recipe-info"><div class="customer-recipe-line"><h3>'+r.name+'</h3><span class="badge">Rs '+r.sellPrice+'</span></div><div class="customer-recipe-line customer-recipe-bottom"><p>'+(r.description||'Freshly prepared with care.')+(r.prepTime?' · ⏱ '+r.prepTime:'')+(r.praise?' · ⭐ '+r.praise:'')+'</p><button type="button" class="btn-3d gold">Add +</button></div></div>';
-        card.querySelector('button').addEventListener('click',()=>addToCustomerCart(r.id));container.appendChild(card);
-      });
+      if(!Array.isArray(recipes)||!recipes.length){
+        const empty=document.createElement('p');empty.className='list-item';empty.textContent='Abhi menu mein recipe available nahi hai. Admin se recipe publish karwayein.';container.appendChild(empty);
+      } else {
+        recipes.forEach(r=>{
+          const card=document.createElement('div');card.className='menu-card customer-recipe-compact';
+          const img=document.createElement('img');
+          const savedPhoto=String(r.photo||r.image||r.imageUrl||'').trim();
+          const fallbackPhoto='https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700';
+          img.alt=(r.name||'Food')+' photo';img.loading='eager';img.decoding='async';img.fetchPriority='high';
+          img.style.cssText='width:100%;height:190px;object-fit:cover;border-radius:12px;background:#123d33;';
+          img.src=savedPhoto||fallbackPhoto;
+          img.addEventListener('error',function(){
+            if(this.dataset.fallbackTried!=='1' && this.src!==fallbackPhoto){this.dataset.fallbackTried='1';this.src=fallbackPhoto;return;}
+            this.style.display='none';
+            const placeholder=document.createElement('div');placeholder.textContent='🍽️ Photo unavailable';placeholder.style.cssText='min-height:110px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#123d33;color:#b8e8d8;font-weight:700;';
+            if(!this.nextElementSibling||!this.nextElementSibling.classList.contains('food-photo-placeholder')){placeholder.className='food-photo-placeholder';this.insertAdjacentElement('afterend',placeholder);}
+          });
+          const info=document.createElement('div');info.className='customer-recipe-info';
+          const line=document.createElement('div');line.className='customer-recipe-line';
+          const title=document.createElement('h3');title.textContent=r.name||'Recipe';
+          const price=document.createElement('span');price.className='badge';price.textContent='Rs '+(Number(r.sellPrice)||0);
+          line.append(title,price);
+          const bottom=document.createElement('div');bottom.className='customer-recipe-line customer-recipe-bottom';
+          const desc=document.createElement('p');desc.textContent=(r.description||'Freshly prepared with care.')+(r.prepTime?' · ⏱ '+r.prepTime:'')+(r.praise?' · ⭐ '+r.praise:'');
+          const add=document.createElement('button');add.type='button';add.className='btn-3d gold';add.textContent='Add +';
+          add.addEventListener('click',()=>addToCustomerCart(r.id));
+          bottom.append(desc,add);info.append(line,bottom);card.append(img,info);container.appendChild(card);
+        });
+      }
       renderCustomerRecentOrders();
     }
 
