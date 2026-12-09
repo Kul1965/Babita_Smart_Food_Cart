@@ -1,7 +1,7 @@
 {
-  "name": "Babita Smart Food Cart",
-  "short_name": "Babita Cart",
-  "description": "Babita Smart Food Cart",
+  "name": "Acharya Smart Food Cart",
+  "short_name": "Acharya Cart",
+  "description": "Acharya Smart Food Cart",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
