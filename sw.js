@@ -1,6 +1,6 @@
 /* Babita Smart Food Cart: safe automatic updates + image cache */
 const CACHE_PREFIX = "babita-smart-food-cart-";
-const CACHE_NAME = CACHE_PREFIX + "v2";
+const CACHE_NAME = CACHE_PREFIX + "v3";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
